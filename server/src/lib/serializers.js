@@ -23,3 +23,45 @@ export function toCurrentUser(user) {
     createdAt: user.created_at,
   };
 }
+
+// Expects an offer row joined with the volunteer's name as volunteer_name.
+export function toOffer(offer) {
+  return {
+    id: offer.id,
+    requestId: offer.request_id,
+    volunteer: toUserSummary({ id: offer.volunteer_id, name: offer.volunteer_name }),
+    message: offer.message,
+    status: offer.status,
+    createdAt: offer.created_at,
+    updatedAt: offer.updated_at,
+  };
+}
+
+// Expects a request row joined with requester_name and offer_count.
+export function toHelpRequestListItem(request, myOffer = null) {
+  return {
+    id: request.id,
+    title: request.title,
+    category: request.category,
+    status: request.status,
+    description: request.description,
+    createdAt: request.created_at,
+    requester: toUserSummary({ id: request.requester_id, name: request.requester_name }),
+    offerCount: request.offer_count,
+    myOffer: myOffer && toOffer(myOffer),
+  };
+}
+
+// Expects the result of getHelpRequest(), which already left out what this viewer may not see.
+export function toHelpRequestDetail({ request, adminNote, matchedOffer, offers, viewer }) {
+  return {
+    ...toHelpRequestListItem(request),
+    updatedAt: request.updated_at,
+    completedAt: request.completed_at,
+    hours: request.hours,
+    adminNote,
+    matchedVolunteer: matchedOffer && toOffer(matchedOffer).volunteer,
+    offers: offers.map(toOffer),
+    viewer: { ...viewer, myOffer: viewer.myOffer && toOffer(viewer.myOffer) },
+  };
+}

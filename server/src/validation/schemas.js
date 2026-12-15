@@ -21,3 +21,26 @@ export const loginSchema = z.object({
   email: lowercaseText,
   password: z.string(),
 });
+
+// --- Help requests ---
+
+const category = z.enum(['cv_career', 'tutoring', 'interview', 'digital_skills', 'other']);
+const searchTerm = text(0, 100).optional();
+
+export const helpRequestSchema = z.object({
+  title: text(5, 120),
+  category,
+  description: text(20, 2000),
+});
+
+export const helpRequestUpdateSchema = helpRequestSchema.partial();
+
+export const helpRequestQuerySchema = z.object({
+  scope: z.enum(['board', 'mine', 'all']).default('board'),
+  status: z.enum(['pending', 'open', 'matched', 'completed', 'rejected', 'cancelled']).optional(),
+  category: category.optional(),
+  q: searchTerm,
+});
+
+// The admin's explanation when rejecting or closing something
+export const noteSchema = z.object({ note: text(3, 500) });

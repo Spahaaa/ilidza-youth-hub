@@ -1,11 +1,19 @@
 import { Router } from 'express';
-import { toCurrentUser } from '../lib/serializers.js';
+import { toCurrentUser, toHelpRequestDetail } from '../lib/serializers.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
+import { parseId, validate } from '../middleware/validate.js';
+import {
+  approveHelpRequest,
+  closeHelpRequest,
+  rejectHelpRequest,
+} from '../services/helpRequests.js';
 import { listUsers } from '../services/users.js';
+import { noteSchema } from '../validation/schemas.js';
 
 export function adminRoutes(db) {
   const router = Router();
   router.use(requireAuth, requireAdmin); // protects every route below
+  router.param('id', parseId);
 
   router.get('/users', (req, res) => {
     const items = listUsers(db).map((user) => ({
@@ -15,6 +23,20 @@ export function adminRoutes(db) {
       initiativeCount: user.initiative_count,
     }));
     res.json({ items });
+  });
+
+  router.post('/help-requests/:id/approve', (req, res) => {
+    res.json(toHelpRequestDetail(approveHelpRequest(db, req.user, req.params.id)));
+  });
+
+  router.post('/help-requests/:id/reject', validate(noteSchema), (req, res) => {
+    const rejected = rejectHelpRequest(db, req.user, req.params.id, req.valid.note);
+    res.json(toHelpRequestDetail(rejected));
+  });
+
+  router.post('/help-requests/:id/close', validate(noteSchema), (req, res) => {
+    const closed = closeHelpRequest(db, req.user, req.params.id, req.valid.note);
+    res.json(toHelpRequestDetail(closed));
   });
 
   return router;

@@ -8,7 +8,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 1: Database layer, seed and test harness
 - [x] Phase 2: Authentication (backend)
 - [x] Phase 3: Frontend foundation and design system
-- [ ] Phase 4: YouthHelp backend: requests and moderation
+- [x] Phase 4: YouthHelp backend: requests and moderation
 - [ ] Phase 5: YouthHelp backend: offers, matching and completion
 - [ ] Phase 6: In-app contact: chat backend
 - [ ] Phase 7: YouthHelp frontend
@@ -102,3 +102,19 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - The browser logs a 404 for `/favicon.ico` until Phase 14 adds the favicon.
 - The build warns about a JS file over 500 kB. It's harmless here.
 - `--deep` (#0a4f47) is an extra color next to the A11.1 palette: dark water for the footer, the auth panel and button hover.
+
+## Phase 4: YouthHelp backend: requests and moderation
+
+**Key files**
+- `server/src/services/helpRequests.js`: list, get (visibility + `viewer` flags), create, update, cancel, approve, reject, close
+- `server/src/routes/helpRequests.js`, and the help request actions in `server/src/routes/admin.js`
+- `server/src/lib/search.js`: `containsPattern(term)`, reuse it for initiatives and strategy
+- `server/src/lib/serializers.js`: `toOffer`, `toHelpRequestListItem(row, myOffer)`, `toHelpRequestDetail(result)`
+- `server/src/middleware/validate.js`: `parseId`, use as `router.param('id', parseId)`
+- `server/tests/helpers.js`: `createRequestRow` and `createOfferRow` put rows in any status straight into the database
+
+**Notes for later phases**
+- `getHelpRequest(db, user, id)` is the one place that decides who sees a request (404) and what they may do. Call it first in every new action, then check the role (403), then the status (409).
+- Phase 5: add `volunteering` to the `scope` enum in `helpRequestQuerySchema` and to `listHelpRequests`. Until then it answers 400.
+- Cancel and close already decline the waiting offers (`stopRequest`), and all `viewer` flags are already computed, including `canComplete`, `canReadChat` and `canWriteChat`. Phases 5 and 6 add the endpoints and should test those flags.
+- Order of checks: login (401), valid input (400), visible (404), role (403), status (409).

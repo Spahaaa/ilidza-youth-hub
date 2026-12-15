@@ -30,3 +30,34 @@ export async function loginAgent(app, email, password = 'Demo1234!') {
   if (res.status !== 200) throw new Error(`Login failed for ${email}: ${res.status}`);
   return agent;
 }
+
+// Inserts a help request directly into the database, in any status, and returns its id.
+export function createRequestRow(
+  db,
+  requesterId,
+  {
+    title = 'Help with math homework',
+    category = 'tutoring',
+    description = 'I need some help with fractions.',
+    status = 'open',
+  } = {},
+) {
+  const now = nowIso();
+  return db
+    .prepare(
+      `INSERT INTO help_requests (requester_id, title, category, description, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(requesterId, title, category, description, status, now, now).lastInsertRowid;
+}
+
+// Inserts a volunteer offer directly into the database and returns its id.
+export function createOfferRow(db, requestId, volunteerId, status = 'pending') {
+  const now = nowIso();
+  return db
+    .prepare(
+      `INSERT INTO volunteer_offers (request_id, volunteer_id, message, status, created_at, updated_at)
+       VALUES (?, ?, 'I can help.', ?, ?, ?)`,
+    )
+    .run(requestId, volunteerId, status, now, now).lastInsertRowid;
+}
