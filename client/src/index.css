@@ -92,3 +92,38 @@
     @apply cursor-pointer;
   }
 }
+
+/* Home page river: light moving along the current, and boats rocking on the water */
+.river-glint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 3px;
+  border-radius: 3px;
+  background: #bfeee2;
+  opacity: 0.8;
+  will-change: offset-distance;
+  animation: river-flow linear infinite;
+}
+.river-bob {
+  animation: river-bob 3.6s ease-in-out infinite;
+}
+@keyframes river-flow {
+  from {
+    offset-distance: 2%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes river-bob {
+  50% {
+    transform: translateY(5px) rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .river-bob {
+    animation: none;
+  }
+}

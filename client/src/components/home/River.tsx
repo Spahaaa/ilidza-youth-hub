@@ -1,0 +1,194 @@
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { PaperBoat } from './PaperBoat'
+import { currentLine, riverAt, riverShape, sampleRiver } from './riverGeometry'
+import type { Sample } from './riverGeometry'
+
+const LINE_OFFSETS = [-0.82, -0.6, -0.36, -0.12, 0.14, 0.38, 0.62, 0.84]
+
+interface Shape {
+  width: number
+  height: number
+  spring: { x: number; y: number; radius: number }
+  samples: Sample[]
+  meetingY: number // from here on, the volunteer's boat sails along
+}
+
+// Draws a river behind its children. It starts at the element marked data-river="spring" and
+// flows through every other data-river element, so the layout (CSS) decides where it bends.
+export function River({ children }: { children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null)
+  const [shape, setShape] = useState<Shape | null>(null)
+
+  useEffect(() => {
+    const root = container.current
+    if (!root) return
+
+    function measure() {
+      const box = root!.getBoundingClientRect()
+      const markers = [...root!.querySelectorAll<HTMLElement>('[data-river]')]
+        .filter((element) => element.getClientRects().length > 0) // some are hidden on phones
+        .map((element) => {
+        const rect = element.getBoundingClientRect()
+        return {
+          kind: element.dataset.river,
+          size: rect.width,
+          x: rect.left - box.left + rect.width / 2,
+          y: rect.top - box.top + rect.height / 2,
+        }
+      })
+      const spring = markers.find((marker) => marker.kind === 'spring')
+      if (!spring || markers.length < 2) return
+      const width = Math.max(76, Math.min(200, box.width * 0.15))
+      setShape({
+        width: box.width,
+        height: box.height,
+        spring: { x: spring.x, y: spring.y, radius: spring.size / 2 },
+        samples: sampleRiver(markers, width, spring.size * 0.3),
+        meetingY: markers.find((marker) => marker.kind === 'meeting')?.y ?? Infinity,
+      })
+    }
+
+    const observer = new ResizeObserver(measure) // also fires when the language changes the layout
+    observer.observe(root)
+    void document.fonts.ready.then(measure)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div ref={container} className="relative isolate -mb-10 overflow-hidden md:-mb-16">
+      {shape && (
+        <>
+          <svg
+            aria-hidden
+            width={shape.width}
+            height={shape.height}
+            className="pointer-events-none absolute inset-0 -z-10"
+          >
+            <defs>
+              <linearGradient id="river-water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#12a08a" />
+                <stop offset=".45" stopColor="#0e7c6b" />
+                <stop offset="1" stopColor="#0a4f47" />
+              </linearGradient>
+            </defs>
+            {[7.5, 5.2, 3.3, 1.9].map((size) => (
+              <circle
+                key={size}
+                cx={shape.spring.x}
+                cy={shape.spring.y}
+                r={shape.spring.radius * size}
+                className="fill-none stroke-primary"
+                strokeWidth="2"
+                opacity={0.75 / size + 0.08}
+              />
+            ))}
+            <path d={riverShape(shape.samples)} fill="url(#river-water)" />
+            <g fill="none" stroke="#bfeee2" strokeLinecap="round">
+              {LINE_OFFSETS.map((offset) => (
+                <path key={offset} d={currentLine(shape.samples, offset)} strokeWidth="1.25" opacity=".4" />
+              ))}
+            </g>
+            <circle cx={shape.spring.x} cy={shape.spring.y} r={shape.spring.radius} fill="#12a08a" />
+          </svg>
+          <Glints samples={shape.samples} />
+          <Boats container={container} shape={shape} />
+        </>
+      )}
+      {children}
+    </div>
+  )
+}
+
+const GLINTS_PER_LINE = 7
+const GLINT_SECONDS = 56
+
+// Light on the water. Small separate elements that slide along the current: animating the
+// lines of the big drawing itself would make the browser repaint the whole river every frame.
+function Glints({ samples }: { samples: Sample[] }) {
+  if (useReducedMotion()) return null
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      {LINE_OFFSETS.filter((_, index) => index % 2 === 0).map((offset, line) => {
+        const offsetPath = `path("${currentLine(samples, offset)}")`
+        return Array.from({ length: GLINTS_PER_LINE }, (_, index) => (
+          <span
+            key={`${offset} ${index}`}
+            className="river-glint"
+            style={{
+              offsetPath,
+              animationDuration: `${GLINT_SECONDS}s`,
+              animationDelay: `${-(index + line * 0.27) * (GLINT_SECONDS / GLINTS_PER_LINE)}s`,
+            }}
+          />
+        ))
+      })}
+    </div>
+  )
+}
+
+const follow = { stiffness: 70, damping: 20, mass: 0.9 }
+
+// The boats keep to the middle of the screen, so they sail down the river as the reader scrolls.
+function Boats({ container, shape }: { container: React.RefObject<HTMLDivElement | null>; shape: Shape }) {
+  const still = useReducedMotion()
+  const [met, setMet] = useState(false)
+  const x = useMotionValue(shape.spring.x)
+  const y = useMotionValue(shape.spring.y)
+  const tilt = useMotionValue(0)
+  const friendX = useMotionValue(shape.spring.x)
+  const friendY = useMotionValue(shape.spring.y)
+
+  const smoothX = useSpring(x, follow)
+  const smoothY = useSpring(y, follow)
+  const smoothTilt = useSpring(tilt, follow)
+  const smoothFriendX = useSpring(friendX, follow)
+  const smoothFriendY = useSpring(friendY, follow)
+
+  useEffect(() => {
+    function update() {
+      const root = container.current
+      if (!root) return
+      const top = root.getBoundingClientRect().top
+      const first = shape.spring.y + shape.samples[0].half + 110
+      const target = Math.max(first, Math.min(shape.height - 150, window.innerHeight * 0.6 - top))
+      const here = riverAt(shape.samples, target)
+      const behind = riverAt(shape.samples, target - 92)
+      x.set(here.x)
+      y.set(here.y)
+      tilt.set(here.tilt)
+      friendX.set(behind.x + 26)
+      friendY.set(behind.y)
+      setMet(target > shape.meetingY)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [container, shape, x, y, tilt, friendX, friendY])
+
+  const boat = 'pointer-events-none absolute top-0 left-0 -z-10'
+  return (
+    <>
+      <motion.div
+        className={boat}
+        style={{ x: still ? friendX : smoothFriendX, y: still ? friendY : smoothFriendY, rotate: smoothTilt }}
+        initial={false}
+        animate={{ opacity: met ? 1 : 0, scale: met ? 1 : 0.4 }}
+        transition={{ duration: still ? 0 : 0.5 }}
+      >
+        <PaperBoat amber className="river-bob -mt-10 -ml-8 w-16 [animation-delay:-1.4s] md:-mt-12 md:-ml-12 md:w-24" />
+      </motion.div>
+      <motion.div
+        className={boat}
+        style={{ x: still ? x : smoothX, y: still ? y : smoothY, rotate: still ? tilt : smoothTilt }}
+      >
+        <PaperBoat className="river-bob -mt-10 -ml-10 w-20 md:-mt-12 md:-ml-16 md:w-32" />
+      </motion.div>
+    </>
+  )
+}
