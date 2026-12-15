@@ -1,29 +1,38 @@
-import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router'
+import { AdminRoute } from '@/components/layout/AdminRoute'
+import { Layout } from '@/components/layout/Layout'
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute'
+import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RegisterPage } from '@/pages/RegisterPage'
 
-type Health = 'checking' | 'ok' | 'unreachable'
-
-const healthText: Record<Health, string> = {
-  checking: 'Checking the server…',
-  ok: 'Server is running: GET /api/health returned ok',
-  unreachable: "Can't reach the server",
-}
-
-// Temporary page for Phase 0. Phase 3 replaces it with the real layout and routes.
 function App() {
-  const [health, setHealth] = useState<Health>('checking')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data: { ok: boolean }) => setHealth(data.ok ? 'ok' : 'unreachable'))
-      .catch(() => setHealth('unreachable'))
-  }, [])
-
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-4xl font-bold tracking-tight">Ilidža Youth Hub</h1>
-      <p className="text-muted-foreground">{healthText[health]}</p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<ComingSoonPage title="common.motto" />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/actions" element={<ComingSoonPage title="nav.actions" />} />
+        <Route path="/actions/:id" element={<ComingSoonPage title="nav.actions" />} />
+        <Route path="/strategy" element={<ComingSoonPage title="nav.strategy" />} />
+        <Route path="/impact" element={<ComingSoonPage title="nav.impact" />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/help" element={<ComingSoonPage title="nav.help" />} />
+          <Route path="/help/new" element={<ComingSoonPage title="nav.help" />} />
+          <Route path="/help/:id" element={<ComingSoonPage title="nav.help" />} />
+          <Route path="/my" element={<ComingSoonPage title="nav.myActivity" />} />
+          <Route path="/actions/new" element={<ComingSoonPage title="nav.actions" />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<ComingSoonPage title="nav.admin" />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }
 

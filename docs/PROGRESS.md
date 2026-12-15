@@ -7,7 +7,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 0: Repository scaffold
 - [x] Phase 1: Database layer, seed and test harness
 - [x] Phase 2: Authentication (backend)
-- [ ] Phase 3: Frontend foundation and design system
+- [x] Phase 3: Frontend foundation and design system
 - [ ] Phase 4: YouthHelp backend: requests and moderation
 - [ ] Phase 5: YouthHelp backend: offers, matching and completion
 - [ ] Phase 6: In-app contact: chat backend
@@ -30,10 +30,9 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - `server/src/index.js`: loads `.env` and config, starts listening
 - `server/src/config.js`: `loadConfig(env)`, with the `SESSION_SECRET` development default
 - `client/vite.config.ts`: `/api` proxy, `@/` alias, port 5173
-- `client/src/App.tsx`: temporary health page, replaced in Phase 3
+- `client/src/App.tsx`: all routes (was a temporary health page in Phase 0)
 
 **Notes for later phases**
-- Phase 3: `client/src/index.css` still has shadcn's default gray theme and the system font. Replace them with the A11.1 palette and fonts.
 - shadcn uses **Radix** (`"style": "radix-nova"` in `components.json`), as the plan says. Add components from `client/` with `npx shadcn@latest add <name>`.
 - shadcn's setup added `cn`, `class-variance-authority`, `radix-ui`, `shadcn` and `tw-animate-css`. They are part of shadcn/ui. `cn` replaces `clsx` + `tailwind-merge`.
 - Vite uses `strictPort`: if 5173 is taken, `npm run dev` stops with an error instead of moving to another port.
@@ -75,3 +74,31 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - Login checks only that both fields are present. Any other wrong value gives 401 INVALID_CREDENTIALS, not a validation error.
 - Sessions live in memory, so restarting the server logs everyone out. With `node --watch` that happens on every server code change.
 - All browser windows share one IP through the Vite proxy, so they share the 20 attempts. Restarting the server resets the counter.
+
+## Phase 3: Frontend foundation and design system
+
+**Key files**
+- `client/src/App.tsx`: all routes. Unbuilt pages use `ComingSoonPage`; replace them one by one and delete it at the end.
+- `client/src/i18n/`: `en.ts`, `bs.ts`, `types.ts` (checked keys), `translate.ts` (plurals, `{params}`), `index.tsx` (`useI18n`, `<Trans>`)
+- `client/src/lib/`: `api.ts` (every endpoint), `labels.ts`, `format.ts`, `errorText.ts`, `loginPath.ts` (safe `next`), `constants.ts`
+- `client/src/hooks/`: `useFetch`, `useMutation`, `useFormat`
+- `client/src/context/AuthContext.tsx`: `useAuth()`
+- `client/src/components/layout/`: Layout, Navbar, Footer, PageShell, AuthLayout, ProtectedRoute, AdminRoute, WaterLines, Logo...
+- `client/src/components/common/`: StatusBadge, FormField, SubmitButton, ConfirmDialog, EmptyState, ErrorState, LoadingState, StatCard, PageHeader...
+
+**How to build a page (Phases 7, 9, 11-13)**
+- Wrap it in `<PageShell title={t('...')}>`, then `<PageHeader>`. PageShell sets the tab title and the fade-in.
+- Read data: `const { data, error, loading, reload } = useFetch(() => api.help.get(id), [id])`. It already refetches on window focus.
+- Change data: `const accept = useMutation(api.offers.accept, () => reload())`, then `accept.run(id)`, `accept.pending`, `accept.fields`. It blocks double clicks and shows error toasts.
+- Forms: `<FormField name="title" label=... error={submit.fields.title}>{(control) => <Input {...control} ... />}</FormField>` and `<SubmitButton pending={...}>`. `name` must match the API field name. Leave the rules to the server.
+- Toasts: pass `<Trans k="..." />`, not `t(...)`, so an open toast changes language too.
+- Dates and numbers: `useFormat()`. Never use `toLocaleString`.
+- Counted texts: add `offerCount_one`, `_few` and `_other` to both dictionaries, then call `t('help.offerCount', { count })`.
+
+**Notes**
+- The navbar switches to the menu button below 1024 px, because the Bosnian links don't fit on a tablet.
+- Generated shadcn components were adjusted: bigger buttons and inputs, round buttons, translated "Close", and menus highlight in gray instead of amber. Running `shadcn add --overwrite` on them would undo that.
+- Still needed from shadcn later: `alert`, `progress`, `accordion`, `chart`.
+- The browser logs a 404 for `/favicon.ico` until Phase 14 adds the favicon.
+- The build warns about a JS file over 500 kB. It's harmless here.
+- `--deep` (#0a4f47) is an extra color next to the A11.1 palette: dark water for the footer, the auth panel and button hover.
