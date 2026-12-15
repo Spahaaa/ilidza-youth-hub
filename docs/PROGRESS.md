@@ -118,3 +118,18 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - Phase 5: add `volunteering` to the `scope` enum in `helpRequestQuerySchema` and to `listHelpRequests`. Until then it answers 400.
 - Cancel and close already decline the waiting offers (`stopRequest`), and all `viewer` flags are already computed, including `canComplete`, `canReadChat` and `canWriteChat`. Phases 5 and 6 add the endpoints and should test those flags.
 - Order of checks: login (401), valid input (400), visible (404), role (403), status (409).
+
+## Design change: the river (between Phases 4 and 5)
+
+The team chose a new main design idea. A11.1 and the Home page part of Phase 12 in the plan are updated.
+
+**Key files**
+- `client/src/pages/HomePage.tsx`: hero, story, bridge and promises. Phase 12 adds the live data.
+- `client/src/components/home/River.tsx`: draws the river behind its children. It runs through every element with `data-river`: `spring` (start), `bend`, `meeting` (the amber boat joins) and `lake` (end). To change its course, move those elements with CSS.
+- `client/src/components/home/riverGeometry.ts`: the curve calculations
+- `client/src/components/home/PaperBoat.tsx`: reuse it in Phase 7 for the status timeline
+
+**Notes**
+- Texts must not sit on the water. Check new home page content at 320, 375, 768, 1024, 1280 and 1920 px in both languages.
+- `Unfold` in `HomePage.tsx` is the sheet of paper. Phase 7 can move it to `components/common` for the request cards.
+- An element that starts fully clipped never counts as "in view". Watch its parent instead (see `Stop`).

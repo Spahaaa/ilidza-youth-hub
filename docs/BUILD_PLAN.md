@@ -253,7 +253,7 @@ You are building this project phase by phase. Follow these rules strictly:
 | Repo | npm workspaces: `client/`, `server/` | One `npm install` at the root |
 | Frontend | React + Vite + TypeScript | `react-router` for routing |
 | Styling | Tailwind CSS v4 + shadcn/ui + lucide-react | Follow the **current** official shadcn "Vite" install guide |
-| Animation | `motion` (Motion for React) | Small fades and hover effects only |
+| Animation | `motion` (Motion for React) | Small fades and hover effects everywhere. The home page river (A11.1) is the one big animation. |
 | Toasts | `sonner` (via shadcn) | |
 | Translations | Our own tiny i18n (`client/src/i18n/`), no library | English default + Bosnian, see A11.5 |
 | Charts | shadcn `chart` (Recharts) | Impact page only |
@@ -327,6 +327,7 @@ ilidza-youth-hub/
       │  ├─ ui/          # shadcn generated
       │  ├─ layout/      Navbar, Footer, DemoBanner, LanguageSwitcher, PageShell, ProtectedRoute, AdminRoute
       │  ├─ common/      StatusBadge, EmptyState, ErrorState, LoadingState, SampleBadge, ConfirmDialog, StatCard, PageHeader
+      │  ├─ home/        River, riverGeometry, PaperBoat, StoneBridge
       │  ├─ help/        RequestCard, RequestForm, RequestFilters, StatusTimeline, OfferForm, OfferList, ChatBox, CompleteDialog
       │  ├─ initiatives/ InitiativeCard, InitiativeForm, ParticipantList, AttendanceDialog
       │  ├─ strategy/    MeasureCard, MeasureFilters, MeasureForm
@@ -833,8 +834,14 @@ Inspired by Vrelo Bosne in Ilidža: clean water, green, fresh, warm and civic. N
   - destructive `#C2410C`
 - **Typography:** headings Bricolage Grotesque Variable (bold, tight letter-spacing), body Inter Variable. H1 on the hero `text-5xl md:text-7xl`. Check that č ć đ š ž render in both fonts.
 - **Shapes:** `rounded-2xl` cards, `rounded-full` pills and badges, soft shadows (`shadow-sm`, hover `shadow-md` plus a 2px lift).
-- **Motifs:** a subtle wave or flowing-water SVG divider under the hero. Large numerals for stats.
-- **Motion:** page content fades and slides up 8px over 200 ms. Cards lift on hover. Respect `prefers-reduced-motion` (no motion). Never animate on every re-render or poll.
+- **The river (our main idea):** the full stop in "From information to action**.**" is the spring. A river flows out of it and leads through the home page. The same pictures mean the same things everywhere:
+  - **paper boat** = a help request (white); the volunteer's boat is amber
+  - **sheet of paper** with fold lines and a thin dark outline = the content of a request
+  - **stone bridge** = community actions
+  - **dark lake** (`--deep`) = the strategy, the footer and other calm, dark sections
+- **What makes it feel premium:** something real is always on screen (names, times, numbers, quotes), huge headings next to small text, lots of empty space, light and dark sections, few colors. Avoid template decoration: wavy dividers between sections, rows of three icon cards, stock illustrations. We use no photos.
+- **Where the river stops:** forms, chat, tables and the admin panel stay calm and simple. Large numerals for stats.
+- **Motion:** page content fades and slides up 8px over 200 ms. Cards lift on hover. Respect `prefers-reduced-motion` (no motion). Never animate on every re-render or poll. The home page river must scroll smoothly (about 60 fps): animate small separate elements, never the big SVG itself. With reduced motion the water and boats stand still and everything is visible immediately.
 - **Status badge colors:**
   - pending → amber
   - open → teal
@@ -1123,11 +1130,11 @@ When done, run the checks, fix any failures, update docs/PROGRESS.md and give me
 
 **Build:**
 (All texts below are the English versions. Add each one to `en.ts`, with a Bosnian translation in `bs.ts`. Where a Bosnian phrase is given, use it.)
-- **HelpBoardPage** (`/help`): PageHeader "Help" with the subtitle "Free support from young people, for young people" (BS "Besplatna podrška mladih za mlade") and a primary button "Ask for help" (BS "Zatraži pomoć"). Filters: category select and a search input (debounced 300 ms). Responsive grid of **RequestCard** (category icon, title, 2-line description, requester displayName, relative date, StatusBadge, "N offers" with plural rules). Empty and loading states.
+- **HelpBoardPage** (`/help`): PageHeader "Help" with the subtitle "Free support from young people, for young people" (BS "Besplatna podrška mladih za mlade") and a primary button "Ask for help" (BS "Zatraži pomoć"). Filters: category select and a search input (debounced 300 ms). Responsive grid of **RequestCard**, drawn as a sheet of paper (A11.1) (category icon, title, 2-line description, requester displayName, relative date, StatusBadge, "N offers" with plural rules). Empty and loading states.
 - **HelpNewPage** (`/help/new`): **RequestForm** (category as selectable cards with icons, title, description with a character counter). Under the form: "An administrator will review your request before it is published." After submit → the detail page.
 - **HelpDetailPage** (`/help/:id`). Everything is driven by the `viewer` flags:
   - Header: title, StatusBadge, category, requester, dates.
-  - **StatusTimeline**: Pending → Open → Matched → Completed, with the current step highlighted. Rejected or cancelled shows a gray end state, plus the `adminNote` in an alert box if present.
+  - **StatusTimeline**: Pending → Open → Matched → Completed, with the current step highlighted, drawn as a small river with the paper boat at the current step (from Matched on, the amber boat is next to it). The steps are also readable as text. Rejected or cancelled shows a gray end state, plus the `adminNote` in an alert box if present.
   - Owner: an Edit button (only when `canEdit`) that opens RequestForm in a dialog; a Cancel button with confirm (when `canCancel`); **OfferList** where each offer shows the volunteer, message, date, status and "Accept" / "Decline" buttons (only while open, with confirm); a "Mark as completed" button (when `canComplete`) that opens **CompleteDialog** (hours input, step 0.5, plus the explanation "How many hours did the help take?").
   - Other user: **OfferForm** (optional message, "I want to help" button, BS "Želim pomoći") when `canOffer`. If `myOffer` exists, show its status and "Withdraw offer" (while pending).
   - With `canReadChat`: **ChatBox** with a message list (my messages right/primary, theirs left/muted, sender and time), auto-scroll to the newest, a textarea where Enter sends and Shift+Enter adds a newline, polling every 5 s **only while the tab is visible and the status is matched**, appending via `after`. Read-only with the note "This conversation is closed" when completed or cancelled. An admin who isn't a participant sees "Read only".
@@ -1248,17 +1255,17 @@ When done, run the checks, fix any failures, update docs/PROGRESS.md and give me
 
 **Build (frontend):**
 - **ImpactPage** (`/impact`): big StatCards (Help completed, Volunteer hours, Active volunteers, Actions delivered, Attendance), a bar chart of help requests by status, a bar or donut chart of strategy measures by status, and the note "Numbers are calculated live from the database." If demo mode, add "(test data)". Animate the numbers counting up once on first load. Chart labels are translated too.
-- **HomePage** (`/`):
-  1. Hero: H1 "From information to action." (BS "Od informacije do akcije."), a subtitle about Ilidža youth, 3 CTA buttons ("Ask for help" → `/help/new`, "Offer help" → `/help`, "Join an action" → `/actions`), and the water-wave SVG divider.
-  2. Live stats strip (4 numbers from `/api/stats`) with a link "See the impact →".
-  3. "How it works": 4 steps (Ask → Admin checks → A volunteer responds → Help completed) with icons.
-  4. Context section: "Why?" with the two facts we have confirmed, and no others:
+- **HomePage** (`/`): the river page already exists (built before Phase 5). Keep its idea, order and texts, and add the live parts:
+  1. Hero with the spring, 2 buttons ("Ask for help" → `/help/new`, "Offer help" → `/help`). **Exists.**
+  2. The story "Amina needs a CV by Saturday." in 4 stops with the real statuses, marked as an example. **Exists.**
+  3. **Add:** the live numbers (4 from `/api/stats`) where the story ends, with a link "See the impact →".
+  4. Bridge: "Some things need more than two." **Exists. Add** the next 3 approved actions from the API.
+  5. **Add:** "Why?" with the two facts we have confirmed, and no others:
      - 385 people aged 15–30 from Ilidža were surveyed, August–November 2024 (PDF p. 2).
      - 56.4% of young people would like to start their own business but aren't able to (PDF p. 4). BS: "56,4 % mladih bi željelo pokrenuti vlastiti biznis, ali nisu u mogućnosti."
 
-     Cite the official strategy summary as the source and link to it (same URL as `STRATEGY_SOURCE_URL` in A10). Put the two numbers and the URL in one constant at the top of `HomePage.tsx`, with the texts in the dictionaries.
-  5. "Upcoming actions": the next 3 initiatives.
-  6. Strategy teaser linking to `/strategy`.
+     Cite the official strategy summary as the source and link to it. Put the two numbers in one constant at the top of the file, with the texts in the dictionaries.
+  6. The lake: "28 promises. Which ones were kept?" (the official document lists 28 measures). **Exists**, with the 6 official measures written in `HomePage.tsx`. **Replace** them with the measures from `/api/strategy` where `isSample` is false.
 
 **Checks:** `npm test` green, the build passes, and the Home page looks impressive on desktop and mobile. Complete a help request in one window, then refresh `/impact` → the numbers changed.
 
