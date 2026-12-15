@@ -13,6 +13,7 @@ interface Shape {
   spring: { x: number; y: number; radius: number }
   samples: Sample[]
   meetingY: number // from here on, the volunteer's boat sails along
+  lakeY: number // where the river reaches the lake
 }
 
 // Draws a river behind its children. It starts at the element marked data-river="spring" and
@@ -20,6 +21,7 @@ interface Shape {
 export function River({ children }: { children: ReactNode }) {
   const container = useRef<HTMLDivElement>(null)
   const [shape, setShape] = useState<Shape | null>(null)
+  const still = useReducedMotion()
 
   useEffect(() => {
     const root = container.current
@@ -47,6 +49,7 @@ export function River({ children }: { children: ReactNode }) {
         spring: { x: spring.x, y: spring.y, radius: spring.size / 2 },
         samples: sampleRiver(markers, width, spring.size * 0.3),
         meetingY: markers.find((marker) => marker.kind === 'meeting')?.y ?? Infinity,
+        lakeY: markers.find((marker) => marker.kind === 'lake')?.y ?? box.height,
       })
     }
 
@@ -56,21 +59,41 @@ export function River({ children }: { children: ReactNode }) {
     return () => observer.disconnect()
   }, [])
 
+  // When the page opens, the water runs from the spring to the bottom of the screen.
+  const below = shape ? shape.height - shape.spring.y : 0
+  const hidden = `inset(0 0 ${below - 20}px 0)`
+  const pour = still
+    ? {}
+    : {
+        initial: { clipPath: hidden },
+        animate: {
+          clipPath: [hidden, `inset(0 0 ${Math.max(0, below - 700)}px 0)`, 'inset(0 0 0px 0)'],
+          transitionEnd: { clipPath: 'none' }, // a leftover clip would slow down scrolling
+        },
+        transition: { duration: 1.5, times: [0, 0.97, 1], ease: 'easeInOut' as const },
+      }
+
   return (
     <div ref={container} className="relative isolate -mb-10 overflow-hidden md:-mb-16">
       {shape && (
         <>
-          <svg
+          <motion.svg
             aria-hidden
             width={shape.width}
             height={shape.height}
-            className="pointer-events-none absolute inset-0 -z-10"
+            className="pointer-events-none absolute inset-0 -z-10 will-change-transform"
+            {...pour}
           >
             <defs>
               <linearGradient id="river-water" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="#12a08a" />
                 <stop offset=".45" stopColor="#0e7c6b" />
                 <stop offset="1" stopColor="#0a4f47" />
+              </linearGradient>
+              <linearGradient id="river-lines" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={shape.height}>
+                <stop offset="0" stopColor="#bfeee2" stopOpacity=".45" />
+                <stop offset={(shape.lakeY - 160) / shape.height} stopColor="#bfeee2" stopOpacity=".4" />
+                <stop offset={shape.lakeY / shape.height} stopColor="#bfeee2" stopOpacity="0" />
               </linearGradient>
             </defs>
             {[7.5, 5.2, 3.3, 1.9].map((size) => (
@@ -85,13 +108,13 @@ export function River({ children }: { children: ReactNode }) {
               />
             ))}
             <path d={riverShape(shape.samples)} fill="url(#river-water)" />
-            <g fill="none" stroke="#bfeee2" strokeLinecap="round">
+            <g fill="none" stroke="url(#river-lines)" strokeLinecap="round">
               {LINE_OFFSETS.map((offset) => (
-                <path key={offset} d={currentLine(shape.samples, offset)} strokeWidth="1.25" opacity=".4" />
+                <path key={offset} d={currentLine(shape.samples, offset)} strokeWidth="1.25" />
               ))}
             </g>
             <circle cx={shape.spring.x} cy={shape.spring.y} r={shape.spring.radius} fill="#12a08a" />
-          </svg>
+          </motion.svg>
           <Glints samples={shape.samples} />
           <Boats container={container} shape={shape} />
         </>
@@ -152,7 +175,7 @@ function Boats({ container, shape }: { container: React.RefObject<HTMLDivElement
       if (!root) return
       const top = root.getBoundingClientRect().top
       const first = shape.spring.y + shape.samples[0].half + 110
-      const target = Math.max(first, Math.min(shape.height - 150, window.innerHeight * 0.6 - top))
+      const target = Math.max(first, Math.min(shape.lakeY - 190, window.innerHeight * 0.6 - top))
       const here = riverAt(shape.samples, target)
       const behind = riverAt(shape.samples, target - 92)
       x.set(here.x)
