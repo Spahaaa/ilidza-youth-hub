@@ -5,7 +5,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 ## Phases
 
 - [x] Phase 0: Repository scaffold
-- [ ] Phase 1: Database layer, seed and test harness
+- [x] Phase 1: Database layer, seed and test harness
 - [ ] Phase 2: Authentication (backend)
 - [ ] Phase 3: Frontend foundation and design system
 - [ ] Phase 4: YouthHelp backend: requests and moderation
@@ -33,9 +33,27 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - `client/src/App.tsx`: temporary health page, replaced in Phase 3
 
 **Notes for later phases**
-- Phase 1: `npm run db:reset` is wired up, but `server/scripts/reset-db.js` doesn't exist yet. `loadConfig()` doesn't read `DB_PATH` or `BCRYPT_ROUNDS` yet.
 - Phase 3: `client/src/index.css` still has shadcn's default gray theme and the system font. Replace them with the A11.1 palette and fonts.
 - shadcn uses **Radix** (`"style": "radix-nova"` in `components.json`), as the plan says. Add components from `client/` with `npx shadcn@latest add <name>`.
 - shadcn's setup added `cn`, `class-variance-authority`, `radix-ui`, `shadcn` and `tw-animate-css`. They are part of shadcn/ui. `cn` replaces `clsx` + `tailwind-merge`.
 - Vite uses `strictPort`: if 5173 is taken, `npm run dev` stops with an error instead of moving to another port.
 - TypeScript 7 no longer needs `baseUrl`, so the tsconfig files only set `paths`.
+
+## Phase 1: Database layer, seed and test harness
+
+**Key files**
+- `server/src/db/schema.sql`: copied exactly from A7
+- `server/src/db/connection.js`: `openDb(path)` and `normalizeText(text)` (in SQL: `normalize_text`)
+- `server/src/db/seed.js`: `seed(db)` and `DEMO_PASSWORD`, all A10 data
+- `server/src/lib/errors.js`: `AppError`, all default messages, and the helpers `validationError(fields)`, `unauthenticated()`, `forbidden(code?)`, `notFound()`, `conflict(code)`, `invalidTransition()`, `internalError()`
+- `server/src/lib/passwords.js`: `hashPassword(password)`, reads `BCRYPT_ROUNDS` (not in the A5 folder list; shared by the seed, the tests and Phase 2)
+- `server/src/middleware/errorHandler.js`: `notFoundHandler`, `errorHandler`, `toFieldErrors(zodError, input)`
+- `server/scripts/reset-db.js`: `npm run db:reset`
+- `server/tests/helpers.js`: `makeTestApp({ seed })`, `createUser(db, {...})`, `loginAgent(app, email, password)`
+
+**Notes for later phases**
+- **Validation rules:** zod's own length and range errors only know the limit that was broken, but A9.1 needs both `min` and `max`. So write these checks as `.refine(check, { params: { rule: 'length', params: { min, max } } })`. The error handler passes `rule` and `params` through. The same works for `range`, `future`, `notFuture` and `requiredForStatus`. A missing value always becomes `required`.
+- The error handler looks up values in `req.body` to tell "missing" from "wrong".
+- `loginAgent` calls `POST /api/auth/login`, which comes in Phase 2, so it isn't used yet.
+- `createApp` receives `db` but no route uses it yet. Add routes above `notFoundHandler` in `app.js`.
+- `db:reset` checks whether another connection has the database open, because macOS would allow deleting it under a running server. The check only sees a server whose routes use `db`, so from Phase 2 on.

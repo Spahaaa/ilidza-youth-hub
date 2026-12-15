@@ -15,6 +15,8 @@ npm run dev
 
 Then open http://localhost:5173. The API runs on http://localhost:3001.
 
+The first start creates `server/data/hub.db` with demo data. All demo accounts (for example `amina@demo.test` and `admin@demo.test`) use the password `Demo1234!`.
+
 No configuration is needed for development. To change settings, copy `server/.env.example` to `server/.env` and edit it.
 
 ## Commands
@@ -26,7 +28,7 @@ Run these in the root folder:
 | `npm run dev` | Starts the server and the client together (stop with Ctrl+C) |
 | `npm test` | Runs the server tests |
 | `npm run build` | Type-checks and builds the client |
-| `npm run db:reset` | Recreates the demo database (available from Phase 1) |
+| `npm run db:reset` | Deletes the database and recreates it with the demo data (stop the server first) |
 
 ## Problems?
 
