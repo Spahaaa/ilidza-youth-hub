@@ -11,7 +11,8 @@ const text = (min, max) => withLength(z.string().trim(), min, max);
 const lowercaseText = z.string().trim().toLowerCase();
 
 export const registerSchema = z.object({
-  name: text(2, 80),
+  // Names are public, so nobody should publish their email address by accident.
+  name: text(2, 80).refine((name) => !name.includes('@'), { params: { rule: 'invalid' } }),
   email: withLength(lowercaseText.pipe(z.email()), 1, 120),
   password: withLength(z.string(), 8, 100), // not trimmed: spaces may be part of a password
 });

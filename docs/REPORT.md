@@ -102,7 +102,7 @@ Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `
 
 ## 3. Phase log
 
-The entries for Phases 0–6 were written after Phase 7, from the code, the tests, PROGRESS.md and the git history. "Problems and fixes" lists only what those sources record. The test numbers are from the full run on 16 December 2026.
+The entries for Phases 0–6 were written after Phase 7, from the code, the tests, PROGRESS.md and the git history. "Problems and fixes" lists only what those sources record. The test numbers are from the full run on 16 December 2026, after the review fixes.
 
 ### Phase 0: Repository scaffold (`50cacc7`)
 
@@ -168,7 +168,7 @@ The entries for Phases 0–6 were written after Phase 7, from the code, the test
 
 **Problems and fixes:** none recorded. Two side effects to know about: restarting the server logs everyone out, and all browsers on one computer share the limit of 20 login attempts in 15 minutes.
 
-**Tests:** `auth.test.js`, 17 tests.
+**Tests:** `auth.test.js`, 18 tests.
 
 **Demo:** log in with a wrong password, then with `amina@demo.test` / `Demo1234!`. In the browser's developer tools, show that the cookie is `HttpOnly`.
 
@@ -298,7 +298,7 @@ Between Phases 4 and 5 the team chose a new main idea and updated the plan. The 
 - The dark water ended in a hard line at the current step. Now it fades out.
 
 **Test results**
-- `npm run build`: no errors. `npm test`: 121 of 121 passed.
+- `npm run build`: no errors. `npm test`: 121 of 121 passed (122 after the review below).
 - A temporary script played the story in Edge with six users and a separate database in memory. It covered double clicks, a page that is out of date, the chat problem from point 2, both languages, and widths of 320, 375, 768 and 1280 px. All checks passed. The script isn't in the repository.
 
 **Demo** (three browser profiles: Amina, Emir, admin)
@@ -308,6 +308,25 @@ Between Phases 4 and 5 the team chose a new main idea and updated the plan. The 
 4. Amina: click into the window. The offer is there. *Accept*.
 5. Write to each other. Each message appears in the other window within about 5 seconds.
 6. Amina: *Mark as completed*, 1.5 hours. The chat closes, and the boats reach the end.
+
+### Review of Phases 4–7
+
+After Phase 7 we compared the code with Part A of the plan. Permissions, statuses and the API matched. We found 15 smaller problems (5 medium, 10 low) and fixed the first ten.
+
+| Problem | Fix |
+|---|---|
+| Someone who typed their email as their name published it | `registerSchema` refuses names with `@`. New rule in A9.3 |
+| After a success, the button worked again before the page had reloaded, so a second click gave an error | `useMutation` waits for the reload |
+| The chat looked quiet when the connection was lost | `ChatBox` shows "New messages can't load right now" and keeps trying |
+| A long name without spaces made phones scroll sideways | Long names break into several lines |
+| The red button had a contrast of 4.09, and 4.5 is required | Solid red with white text: 5.18 |
+| "Nobody needs help right now" appeared for a moment after clearing a search | `HelpBoardPage` remembers whether the results on the screen were filtered |
+| With more than 100 open requests, the page said there were 100 | It now says "The newest 100 open requests" |
+| "two" as hours gave "This field is required" | Now "This value isn't valid" |
+| "Cancel" stood next to "Cancel request" | The first button is now "Go back" |
+| A broken address such as `/help-requests/%ZZ` gave 400 | `errorHandler` answers 404 |
+
+We repeated the same checks in the browser after the fixes, and played the whole story again. Everything passed. The open points are in section 7.
 
 ---
 
@@ -331,13 +350,14 @@ Between Phases 4 and 5 the team chose a new main idea and updated the plan. The 
 | Reload after 404 or 409 (Phase 7) | No buttons that can't work anymore | Only an error message, and the user reloads |
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
+| No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
 | "Pending → Cancelled" without a match (Phase 7) | Shows only what we know | Guessing, or a new field in the API |
 
 ---
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **121 of 121 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic:** `npm test` → **122 of 122 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -345,14 +365,14 @@ Between Phases 4 and 5 the team chose a new main idea and updated the plan. The 
 | `db.test.js` | 11 | Schema, demo data, one accepted offer per request, search letters |
 | `errors.test.js` | 5 | Error format, broken JSON, too large body, no details in 500 errors |
 | `resetDb.test.js` | 2 | `db:reset` works, and refuses while the database is in use |
-| `auth.test.js` | 17 | Register, login, logout, session, rate limit, admin only |
+| `auth.test.js` | 18 | Register, login, logout, session, rate limit, admin only |
 | `helpRequests.test.js` | 39 | Who sees what, search, edit, cancel, moderation |
 | `offers.test.js` | 24 | Offer, withdraw, accept, decline, complete, and the full story |
 | `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
-**In the browser:** for Phase 7, once, with a temporary script in Edge (see the Phase 7 log). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
+**In the browser:** for Phase 7 and again after the review, with a temporary script in Edge (see the Phase 7 log). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
 
 ---
 
@@ -410,6 +430,11 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - Admins can read private chats. That is intended for moderation, but users aren't told about it in the chat.
 - The API doesn't say whether a cancelled request was ever open (see Phase 7, point 4).
 - There are no automatic browser tests in the repository.
+- Small open points from the review:
+  - Text made only of invisible characters is accepted.
+  - An edit without any fields changes `updatedAt`.
+  - An offer that was withdrawn and sent again can look out of order.
+  - Some buttons depend on the status instead of a flag from the server. The server still checks every action.
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**

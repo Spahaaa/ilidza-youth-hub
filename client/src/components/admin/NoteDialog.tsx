@@ -19,8 +19,8 @@ interface NoteDialogProps {
   label: string // on the button that opens the dialog and on the one that confirms
   title: string
   action: (note: string) => Promise<unknown>
-  onDone: () => void
-  onOutdated?: () => void
+  onDone: () => unknown // may return the reload, see useMutation
+  onOutdated?: () => unknown
 }
 
 // An admin decision that needs an explanation, such as rejecting or closing something.
@@ -33,7 +33,7 @@ export function NoteDialog({ label, title, action, onDone, onOutdated }: NoteDia
     () => {
       setOpen(false)
       setNote('')
-      onDone()
+      return onDone()
     },
     onOutdated,
   )
@@ -41,7 +41,9 @@ export function NoteDialog({ label, title, action, onDone, onOutdated }: NoteDia
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">{label}</Button>
+        <Button variant="outline" disabled={submit.pending}>
+          {label}
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <form

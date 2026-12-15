@@ -130,7 +130,7 @@ describe('who can see a request', () => {
   });
 
   test('a wrong id is 404', async () => {
-    for (const id of ['999', 'abc', '0', '-1', '1.5', '1e3', '99999999999999999999']) {
+    for (const id of ['999', 'abc', '0', '-1', '1.5', '1e3', '99999999999999999999', '%ZZ']) {
       expect((await owner.get(`${URL}/${id}`)).status, id).toBe(404);
     }
   });

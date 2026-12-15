@@ -14,7 +14,7 @@ import { RequestForm } from './RequestForm'
 
 interface ActionsProps {
   request: HelpRequestDetail
-  onChanged: () => void // reloads the request
+  onChanged: () => Promise<void> // reloads the request
 }
 
 // What the person who asked can do: complete, edit, cancel
@@ -25,7 +25,7 @@ export function OwnerActions({ request, onChanged }: ActionsProps) {
     api.help.cancel,
     () => {
       toast.success(<Trans k="help.cancelled" />)
-      onChanged()
+      return onChanged()
     },
     onChanged,
   )
@@ -72,7 +72,7 @@ function EditDialog({ request, onChanged }: ActionsProps) {
           onSaved={() => {
             toast.success(<Trans k="help.saved" />)
             setOpen(false)
-            onChanged()
+            return onChanged()
           }}
           onOutdated={onChanged}
         />
@@ -90,7 +90,7 @@ export function AdminActions({ request, onChanged }: ActionsProps) {
     api.admin.approveHelp,
     () => {
       toast.success(<Trans k="admin.approved" />)
-      onChanged()
+      return onChanged()
     },
     onChanged,
   )
@@ -114,7 +114,7 @@ export function AdminActions({ request, onChanged }: ActionsProps) {
             action={(note) => api.admin.rejectHelp(id, note)}
             onDone={() => {
               toast.success(<Trans k="admin.rejected" />)
-              onChanged()
+              return onChanged()
             }}
             onOutdated={onChanged}
           />
@@ -127,7 +127,7 @@ export function AdminActions({ request, onChanged }: ActionsProps) {
         action={(note) => api.admin.closeHelp(id, note)}
         onDone={() => {
           toast.success(<Trans k="admin.closed" />)
-          onChanged()
+          return onChanged()
         }}
         onOutdated={onChanged}
       />

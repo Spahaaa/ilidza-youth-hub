@@ -93,7 +93,7 @@ export const api = {
     update: (id: number, input: Partial<HelpRequestInput>) =>
       request<HelpRequestDetail>('PATCH', `/help-requests/${id}`, input),
     cancel: (id: number) => request<HelpRequestDetail>('POST', `/help-requests/${id}/cancel`),
-    complete: (id: number, hours: number) =>
+    complete: (id: number, hours: number | string) =>
       request<HelpRequestDetail>('POST', `/help-requests/${id}/complete`, { hours }),
     offer: (id: number, message?: string) =>
       request<Offer>('POST', `/help-requests/${id}/offers`, { message }),

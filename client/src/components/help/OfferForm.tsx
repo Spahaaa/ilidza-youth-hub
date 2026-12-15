@@ -11,7 +11,7 @@ import { api } from '@/lib/api'
 import type { Offer } from '@/types'
 
 // "I want to help", with an optional message
-export function OfferForm({ requestId, onChanged }: { requestId: number; onChanged: () => void }) {
+export function OfferForm({ requestId, onChanged }: { requestId: number; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
   const [message, setMessage] = useState('')
   const offer = useMutation(
@@ -19,7 +19,7 @@ export function OfferForm({ requestId, onChanged }: { requestId: number; onChang
     () => {
       toast.success(<Trans k="offers.sent" />)
       setMessage('')
-      onChanged()
+      return onChanged()
     },
     onChanged,
   )
@@ -57,13 +57,13 @@ export function OfferForm({ requestId, onChanged }: { requestId: number; onChang
 }
 
 // The volunteer's own offer and what became of it
-export function MyOffer({ offer, onChanged }: { offer: Offer; onChanged: () => void }) {
+export function MyOffer({ offer, onChanged }: { offer: Offer; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
   const withdraw = useMutation(
     api.offers.withdraw,
     () => {
       toast.success(<Trans k="offers.withdrawn" />)
-      onChanged()
+      return onChanged()
     },
     onChanged,
   )

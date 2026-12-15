@@ -9,7 +9,7 @@ import { api } from '@/lib/api'
 import type { HelpRequestDetail, Offer } from '@/types'
 
 // All offers on a request. The owner decides, an admin can only look.
-export function OfferList({ request, onChanged }: { request: HelpRequestDetail; onChanged: () => void }) {
+export function OfferList({ request, onChanged }: { request: HelpRequestDetail; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
   const canDecide = request.viewer.isOwner && request.status === 'open'
   return (
@@ -38,7 +38,7 @@ export function OfferList({ request, onChanged }: { request: HelpRequestDetail; 
 interface OfferItemProps {
   offer: Offer
   canDecide: boolean
-  onChanged: () => void
+  onChanged: () => Promise<void>
 }
 
 function OfferItem({ offer, canDecide, onChanged }: OfferItemProps) {
@@ -50,7 +50,7 @@ function OfferItem({ offer, canDecide, onChanged }: OfferItemProps) {
     api.offers.accept,
     () => {
       toast.success(<Trans k="offers.accepted" />)
-      onChanged()
+      return onChanged()
     },
     onChanged,
   )
@@ -58,7 +58,7 @@ function OfferItem({ offer, canDecide, onChanged }: OfferItemProps) {
     api.offers.decline,
     () => {
       toast.success(<Trans k="offers.declined" />)
-      onChanged()
+      return onChanged()
     },
     onChanged,
   )
@@ -66,7 +66,7 @@ function OfferItem({ offer, canDecide, onChanged }: OfferItemProps) {
   return (
     <li className="rounded-2xl border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p>
+        <p className="min-w-0 wrap-anywhere">
           <span className="font-semibold">{name}</span>
           {/* The last change, because an offer can be withdrawn and then sent again */}
           <span className="text-sm text-muted-foreground"> · {formatRelative(offer.updatedAt)}</span>

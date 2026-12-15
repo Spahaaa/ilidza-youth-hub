@@ -20,7 +20,8 @@ export function errorHandler(err, req, res, next) {
 function toAppError(err, req) {
   if (err instanceof AppError) return err;
   if (err instanceof ZodError) return validationError(toFieldErrors(err, req.body));
-  // Express itself rejected the request: malformed JSON, body too large, broken URL...
+  if (err instanceof URIError) return notFound(); // a broken address such as /help-requests/%ZZ
+  // Express itself rejected the request: malformed JSON, body too large...
   if (err.status >= 400 && err.status < 500) return validationError();
 
   console.error(err); // details stay on the server

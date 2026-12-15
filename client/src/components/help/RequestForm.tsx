@@ -18,8 +18,8 @@ interface RequestFormProps {
   submitLabel: string
   note?: string // shown next to the button
   save: (input: HelpRequestInput) => Promise<HelpRequestDetail>
-  onSaved: (request: HelpRequestDetail) => void
-  onOutdated?: () => void
+  onSaved: (request: HelpRequestDetail) => unknown
+  onOutdated?: () => unknown
 }
 
 // For new requests and for editing. The server checks the rules.

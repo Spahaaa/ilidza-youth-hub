@@ -156,7 +156,7 @@ function MobileMenu() {
       </SheetTrigger>
       <SheetContent className="w-[85%] gap-0">
         <SheetHeader className="border-b px-5 py-5">
-          <SheetTitle className="font-heading text-xl font-bold tracking-tight">{user ? user.name : t('nav.menu')}</SheetTitle>
+          <SheetTitle className="pr-8 font-heading text-xl font-bold tracking-tight wrap-anywhere">{user ? user.name : t('nav.menu')}</SheetTitle>
           <SheetDescription className="sr-only">{t('nav.main')}</SheetDescription>
         </SheetHeader>
         <nav aria-label={t('nav.main')} className="flex flex-col p-3">

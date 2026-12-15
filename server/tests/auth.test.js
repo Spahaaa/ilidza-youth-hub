@@ -77,6 +77,14 @@ describe('register', () => {
     });
   });
 
+  test('does not accept an email address as the name, because names are public', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...amina, name: 'amina@demo.test' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields).toEqual({ name: { rule: 'invalid', params: {} } });
+  });
+
   test('reports missing fields as required, even without a body', async () => {
     const res = await request(app).post('/api/auth/register');
     const required = { rule: 'required', params: {} };

@@ -177,6 +177,14 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - `useMutation(action, onSuccess, onOutdated)`: the new third function runs after a 404 or 409, when somebody else was faster. Pass the reload there.
 - `useFetch`: a quiet refresh that gets 404 now shows the error instead of keeping the old data. Example: someone without an offer has the page open while the request is matched.
 
+**After the review of Phases 4–7**
+- `useMutation` waits for `onSuccess`. Return the reload there (`return onChanged()`), so the button stays disabled until the page shows the new state.
+- Names can't contain `@` (A9.3 in the plan was updated).
+- Names can be 80 characters without a space: put `wrap-anywhere` on every text with a name, plus `min-w-0` inside a flex row.
+- Lists stop at 100 items, so don't show their length as a total (see `HelpBoardPage`).
+- The button variant `destructive` is now solid red, because the light one had too little contrast.
+- Still open, all minor: text made only of invisible characters is accepted, an edit without fields changes `updatedAt`, offers are sorted by `created_at` but show `updatedAt`, and A9.2 has no flags for accept, decline, approve, reject and close.
+
 **Notes for later phases**
 - Phase 9: the "My actions" tab in `MyActivityPage` is a placeholder. `AdminActions` shows the pattern for the admin box.
 - The texts `admin.approved`, `rejectTitle`, `rejected`, `closeTitle`, `closed` and `close` say "request". Actions need their own.

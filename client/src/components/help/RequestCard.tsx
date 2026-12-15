@@ -42,7 +42,7 @@ export function RequestCard({ request }: { request: HelpRequestListItem }) {
         <p className="mt-2 mb-6 line-clamp-2 wrap-anywhere text-muted-foreground">{request.description}</p>
         <div className="mt-auto space-y-3 border-t border-foreground/15 pt-4 text-sm">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-            <p>
+            <p className="min-w-0 wrap-anywhere">
               <span className="font-semibold">{request.requester.displayName}</span>
               <span className="text-muted-foreground"> · {formatRelative(request.createdAt)}</span>
             </p>

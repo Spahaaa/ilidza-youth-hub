@@ -29,11 +29,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       <AlertDialogTrigger asChild>{props.trigger}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{props.title}</AlertDialogTitle>
+          <AlertDialogTitle className="wrap-anywhere">{props.title}</AlertDialogTitle>
           <AlertDialogDescription>{props.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.goBack')}</AlertDialogCancel>
           <AlertDialogAction
             variant={props.destructive ? 'destructive' : 'default'}
             onClick={props.onConfirm}

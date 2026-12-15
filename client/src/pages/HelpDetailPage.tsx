@@ -49,7 +49,7 @@ export function HelpDetailPage() {
       ) : loading || !request ? (
         <LoadingState variant="detail" />
       ) : (
-        <RequestView request={request} onChanged={() => void reload()} />
+        <RequestView request={request} onChanged={reload} />
       )}
     </PageShell>
   )
@@ -64,7 +64,7 @@ function nextStep({ status, viewer }: HelpRequestDetail): TranslationKey | null 
 }
 
 // The viewer flags come from the server and decide what each person sees.
-function RequestView({ request, onChanged }: { request: HelpRequestDetail; onChanged: () => void }) {
+function RequestView({ request, onChanged }: { request: HelpRequestDetail; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
   const { formatRelative } = useFormat()
   const { status, viewer } = request
@@ -82,7 +82,7 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
           </p>
         </div>
         <h1 className="mt-4 max-w-4xl text-4xl leading-[1.02] wrap-anywhere md:text-6xl">{request.title}</h1>
-        <p className="mt-4 text-muted-foreground">
+        <p className="mt-4 wrap-anywhere text-muted-foreground">
           {t('help.requester')}{' '}
           <span className="font-semibold text-foreground">{request.requester.displayName}</span>
           {' · '}
@@ -139,7 +139,7 @@ function HoursGiven({ request, hours }: { request: HelpRequestDetail; hours: num
         <span className="mt-2 block text-xl font-semibold">{t('help.hoursGiven', { count: hours })}</span>
       </p>
       {request.matchedVolunteer && (
-        <p className="mt-4 border-t border-white/25 pt-4">
+        <p className="mt-4 border-t border-white/25 pt-4 wrap-anywhere">
           {t('help.hoursFrom', { name: request.matchedVolunteer.displayName })}
         </p>
       )}

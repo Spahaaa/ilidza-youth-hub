@@ -52,7 +52,7 @@ function useMessages(requestId: number, isLive: boolean) {
 }
 
 // The private chat of a matched request. Give it key={request.id}.
-export function ChatBox({ request, onOutdated }: { request: HelpRequestDetail; onOutdated: () => void }) {
+export function ChatBox({ request, onOutdated }: { request: HelpRequestDetail; onOutdated: () => Promise<void> }) {
   const { t } = useI18n()
   const { viewer } = request
   const isLive = request.status === 'matched'
@@ -62,7 +62,7 @@ export function ChatBox({ request, onOutdated }: { request: HelpRequestDetail; o
   return (
     <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <header className="border-b p-5">
-        <h2 className="text-2xl">
+        <h2 className="text-2xl wrap-anywhere">
           {partner ? t('chat.title', { name: partner.displayName }) : t('chat.adminTitle')}
         </h2>
         <p className="mt-1.5 flex gap-2 text-sm text-muted-foreground">
@@ -83,6 +83,12 @@ export function ChatBox({ request, onOutdated }: { request: HelpRequestDetail; o
           <Skeleton className="h-14 w-2/3 rounded-2xl" />
           <Skeleton className="ml-auto h-14 w-1/2 rounded-2xl" />
         </div>
+      )}
+
+      {isLive && messages && error !== null && (
+        <p role="status" className="border-t bg-accent/10 px-5 py-3 text-sm font-medium">
+          {t('chat.offline')}
+        </p>
       )}
 
       <footer className="border-t p-5">
@@ -138,7 +144,7 @@ function MessageList({ messages, emptyText }: { messages: Message[]; emptyText: 
           >
             {message.body}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs wrap-anywhere text-muted-foreground">
             {message.sender.displayName} · {formatDateTime(message.createdAt)}
           </p>
         </div>
@@ -150,7 +156,7 @@ function MessageList({ messages, emptyText }: { messages: Message[]; emptyText: 
 interface MessageFormProps {
   requestId: number
   onSent: () => Promise<void>
-  onOutdated: () => void
+  onOutdated: () => Promise<void>
 }
 
 function MessageForm({ requestId, onSent, onOutdated }: MessageFormProps) {

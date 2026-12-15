@@ -15,6 +15,8 @@ import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 
+const MAX_ITEMS = 100 // the server never sends more
+
 // The board: all open requests, for everybody who is logged in
 export function HelpBoardPage() {
   const { t } = useI18n()
@@ -22,7 +24,11 @@ export function HelpBoardPage() {
   const [category, setCategory] = useState<CategoryFilter>('all')
   const q = useDebounced(search.trim())
   const { data, error, reload } = useFetch(
-    () => api.help.list({ q, category: category === 'all' ? undefined : category }),
+    async () => {
+      const { items } = await api.help.list({ q, category: category === 'all' ? undefined : category })
+      // Remember whether these results were filtered. The fields may already show something else.
+      return { items, isFiltered: q !== '' || category !== 'all' }
+    },
     [q, category],
   )
 
@@ -40,13 +46,15 @@ export function HelpBoardPage() {
       return (
         <>
           <p role="status" className="mb-4 text-sm text-muted-foreground">
-            {t('help.openCount', { count: data.items.length })}
+            {t(data.items.length < MAX_ITEMS ? 'help.openCount' : 'help.newestCount', {
+              count: data.items.length,
+            })}
           </p>
           <RequestGrid requests={data.items} />
         </>
       )
     }
-    if (!q && category === 'all') {
+    if (!data.isFiltered) {
       return (
         <EmptyState icon={HandHeart} title={t('help.emptyTitle')} text={t('help.emptyText')} action={askButton} />
       )

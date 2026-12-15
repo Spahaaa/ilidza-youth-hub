@@ -646,7 +646,7 @@ The `viewer.can*` flags are computed **on the server** using the same rules the 
 
 | Field | Rule |
 |---|---|
-| name | 2–80 chars |
+| name | 2–80 chars, no `@` (rule `invalid`): names are public, so nobody should publish their email by accident |
 | email | valid email, lowercased, ≤ 120 |
 | password | 8–100 chars |
 | help.title | 5–120 |

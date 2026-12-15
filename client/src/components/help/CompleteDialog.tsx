@@ -24,7 +24,7 @@ const MIN = 0.5
 const MAX = 100
 
 // The owner (or an admin) confirms that the help happened and how long it took.
-export function CompleteDialog({ requestId, onChanged }: { requestId: number; onChanged: () => void }) {
+export function CompleteDialog({ requestId, onChanged }: { requestId: number; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
   const { formatNumber } = useFormat()
   const [open, setOpen] = useState(false)
@@ -37,7 +37,7 @@ export function CompleteDialog({ requestId, onChanged }: { requestId: number; on
     () => {
       toast.success(<Trans k="help.completed" />)
       setOpen(false)
-      onChanged()
+      return onChanged()
     },
     onChanged,
   )
@@ -50,7 +50,7 @@ export function CompleteDialog({ requestId, onChanged }: { requestId: number; on
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg" className="w-full">
+        <Button size="lg" className="w-full" disabled={complete.pending}>
           {t('help.complete')}
         </Button>
       </DialogTrigger>
@@ -60,7 +60,8 @@ export function CompleteDialog({ requestId, onChanged }: { requestId: number; on
           className="grid gap-6"
           onSubmit={(event) => {
             event.preventDefault()
-            void complete.run(requestId, hours)
+            // Something like "two" goes to the server as it is, so it answers "not valid".
+            void complete.run(requestId, Number.isFinite(hours) ? hours : text)
           }}
         >
           <DialogHeader>
