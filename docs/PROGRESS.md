@@ -9,7 +9,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 2: Authentication (backend)
 - [x] Phase 3: Frontend foundation and design system
 - [x] Phase 4: YouthHelp backend: requests and moderation
-- [ ] Phase 5: YouthHelp backend: offers, matching and completion
+- [x] Phase 5: YouthHelp backend: offers, matching and completion
 - [ ] Phase 6: In-app contact: chat backend
 - [ ] Phase 7: YouthHelp frontend
 - [ ] Phase 8: Community Action backend
@@ -115,8 +115,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 
 **Notes for later phases**
 - `getHelpRequest(db, user, id)` is the one place that decides who sees a request (404) and what they may do. Call it first in every new action, then check the role (403), then the status (409).
-- Phase 5: add `volunteering` to the `scope` enum in `helpRequestQuerySchema` and to `listHelpRequests`. Until then it answers 400.
-- Cancel and close already decline the waiting offers (`stopRequest`), and all `viewer` flags are already computed, including `canComplete`, `canReadChat` and `canWriteChat`. Phases 5 and 6 add the endpoints and should test those flags.
+- Cancel and close already decline the waiting offers (`stopRequest`), and all `viewer` flags are already computed. `canReadChat` and `canWriteChat` still need tests in Phase 6.
 - Order of checks: login (401), valid input (400), visible (404), role (403), status (409).
 
 ## Design change: the river (between Phases 4 and 5)
@@ -133,3 +132,19 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - Texts must not sit on the water. Check new home page content at 320, 375, 768, 1024, 1280 and 1920 px in both languages.
 - `Unfold` in `HomePage.tsx` is the sheet of paper. Phase 7 can move it to `components/common` for the request cards.
 - An element that starts fully clipped never counts as "in view". Watch its parent instead (see `Stop`).
+
+## Phase 5: YouthHelp backend: offers, matching and completion
+
+**Key files**
+- `server/src/services/offers.js`: `createOffer`, `withdrawOffer`, `acceptOffer` (one transaction), `declineOffer`
+- `server/src/services/helpRequests.js`: new `completeHelpRequest` and `scope=volunteering`; `declinePendingOffers` is shared with offers.js
+- `server/src/routes/offers.js`: accept, decline, withdraw. Making an offer and completing are in `routes/helpRequests.js`.
+- `server/tests/offers.test.js`: ends with the full story from asking to completed
+
+**Notes for later phases**
+- `listHelpRequests` now returns `[{ request, myOffer }]`, not plain rows.
+- Offering again after withdrawing brings back the same offer (same id) and answers 201. A declined volunteer can't offer again.
+- Somebody who withdrew or was declined can still open a matched request, but sees no volunteer name and no offers.
+- Phase 6: the matched volunteer is `matchedOffer` in the result of `getHelpRequest`.
+- Phase 12: `activeVolunteers` must ignore accepted offers on cancelled requests.
+- `.gitattributes` keeps LF line endings on every computer.
