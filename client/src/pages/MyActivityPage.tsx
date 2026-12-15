@@ -1,0 +1,84 @@
+import { Droplets, HandHeart, MessageCircleQuestion } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { EmptyState } from '@/components/common/EmptyState'
+import { ErrorState } from '@/components/common/ErrorState'
+import { LoadingState } from '@/components/common/LoadingState'
+import { PageHeader } from '@/components/common/PageHeader'
+import { RequestGrid } from '@/components/help/RequestCard'
+import { PageShell } from '@/components/layout/PageShell'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useFetch } from '@/hooks/useFetch'
+import { useI18n } from '@/i18n'
+import { api } from '@/lib/api'
+
+export function MyActivityPage() {
+  const { t } = useI18n()
+  const tab = 'sm:px-5 sm:text-base'
+  return (
+    <PageShell title={t('nav.myActivity')}>
+      <PageHeader title={t('nav.myActivity')} />
+      <Tabs defaultValue="requests" className="gap-6">
+        <TabsList className="w-full group-data-horizontal/tabs:h-12 sm:w-fit">
+          <TabsTrigger value="requests" className={tab}>
+            {t('my.requests')}
+          </TabsTrigger>
+          <TabsTrigger value="offers" className={tab}>
+            {t('my.offers')}
+          </TabsTrigger>
+          <TabsTrigger value="actions" className={tab}>
+            {t('my.actions')}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="requests" className="text-base">
+          <MyRequests
+            scope="mine"
+            empty={
+              <EmptyState
+                icon={MessageCircleQuestion}
+                title={t('my.noRequestsTitle')}
+                text={t('my.noRequestsText')}
+                action={
+                  <Button asChild>
+                    <Link to="/help/new">{t('help.askForHelp')}</Link>
+                  </Button>
+                }
+              />
+            }
+          />
+        </TabsContent>
+        <TabsContent value="offers" className="text-base">
+          <MyRequests
+            scope="volunteering"
+            empty={
+              <EmptyState
+                icon={HandHeart}
+                title={t('my.noOffersTitle')}
+                text={t('my.noOffersText')}
+                action={
+                  <Button asChild>
+                    <Link to="/help">{t('my.seeRequests')}</Link>
+                  </Button>
+                }
+              />
+            }
+          />
+        </TabsContent>
+        {/* Phase 9 fills this tab. */}
+        <TabsContent value="actions" className="text-base">
+          <EmptyState icon={Droplets} title={t('common.comingSoonTitle')} text={t('common.comingSoonText')} />
+        </TabsContent>
+      </Tabs>
+    </PageShell>
+  )
+}
+
+// mine: what I asked for. volunteering: where I offered help.
+function MyRequests({ scope, empty }: { scope: 'mine' | 'volunteering'; empty: ReactNode }) {
+  const { data, error, reload } = useFetch(() => api.help.list({ scope }), [scope])
+  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (!data) return <LoadingState />
+  return data.items.length > 0 ? <RequestGrid requests={data.items} /> : empty
+}

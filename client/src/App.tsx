@@ -3,8 +3,12 @@ import { AdminRoute } from '@/components/layout/AdminRoute'
 import { Layout } from '@/components/layout/Layout'
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { HelpBoardPage } from '@/pages/HelpBoardPage'
+import { HelpDetailPage } from '@/pages/HelpDetailPage'
+import { HelpNewPage } from '@/pages/HelpNewPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MyActivityPage } from '@/pages/MyActivityPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 
@@ -21,10 +25,10 @@ function App() {
         <Route path="/impact" element={<ComingSoonPage title="nav.impact" />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/help" element={<ComingSoonPage title="nav.help" />} />
-          <Route path="/help/new" element={<ComingSoonPage title="nav.help" />} />
-          <Route path="/help/:id" element={<ComingSoonPage title="nav.help" />} />
-          <Route path="/my" element={<ComingSoonPage title="nav.myActivity" />} />
+          <Route path="/help" element={<HelpBoardPage />} />
+          <Route path="/help/new" element={<HelpNewPage />} />
+          <Route path="/help/:id" element={<HelpDetailPage />} />
+          <Route path="/my" element={<MyActivityPage />} />
           <Route path="/actions/new" element={<ComingSoonPage title="nav.actions" />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<ComingSoonPage title="nav.admin" />} />

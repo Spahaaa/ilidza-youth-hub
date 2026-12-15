@@ -11,7 +11,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 4: YouthHelp backend: requests and moderation
 - [x] Phase 5: YouthHelp backend: offers, matching and completion
 - [x] Phase 6: In-app contact: chat backend
-- [ ] Phase 7: YouthHelp frontend
+- [x] Phase 7: YouthHelp frontend
 - [ ] Phase 8: Community Action backend
 - [ ] Phase 9: Community Action frontend
 - [ ] Phase 10: Strategy Tracker backend
@@ -159,7 +159,27 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 
 **Notes for Phase 7 (ChatBox)**
 - The first load returns the newest 100 messages, oldest first. The plan doesn't say what happens in longer chats, and the first 100 would hide the newest ones.
-- Poll with `after` = the id of the last message on the screen. Your own message also comes back from POST, so skip ids you already have.
+- Poll with `after` = the id of the last message that came from GET. Don't add your own message from the POST answer: a message the other person sent just before it would be skipped (see `useMessages` in `ChatBox.tsx`).
 - Show the chat only when `viewer.canReadChat`, and the text field only when `viewer.canWriteChat`.
 - If the other person completes or cancels the request while the chat is open, POST answers 409 INVALID_TRANSITION. Reload the request then.
 - Messages can contain line breaks: use `whitespace-pre-wrap`.
+
+## Phase 7: YouthHelp frontend
+
+**Key files**
+- `client/src/pages/`: `HelpBoardPage`, `HelpNewPage`, `HelpDetailPage`, `MyActivityPage`
+- `client/src/components/help/`: the components from A5, plus `CategoryIcon` and `RequestActions.tsx` (`OwnerActions` and `AdminActions`). `MyOffer` is in `OfferForm.tsx`, `RequestGrid` in `RequestCard.tsx`.
+- `client/src/components/admin/NoteDialog.tsx`: reject or close with a reason. Reuse it in Phases 9 and 13.
+- `client/src/components/common/Paper.tsx`: the sheet of paper, and `Creases`, which the home page uses too
+- `client/src/hooks/useDebounced.ts`: for search fields
+
+**Changed from Phase 3**
+- `useMutation(action, onSuccess, onOutdated)`: the new third function runs after a 404 or 409, when somebody else was faster. Pass the reload there.
+- `useFetch`: a quiet refresh that gets 404 now shows the error instead of keeping the old data. Example: someone without an offer has the page open while the request is matched.
+
+**Notes for later phases**
+- Phase 9: the "My actions" tab in `MyActivityPage` is a placeholder. `AdminActions` shows the pattern for the admin box.
+- The texts `admin.approved`, `rejectTitle`, `rejected`, `closeTitle`, `closed` and `close` say "request". Actions need their own.
+- A cancelled request without a match shows only Pending and Cancelled in the timeline, because the API doesn't tell whether it was ever open.
+- The hours field is a text field with - and + buttons. An `<input type="number">` in an English browser can turn "1,5" into 15.
+- Other people's changes (a new offer, a match, completion) appear when the window gets focus. Only the chat polls.

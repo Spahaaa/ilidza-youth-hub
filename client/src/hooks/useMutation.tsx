@@ -6,9 +6,12 @@ import type { FieldErrors } from '@/types'
 
 // Runs an action that changes something on the server (submit, accept, cancel...).
 // It blocks double clicks, shows an error toast and collects the field errors for forms.
+// onOutdated runs when the server answers 404 or 409: something has changed in the meantime,
+// so what is on the screen is out of date. Usually it reloads the data.
 export function useMutation<Args extends unknown[], Result>(
   action: (...args: Args) => Promise<Result>,
   onSuccess?: (result: Result) => void,
+  onOutdated?: () => void,
 ) {
   const [pending, setPending] = useState(false)
   const [fields, setFields] = useState<FieldErrors>({})
@@ -24,6 +27,7 @@ export function useMutation<Args extends unknown[], Result>(
     } catch (error) {
       if (error instanceof ApiError) setFields(error.fields)
       toast.error(<ErrorText error={error} />)
+      if (error instanceof ApiError && [404, 409].includes(error.status)) onOutdated?.()
     } finally {
       running.current = false
       setPending(false)

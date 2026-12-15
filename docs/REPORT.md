@@ -1,0 +1,423 @@
+# Ilidža Youth Hub: project report
+
+Status: Phases 0–7 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+
+**Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
+
+---
+
+## 1. Project overview
+
+Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (Sarajevo). Its motto is "From information to action" ("Od informacije do akcije"). It isn't an information portal: every flow ends with a recorded outcome, such as "this request was completed and took 1.5 hours".
+
+| Module | What happens | Status |
+|---|---|---|
+| **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
+| **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Database and demo data only. Phases 8–9 |
+| **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Database and demo data only. Phases 10–11 |
+| **Impact** (`/impact`) | Live numbers from the database | Phase 12 |
+| **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Help requests can already be moderated on their own page |
+
+**Roles:** a *visitor* isn't logged in. A *user* can both ask for help and volunteer. An *admin* is a user with extra powers and is created only by the seed script, never by registration.
+
+**Principles:**
+- **Privacy:** other users see only "Amina H.", never an email or a full name. People arrange everything in the private chat.
+- **Moderation:** nothing a user creates is public before an admin approves it.
+- **Honesty:** demo data is labelled as demo data.
+- **Two languages:** English and Bosnian, switchable at any time.
+
+---
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser: client/ (React + TypeScript)"]
+    Page["Page<br/>pages/*.tsx"] --> Hook["useFetch / useMutation<br/>hooks/"]
+    Hook --> Api["request()<br/>lib/api.ts"]
+  end
+  Api -->|"fetch /api/..."| Proxy["Vite proxy<br/>port 5173"]
+  Proxy --> MW
+  subgraph Server["Server: server/ (Node.js + Express, port 3001)"]
+    MW["helmet, JSON body,<br/>session, loadUser"] --> Route["Route<br/>routes/*.js"]
+    Route --> Service["Service: business rules + SQL<br/>services/*.js"]
+    Service --> Ser["serializers.js<br/>rows to JSON"]
+    Route -.->|"any error"| Err["errorHandler.js"]
+  end
+  Service <--> DB[("SQLite<br/>server/data/hub.db")]
+  Ser -->|JSON| Api
+  Err -->|"error JSON"| Api
+```
+
+**Layers on the server**
+
+| Layer | Folder | Job |
+|---|---|---|
+| Middleware | `server/src/middleware/` | Who is logged in, is the input valid, turn errors into JSON |
+| Routes | `server/src/routes/` | Read the HTTP request, call one service function, send the answer |
+| Services | `server/src/services/` | All business rules and all SQL. They know nothing about HTTP and throw `AppError` |
+| Serializers | `server/src/lib/serializers.js` | The only place where database rows (`created_at`) become JSON (`createdAt`) |
+
+### Request flow: Amina accepts Emir's offer
+
+```mermaid
+sequenceDiagram
+  participant A as Amina's browser
+  participant R as routes/offers.js
+  participant O as services/offers.js
+  participant H as services/helpRequests.js
+  participant D as SQLite
+  A->>R: POST /api/offers/9/accept + cookie hub.sid
+  Note over R: loadUser → requireAuth (401) → parseId (404)
+  R->>O: acceptOffer(db, user, 9)
+  O->>H: getHelpRequest(): may she see it? (404)
+  Note over O: owner? (403) · open and pending? (409)
+  O->>D: one transaction: offer → accepted,<br/>other offers → declined, request → matched
+  O-->>R: request + viewer flags
+  R-->>A: 200 HelpRequestDetail
+  Note over A: success toast, then reload()
+```
+
+The order of checks is the same everywhere: logged in (401), valid input (400), may see it (404), right role (403), right status (409).
+
+### Life of a help request
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: user asks
+  pending --> open: admin approves
+  pending --> rejected: admin rejects (note)
+  open --> matched: owner accepts an offer
+  matched --> completed: owner or admin confirms the hours
+  pending --> cancelled: owner cancels / admin closes
+  open --> cancelled: owner cancels / admin closes
+  matched --> cancelled: owner cancels / admin closes
+```
+
+### Database
+
+Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `volunteer_offers`, `messages`, `initiatives`, `initiative_participants` and `strategy_measures`. The matched volunteer isn't stored on the request: it is the offer with status `accepted`. The unique index `idx_one_accepted_offer` guarantees that there is at most one.
+
+---
+
+## 3. Phase log
+
+The entries for Phases 0–6 were written after Phase 7, from the code, the tests, PROGRESS.md and the git history. "Problems and fixes" lists only what those sources record. The test numbers are from the full run on 16 December 2026.
+
+### Phase 0: Repository scaffold (`50cacc7`)
+
+**Built:** one repository with two npm workspaces, `client/` and `server/`. One command installs everything and one starts everything.
+
+**How it works**
+- `npm run dev` in the root `package.json` starts both parts with `concurrently`.
+- `createApp({ db, sessionSecret })` in `server/src/app.js` builds the Express app without starting it. `server/src/index.js` starts it.
+- `client/vite.config.ts` forwards `/api` to port 3001, so the browser sees only one address.
+- `loadConfig()` in `server/src/config.js` uses a development default if `SESSION_SECRET` is missing, but refuses to start without it in production.
+
+**Key decisions**
+- The app is separate from the server start, so tests can use the app without a port.
+- The proxy means we need no CORS settings, and cookies just work.
+
+**Problems and fixes**
+- If port 5173 was taken, Vite would silently move to another port. `strictPort: true` makes it stop with a clear error instead.
+
+**Tests:** `health.test.js`, 1 test.
+
+**Demo:** run `npm install` and `npm run dev`, then open http://localhost:5173.
+
+### Phase 1: Database, demo data and test harness (`bb7884b`)
+
+**Built:** the full schema, the demo data, one error format for the whole API and helpers for tests.
+
+**How it works**
+- `openDb(path)` in `db/connection.js` opens SQLite, switches on foreign keys and WAL mode, and creates missing tables.
+- `seed(db)` in `db/seed.js` inserts the demo data in one transaction. Dates are relative to now, so the demo never looks old. On the first start, `index.js` runs it automatically.
+- `normalizeText()` makes search work with Bosnian letters: "ČIŠĆENJE" and "ciscenje" become the same text. It is also registered as the SQL function `normalize_text`.
+- Services throw `AppError` (`lib/errors.js`). `errorHandler` turns every error into `{ error: { code, message, fields } }`.
+- `makeTestApp()` in `tests/helpers.js` gives each test a new app with a database in memory.
+
+**Key decisions**
+- The server sends error *codes* and *rules* such as `{ rule: "length", params: { min: 5, max: 120 } }`, not finished sentences. That way the client can show them in either language.
+- Important rules are also in the database (`CHECK`, `UNIQUE`, foreign keys), so a bug in the code can't break them.
+
+**Problems and fixes**
+- SQLite ignores upper and lower case only for English letters. `normalize_text` fixes that.
+- zod reports only the limit that was broken, but our format needs both. Our length checks use `.refine()` and carry `min` and `max` themselves.
+- macOS would let us delete a database that a running server still uses. `reset-db.js` first checks whether anybody has it open (`isInUse()`), and then stops with a clear message.
+
+**Tests:** `db.test.js` 11, `errors.test.js` 5, `resetDb.test.js` 2.
+
+**Demo:** stop the server, run `npm run db:reset` and look at `server/data/hub.db` in a SQLite viewer.
+
+### Phase 2: Authentication (`070d23f`)
+
+**Built:** register, login, logout, sessions, admin protection and the admin's user list.
+
+**How it works**
+- `hashPassword()` stores only a bcrypt hash of the password.
+- `startSession()` in `middleware/auth.js` creates a new session id at every login. The cookie `hub.sid` holds only a signed session id.
+- `loadUser()` reads the user from the database on every request, so `req.user` is always up to date.
+- `requireAuth` answers 401 and `requireAdmin` 403. One line at the top of `adminRoutes()` protects all admin routes.
+- `validate(schema)` checks the input and removes unknown fields, so nobody can register with `role: "admin"`.
+
+**Key decisions**
+- Sessions instead of JWT: logging out really ends the session on the server.
+- An unknown email and a wrong password get the same answer, so it doesn't reveal who has an account.
+- `USER_COLUMNS` in `services/users.js` leaves out `password_hash`, so it can't leak by accident.
+- Passwords aren't trimmed, because a space can be part of a password.
+
+**Problems and fixes:** none recorded. Two side effects to know about: restarting the server logs everyone out, and all browsers on one computer share the limit of 20 login attempts in 15 minutes.
+
+**Tests:** `auth.test.js`, 17 tests.
+
+**Demo:** log in with a wrong password, then with `amina@demo.test` / `Demo1234!`. In the browser's developer tools, show that the cookie is `HttpOnly`.
+
+### Phase 3: Frontend foundation and design system (`276482a`)
+
+**Built:** layout, navigation, login and registration pages, both languages, and the shared components and hooks that all later pages use.
+
+**How it works**
+- `request()` in `lib/api.ts` is the only place that calls `fetch`. Every failure becomes an `ApiError`.
+- `useFetch` loads data and refreshes it quietly when the window gets focus again. `useMutation` runs an action, blocks double clicks and shows errors.
+- `useI18n()` gives `t('help.title')`. The type `Translations` is made from `en.ts`, so the build fails if a Bosnian text is missing.
+- `plural()` in `i18n/translate.ts` knows the Bosnian rules: 1 ponuda, 3 ponude, 5 ponuda.
+- `ProtectedRoute` sends visitors to `/login?next=...`. `safeNext()` accepts only addresses on our own site.
+
+**Key decisions**
+- Our own small translation system instead of a library: it is short enough to explain completely.
+- Rules for form fields exist only on the server. The client just shows what the server reports.
+
+**Problems and fixes**
+- Chrome and Edge write Bosnian dates wrong ("2026 M11 12"). `lib/format.ts` builds dates from our own month names, in Sarajevo time.
+- The Bosnian menu doesn't fit on a tablet, so the navigation becomes a menu button below 1024 px.
+- A toast that is already open has to change language too, so toasts get `<Trans k="..." />` instead of finished text.
+
+**Tests:** `npm run build` (type check and build).
+
+**Demo:** switch EN | BS on the login page. Everything changes without a reload.
+
+### Phase 4: Help requests and moderation, backend (`bc89842`)
+
+**Built:** create, list, search, read, edit and cancel requests. The admin can approve, reject and close them.
+
+**How it works**
+- `getHelpRequest(db, user, id)` in `services/helpRequests.js` is the one place that decides who may see a request and what they may do. Every other action calls it first.
+- It returns `viewer` flags such as `canEdit` and `canOffer`. The client shows its buttons from these flags.
+- `listHelpRequests()` has four scopes: `board`, `mine`, `volunteering` and `all` (admin only).
+- `stopRequest()` ends a request and declines all waiting offers in one transaction.
+
+**Key decisions**
+- **404 instead of 403** when you may not see a request. "Forbidden" would reveal that it exists.
+- Permission rules live only on the server, so the client can't disagree with them.
+
+**Problems and fixes**
+- `%` and `_` have a special meaning in SQL `LIKE`. `containsPattern()` in `lib/search.js` escapes them, so "50%" finds only "50%".
+
+**Tests:** `helpRequests.test.js`, 39 tests.
+
+**Demo:** log in as Dino and open his pending LinkedIn request. Log in as Emir and open the same address: "This request isn't here".
+
+### Design change: the river (`a2bf5b2`, `9745a27`, `94f706a`)
+
+Between Phases 4 and 5 the team chose a new main idea and updated the plan. The full stop in "From information to action." is a spring, and a river flows from it through the home page. The pictures mean the same thing everywhere: a paper boat is a request, the amber boat is the volunteer, a sheet of paper is the content of a request, and the bridge stands for community actions.
+
+- `River.tsx` draws the river through all elements marked `data-river`, so the normal page layout decides its course. `riverGeometry.ts` calculates the curves.
+- Animating the one big drawing would make the browser repaint it in every frame. Only small separate elements move.
+
+**Demo:** scroll the home page. The boat follows the river, and at "Matched" the second boat joins.
+
+### Phase 5: Offers, matching and completion, backend (`92fe5ee`)
+
+**Built:** offer help, withdraw, accept, decline and complete.
+
+**How it works**
+- `acceptOffer()` in `services/offers.js` changes three things in one transaction: this offer is accepted, the other waiting offers are declined, and the request becomes matched.
+- `createOffer()` brings back the same offer if the volunteer withdrew it earlier, because there is one offer per person and request.
+- `completeHelpRequest()` stores the hours (0.5 to 100, in steps of 0.5).
+
+**Key decisions**
+- The transaction makes it impossible to have a matched request without a volunteer. A test breaks one step on purpose and checks that nothing was saved.
+- A declined volunteer can't offer again on the same request. Someone who withdrew can.
+
+**Problems and fixes**
+- Windows and macOS use different line endings. `.gitattributes` now keeps them the same on every computer (`6c80a04`).
+
+**Tests:** `offers.test.js`, 24 tests. The last one plays the full story, from asking to completed.
+
+**Demo:** use the pages from Phase 7.
+
+### Phase 6: Private chat, backend (`e23601a`)
+
+**Built:** reading and sending messages between the two matched people.
+
+**How it works**
+- `listMessages()` and `sendMessage()` in `services/messages.js`. With `?after=12` the server sends only messages newer than number 12.
+- Only the requester and the accepted volunteer can write, and only while the request is matched. Afterwards the chat stays readable. An admin can read it but not write.
+
+**Key decisions**
+- Asking every 5 seconds (polling) instead of WebSockets: much simpler, and fast enough for arranging a meeting.
+- Messages are stored exactly as written. React shows them as plain text, so HTML in a message is harmless.
+
+**Problems and fixes**
+- The plan didn't say what to do with more than 100 messages. The first 100 would hide the newest ones, so the chat opens with the newest 100.
+
+**Tests:** `messages.test.js`, 22 tests.
+
+**Demo:** use the pages from Phase 7.
+
+### Phase 7: YouthHelp frontend
+
+**Built:** the board, the form, the request page and "My activity". The whole help flow now works in the browser, in both languages.
+
+**How it works**
+- `HelpBoardPage.tsx`: `useDebounced()` waits 300 ms after the last letter before it searches. Requests appear as sheets of paper (`RequestCard`, `Paper`).
+- `HelpNewPage.tsx` and the edit dialog share one form, `RequestForm`.
+- `HelpDetailPage.tsx` shows each person the right parts, based on the `viewer` flags:
+  - **Owner:** `OwnerActions`, `OfferList`, `CompleteDialog`
+  - **Volunteer:** `OfferForm`, `MyOffer`
+  - **Admin:** `AdminActions` with `NoteDialog`
+- `StatusTimeline.tsx` draws the river with the boat at the current step. The steps are also there as text.
+- `ChatBox.tsx`: the hook `useMessages()` loads the chat and polls every 5 s, only while the tab is visible and the request is matched.
+
+**Key decisions: where we deviated from the plan or from earlier phases**
+
+1. **Outdated pages reload themselves.** Two shared hooks from Phase 3 changed:
+   - `useMutation` has a third function, `onOutdated`, which runs after a 404 or 409. It usually reloads the data.
+   - `useFetch` no longer keeps old data on the screen when a quiet refresh answers 404.
+   - *Why:* if Sara has a request open while Amina accepts Emir, Sara's page still shows "I want to help". Now a click shows the error and then the real state.
+2. **Safer chat polling.** The Phase 6 notes suggested asking for messages after "the last one on the screen".
+   - *The problem:* Emir writes number 11. Before Amina's next poll, she sends number 12. Her screen ends at 12, so the next poll asks for "after 12" and number 11 never appears.
+   - *The fix:* only answers to GET move the position forward. After sending, the chat asks for everything new and gets 11 and 12 in the right order.
+3. **The hours field is a text field with − and + buttons**, not `<input type="number">`.
+   - *Why:* in an English browser, a number field can drop the comma, so "1,5" becomes 15. Our field accepts both "1,5" and "1.5". The server still checks the limits and the steps.
+4. **A cancelled request without a match shows only "Pending → Cancelled".**
+   - *Why:* the API doesn't say whether the request was open before it was cancelled, and we don't want to show a guess. With a matched volunteer it shows Pending → Open → Matched → Cancelled.
+
+**Problems and fixes**
+- On phones "Na čekanju" broke into two lines, the amber boat was cut off at the edge, and the tabs on "My activity" were 3 px too wide at 320 px in Bosnian. All three are fixed.
+- The dark water ended in a hard line at the current step. Now it fades out.
+
+**Test results**
+- `npm run build`: no errors. `npm test`: 121 of 121 passed.
+- A temporary script played the story in Edge with six users and a separate database in memory. It covered double clicks, a page that is out of date, the chat problem from point 2, both languages, and widths of 320, 375, 768 and 1280 px. All checks passed. The script isn't in the repository.
+
+**Demo** (three browser profiles: Amina, Emir, admin)
+1. Amina: *Ask for help*, fill in the form, send. The status is Pending.
+2. Admin: open the same address and click *Approve*.
+3. Emir: open the board, choose the request, write a message, *I want to help*.
+4. Amina: click into the window. The offer is there. *Accept*.
+5. Write to each other. Each message appears in the other window within about 5 seconds.
+6. Amina: *Mark as completed*, 1.5 hours. The chat closes, and the boats reach the end.
+
+---
+
+## 4. Decisions log
+
+| Decision | Reason | Alternatives |
+|---|---|---|
+| React + Vite, separate Express server | Clear split between client and server, easy to explain | Next.js: more concepts than we need |
+| SQLite in one file | No database server to install. Our data is relational | PostgreSQL: more setup. MongoDB, Firebase: not a good fit for relations |
+| Plain SQL with `?` placeholders | We can explain every query, and it protects against SQL injection | An ORM such as Prisma |
+| Sessions in a cookie | Simple, and logout really works. JavaScript can't read the cookie | JWT: hard to cancel before it expires |
+| Permissions only on the server, sent as `viewer` flags | One place for the rules | Repeating the rules in the client, where they could differ |
+| 404 for things you may not see | Doesn't reveal that they exist | 403 everywhere |
+| Transactions for changes in several rows | All or nothing | Separate updates, which can stop halfway |
+| Error codes and rules instead of sentences | Two languages, and the server doesn't need to know which one | Translated messages from the server |
+| Our own i18n | Small, and TypeScript checks for missing texts | A library such as i18next |
+| `useFetch` and `useMutation` | About 100 lines that the team understands | TanStack Query, Redux |
+| Chat with polling every 5 s | Simple and good enough for the purpose | WebSockets / Socket.io |
+| Moderation before publishing | Protects young users and keeps out spam | Publish first, remove later |
+| The river as the design idea | Tells the story of one request with the same pictures everywhere | Standard template with icon cards |
+| Reload after 404 or 409 (Phase 7) | No buttons that can't work anymore | Only an error message, and the user reloads |
+| Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
+| Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
+| "Pending → Cancelled" without a match (Phase 7) | Shows only what we know | Guessing, or a new field in the API |
+
+---
+
+## 5. Testing summary
+
+**Automatic:** `npm test` → **121 of 121 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+
+| File | Tests | What it checks |
+|---|---|---|
+| `health.test.js` | 1 | The server answers |
+| `db.test.js` | 11 | Schema, demo data, one accepted offer per request, search letters |
+| `errors.test.js` | 5 | Error format, broken JSON, too large body, no details in 500 errors |
+| `resetDb.test.js` | 2 | `db:reset` works, and refuses while the database is in use |
+| `auth.test.js` | 17 | Register, login, logout, session, rate limit, admin only |
+| `helpRequests.test.js` | 39 | Who sees what, search, edit, cancel, moderation |
+| `offers.test.js` | 24 | Offer, withdraw, accept, decline, complete, and the full story |
+| `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
+
+**Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
+
+**In the browser:** for Phase 7, once, with a temporary script in Edge (see the Phase 7 log). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
+
+---
+
+## 6. Defense Q&A
+
+**What happens when I click "Accept"?**
+The client sends `POST /api/offers/:id/accept`. The server checks the login, whether you may see the request, whether you own it, and whether it is still open. Then `acceptOffer()` changes the offer, the other offers and the request in one transaction. See the diagram in section 2.
+
+**What if two people click at the same time?**
+SQLite runs one write at a time, and our database library works synchronously, so the second request sees the result of the first and gets 409. In addition, the index `idx_one_accepted_offer` forbids a second accepted offer.
+
+**Can I get more rights by changing the code in the browser?**
+No. The client only hides buttons. Every rule is checked again on the server.
+
+**Can I register as an admin?**
+No. `validate()` removes unknown fields such as `role`, and `registerUser()` always writes `'user'`.
+
+**How are passwords stored?**
+As bcrypt hashes. Nobody can read the password from the database, and no API answer contains the hash.
+
+**How do you prevent SQL injection and XSS?**
+All values go into SQL through `?` placeholders. React shows text as text, and we never use `dangerouslySetInnerHTML`. Tests send `<script>` and `DROP TABLE` as chat messages and get them back unchanged.
+
+**Why 404 and not 403 for somebody else's pending request?**
+403 would confirm that the request exists.
+
+**Who can read the chat?**
+The two matched people and the admin. The admin can't write unless they are one of the two.
+
+**Why polling and not WebSockets?**
+It is simpler and a delay of up to 5 seconds is fine here. We ask only for new messages, and only while the tab is visible.
+
+**How does Bosnian search work?**
+`normalizeText()` turns both the text and the search term into simple letters: č and ć become c, š becomes s, ž becomes z, đ becomes dj.
+
+**How do you make sure that no translation is missing?**
+The type of the Bosnian dictionary is made from the English one. If a text is missing, `npm run build` fails.
+
+**Why isn't the matched volunteer a column in `help_requests`?**
+The accepted offer already says who it is. Storing it twice could lead to two different answers.
+
+**What was hard?**
+The chat could skip a message when both people wrote at almost the same moment. The explanation and the fix are in the Phase 7 log, point 2.
+
+---
+
+## 7. Known limitations and future work
+
+**Limitations now**
+- Sessions are kept in memory: restarting the server logs everyone out. A real deployment needs a session store.
+- New offers and status changes appear when the window gets focus. Only the chat updates by itself.
+- Lists show at most 100 items, and a chat opens with the newest 100 messages. There are no further pages.
+- There are no email or push notifications. People have to come back and look.
+- There is no password reset, and users can't delete their account.
+- Admins can read private chats. That is intended for moderation, but users aren't told about it in the chat.
+- The API doesn't say whether a cancelled request was ever open (see Phase 7, point 4).
+- There are no automatic browser tests in the repository.
+- The Bosnian texts should be read by a native speaker before the presentation.
+
+**Still planned**
+- Phases 8–9: community actions
+- Phases 10–11: strategy tracker
+- Phase 12: impact numbers and the live parts of the home page
+- Phase 13: admin panel
+- Phases 14–15: polish, accessibility, security check and demo preparation
+- Phase 16 (optional): an automatic browser test of the demo story
+
+**Ideas after the project:** notifications, a session store, more pages in lists, and a way to report a message in the chat.

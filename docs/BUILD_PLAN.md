@@ -184,6 +184,16 @@ You are building this project phase by phase. Follow these rules strictly:
 10. **Update `docs/PROGRESS.md`** at the end of each phase: tick the phase, list key files, note any deviation or open question. It is the hand-over note for the next chat, so write it so a fresh agent can continue without this conversation.
 10a. **If your context was compacted or summarized, or you are unsure about any detail,** re-read the relevant section of this file from disk before continuing. Never work from memory of the spec. Never edit `docs/BUILD_PLAN.md` unless the human explicitly asks.
 10b. **First message in a new chat:** if the human asks you to resume, read this file, `docs/PROGRESS.md` and `git log --oneline`, check `git status` for unfinished work, and report where things stand before writing code.
+10c. **Also keep `docs/REPORT.md`**, the report about the whole project for the team and the oral defense. Create it if it doesn't exist and update it at the end of every phase, together with `docs/PROGRESS.md`. Sections, in this order:
+    - **Project overview**
+    - **Architecture:** text or a Mermaid diagram, plus the request flow
+    - **Phase log:** per phase: what was built, how it works (with real file and function names), key decisions and why, problems and fixes, test results, how to demo it
+    - **Decisions log:** decision / reason / alternatives
+    - **Testing summary**
+    - **Defense Q&A**
+    - **Known limitations and future work**
+
+    Write only what the code, the tests and the git history confirm.
 11. **End every phase with this report:**
     ```
     ## Phase N report

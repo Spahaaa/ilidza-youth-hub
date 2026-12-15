@@ -1,0 +1,81 @@
+import { HandHeart, SearchX } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { EmptyState } from '@/components/common/EmptyState'
+import { ErrorState } from '@/components/common/ErrorState'
+import { LoadingState } from '@/components/common/LoadingState'
+import { PageHeader } from '@/components/common/PageHeader'
+import { RequestGrid } from '@/components/help/RequestCard'
+import { RequestFilters } from '@/components/help/RequestFilters'
+import type { CategoryFilter } from '@/components/help/RequestFilters'
+import { PageShell } from '@/components/layout/PageShell'
+import { Button } from '@/components/ui/button'
+import { useDebounced } from '@/hooks/useDebounced'
+import { useFetch } from '@/hooks/useFetch'
+import { useI18n } from '@/i18n'
+import { api } from '@/lib/api'
+
+// The board: all open requests, for everybody who is logged in
+export function HelpBoardPage() {
+  const { t } = useI18n()
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState<CategoryFilter>('all')
+  const q = useDebounced(search.trim())
+  const { data, error, reload } = useFetch(
+    () => api.help.list({ q, category: category === 'all' ? undefined : category }),
+    [q, category],
+  )
+
+  const askButton = (
+    <Button asChild size="lg">
+      <Link to="/help/new">{t('help.askForHelp')}</Link>
+    </Button>
+  )
+
+  // While a new search loads, the old results stay, so the page doesn't flicker.
+  function results() {
+    if (error) return <ErrorState error={error} onRetry={reload} />
+    if (!data) return <LoadingState />
+    if (data.items.length > 0) {
+      return (
+        <>
+          <p role="status" className="mb-4 text-sm text-muted-foreground">
+            {t('help.openCount', { count: data.items.length })}
+          </p>
+          <RequestGrid requests={data.items} />
+        </>
+      )
+    }
+    if (!q && category === 'all') {
+      return (
+        <EmptyState icon={HandHeart} title={t('help.emptyTitle')} text={t('help.emptyText')} action={askButton} />
+      )
+    }
+    return (
+      <EmptyState
+        icon={SearchX}
+        title={t('help.noResultsTitle')}
+        text={t('help.noResultsText')}
+        action={
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSearch('')
+              setCategory('all')
+            }}
+          >
+            {t('help.clearFilters')}
+          </Button>
+        }
+      />
+    )
+  }
+
+  return (
+    <PageShell title={t('nav.help')}>
+      <PageHeader title={t('nav.help')} subtitle={t('help.subtitle')} action={askButton} />
+      <RequestFilters search={search} onSearch={setSearch} category={category} onCategory={setCategory} />
+      {results()}
+    </PageShell>
+  )
+}

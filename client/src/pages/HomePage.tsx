@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Creases } from '@/components/common/Paper'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { River } from '@/components/home/River'
 import { StoneBridge } from '@/components/home/StoneBridge'
@@ -153,7 +154,6 @@ const unfold = {
 }
 
 // A sheet of paper that opens along its middle crease when its row scrolls into view.
-// The thin lines are the creases left from being folded into a boat.
 function Unfold({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <motion.div
@@ -161,15 +161,7 @@ function Unfold({ className, children }: { className?: string; children: ReactNo
       transition={{ duration: 0.8, ease: EASE }}
       className={cn('relative border-2 border-foreground bg-card p-5 sm:p-9', className)}
     >
-      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <path
-          d="M50 0V100M0 50H100M0 100 50 50 100 100M0 0 50 50 100 0"
-          className="fill-none stroke-foreground"
-          strokeWidth="1"
-          opacity=".08"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      <Creases />
       <div className="relative">{children}</div>
     </motion.div>
   )

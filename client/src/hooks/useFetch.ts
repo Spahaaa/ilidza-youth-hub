@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DependencyList } from 'react'
+import { ApiError } from '@/lib/api'
 
 const MIN_REFETCH_GAP = 2000
 
@@ -28,8 +29,10 @@ export function useFetch<T>(fn: () => Promise<T>, deps: DependencyList) {
       setError(null)
     } catch (caught) {
       if (current !== requestNumber.current) return
-      // A failed quiet refresh keeps the data that is already on the screen.
-      if (!quiet || !hasData.current) {
+      // A failed quiet refresh keeps the data that is already on the screen,
+      // unless the server says that this user can't see it anymore.
+      const isGone = caught instanceof ApiError && caught.status === 404
+      if (!quiet || !hasData.current || isGone) {
         hasData.current = false
         setData(null)
         setError(caught)

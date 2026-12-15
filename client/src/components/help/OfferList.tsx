@@ -1,0 +1,117 @@
+import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { StatusBadge } from '@/components/common/StatusBadge'
+import { SubmitButton } from '@/components/common/SubmitButton'
+import { useFormat } from '@/hooks/useFormat'
+import { useMutation } from '@/hooks/useMutation'
+import { Trans, useI18n } from '@/i18n'
+import { api } from '@/lib/api'
+import type { HelpRequestDetail, Offer } from '@/types'
+
+// All offers on a request. The owner decides, an admin can only look.
+export function OfferList({ request, onChanged }: { request: HelpRequestDetail; onChanged: () => void }) {
+  const { t } = useI18n()
+  const canDecide = request.viewer.isOwner && request.status === 'open'
+  return (
+    <section>
+      <h2 className="text-2xl">{t('offers.title')}</h2>
+      {request.offers.length === 0 ? (
+        <p className="mt-4 rounded-2xl border border-dashed border-input/60 p-6 text-muted-foreground">
+          {t('offers.empty')}
+        </p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {request.offers.map((offer) => (
+            <OfferItem
+              key={offer.id}
+              offer={offer}
+              canDecide={canDecide && offer.status === 'pending'}
+              onChanged={onChanged}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+interface OfferItemProps {
+  offer: Offer
+  canDecide: boolean
+  onChanged: () => void
+}
+
+function OfferItem({ offer, canDecide, onChanged }: OfferItemProps) {
+  const { t } = useI18n()
+  const { formatRelative } = useFormat()
+  const name = offer.volunteer.displayName
+
+  const accept = useMutation(
+    api.offers.accept,
+    () => {
+      toast.success(<Trans k="offers.accepted" />)
+      onChanged()
+    },
+    onChanged,
+  )
+  const decline = useMutation(
+    api.offers.decline,
+    () => {
+      toast.success(<Trans k="offers.declined" />)
+      onChanged()
+    },
+    onChanged,
+  )
+
+  return (
+    <li className="rounded-2xl border bg-card p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p>
+          <span className="font-semibold">{name}</span>
+          {/* The last change, because an offer can be withdrawn and then sent again */}
+          <span className="text-sm text-muted-foreground"> · {formatRelative(offer.updatedAt)}</span>
+        </p>
+        <StatusBadge kind="offer" status={offer.status} />
+      </div>
+      <p
+        className={
+          offer.message ? 'mt-3 whitespace-pre-wrap wrap-anywhere' : 'mt-3 text-muted-foreground'
+        }
+      >
+        {offer.message || t('offers.noMessage')}
+      </p>
+      {canDecide && (
+        <div className="mt-5 flex flex-wrap gap-3">
+          <ConfirmDialog
+            trigger={
+              <SubmitButton type="button" pending={accept.pending} disabled={decline.pending}>
+                {t('offers.accept')}
+              </SubmitButton>
+            }
+            title={t('offers.acceptTitle', { name })}
+            description={t('offers.acceptText')}
+            confirmLabel={t('offers.accept')}
+            onConfirm={() => void accept.run(offer.id)}
+          />
+          <ConfirmDialog
+            trigger={
+              <SubmitButton
+                type="button"
+                variant="outline"
+                pending={decline.pending}
+                disabled={accept.pending}
+              >
+                {t('offers.decline')}
+              </SubmitButton>
+            }
+            title={t('offers.declineTitle', { name })}
+            description={t('offers.declineText')}
+            confirmLabel={t('offers.decline')}
+            destructive
+            onConfirm={() => void decline.run(offer.id)}
+          />
+        </div>
+      )}
+    </li>
+  )
+}
