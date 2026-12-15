@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Database files (created and seeded automatically)
+server/data/*.db*
+
+# Secrets. client/.env.development holds no secrets and IS committed.
+.env
+.env.local
+.env.*.local
+
+# Logs, editors, OS
+*.log
+.idea/
+.DS_Store
