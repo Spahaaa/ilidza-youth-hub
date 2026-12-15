@@ -12,6 +12,7 @@ const SELECT_REQUEST = `
 
 // --- Reading ---
 
+// Returns [{ request, myOffer }]. myOffer is filled only for scope=volunteering.
 export function listHelpRequests(db, user, { scope, status, category, q }) {
   const conditions = [];
   const params = [];
@@ -20,6 +21,9 @@ export function listHelpRequests(db, user, { scope, status, category, q }) {
     conditions.push("r.status = 'open'");
   } else if (scope === 'mine') {
     conditions.push('r.requester_id = ?');
+    params.push(user.id);
+  } else if (scope === 'volunteering') {
+    conditions.push('r.id IN (SELECT request_id FROM volunteer_offers WHERE volunteer_id = ?)');
     params.push(user.id);
   } else if (scope === 'all') {
     if (user.role !== 'admin') throw forbidden();
@@ -38,9 +42,26 @@ export function listHelpRequests(db, user, { scope, status, category, q }) {
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  return db
+  const requests = db
     .prepare(`${SELECT_REQUEST} ${where} ORDER BY r.created_at DESC, r.id DESC LIMIT 100`)
     .all(...params);
+
+  const myOffers = scope === 'volunteering' ? getOffersByVolunteer(db, user.id) : [];
+  return requests.map((request) => ({
+    request,
+    myOffer: myOffers.find((offer) => offer.request_id === request.id) ?? null,
+  }));
+}
+
+function getOffersByVolunteer(db, volunteerId) {
+  return db
+    .prepare(
+      `SELECT o.*, u.name AS volunteer_name
+       FROM volunteer_offers o
+       JOIN users u ON u.id = o.volunteer_id
+       WHERE o.volunteer_id = ?`,
+    )
+    .all(volunteerId);
 }
 
 // Everything this user may know about one request, and what they may do with it.
@@ -129,6 +150,19 @@ export function cancelHelpRequest(db, user, id) {
   return getHelpRequest(db, user, id);
 }
 
+// The owner confirms that the help happened. An admin may do it for them.
+export function completeHelpRequest(db, user, id, hours) {
+  const { request, viewer } = getHelpRequest(db, user, id);
+  if (!viewer.isOwner && !viewer.isAdmin) throw forbidden();
+  if (request.status !== 'matched') throw invalidTransition();
+
+  const now = nowIso();
+  db.prepare(
+    "UPDATE help_requests SET status = 'completed', hours = ?, completed_at = ?, updated_at = ? WHERE id = ?",
+  ).run(hours, now, now, id);
+  return getHelpRequest(db, user, id);
+}
+
 // --- Actions of the admin (the routes let only admins through) ---
 
 export function approveHelpRequest(db, admin, id) {
@@ -160,16 +194,20 @@ export function closeHelpRequest(db, admin, id, note) {
 // Ends a request and declines the offers that were still waiting, both or neither.
 // An accepted offer stays accepted: it shows who the volunteer was.
 function stopRequest(db, id, status, adminNote) {
-  const now = nowIso();
   db.transaction(() => {
     db.prepare('UPDATE help_requests SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?').run(
       status,
       adminNote,
-      now,
+      nowIso(),
       id,
     );
-    db.prepare(
-      "UPDATE volunteer_offers SET status = 'declined', updated_at = ? WHERE request_id = ? AND status = 'pending'",
-    ).run(now, id);
+    declinePendingOffers(db, id);
   })();
+}
+
+// Also used when an offer is accepted: everybody else who was waiting gets declined.
+export function declinePendingOffers(db, requestId) {
+  db.prepare(
+    "UPDATE volunteer_offers SET status = 'declined', updated_at = ? WHERE request_id = ? AND status = 'pending'",
+  ).run(nowIso(), requestId);
 }

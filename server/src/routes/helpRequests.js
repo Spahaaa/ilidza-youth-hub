@@ -1,12 +1,15 @@
 import { Router } from 'express';
-import { toHelpRequestDetail, toHelpRequestListItem } from '../lib/serializers.js';
+import { toHelpRequestDetail, toHelpRequestListItem, toOffer } from '../lib/serializers.js';
 import { requireAuth } from '../middleware/auth.js';
 import { parseId, validate } from '../middleware/validate.js';
 import * as helpRequests from '../services/helpRequests.js';
+import { createOffer } from '../services/offers.js';
 import {
+  completeSchema,
   helpRequestQuerySchema,
   helpRequestSchema,
   helpRequestUpdateSchema,
+  offerSchema,
 } from '../validation/schemas.js';
 
 export function helpRequestRoutes(db) {
@@ -15,8 +18,8 @@ export function helpRequestRoutes(db) {
   router.param('id', parseId);
 
   router.get('/', validate(helpRequestQuerySchema, 'query'), (req, res) => {
-    const rows = helpRequests.listHelpRequests(db, req.user, req.valid);
-    res.json({ items: rows.map((row) => toHelpRequestListItem(row)) });
+    const found = helpRequests.listHelpRequests(db, req.user, req.valid);
+    res.json({ items: found.map(({ request, myOffer }) => toHelpRequestListItem(request, myOffer)) });
   });
 
   router.post('/', validate(helpRequestSchema), (req, res) => {
@@ -35,6 +38,16 @@ export function helpRequestRoutes(db) {
 
   router.post('/:id/cancel', (req, res) => {
     res.json(toHelpRequestDetail(helpRequests.cancelHelpRequest(db, req.user, req.params.id)));
+  });
+
+  router.post('/:id/complete', validate(completeSchema), (req, res) => {
+    const { hours } = req.valid;
+    res.json(toHelpRequestDetail(helpRequests.completeHelpRequest(db, req.user, req.params.id, hours)));
+  });
+
+  router.post('/:id/offers', validate(offerSchema), (req, res) => {
+    const offer = createOffer(db, req.user, req.params.id, req.valid.message);
+    res.status(201).json(toOffer(offer));
   });
 
   return router;

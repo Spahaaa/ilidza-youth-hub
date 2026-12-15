@@ -36,10 +36,24 @@ export const helpRequestSchema = z.object({
 export const helpRequestUpdateSchema = helpRequestSchema.partial();
 
 export const helpRequestQuerySchema = z.object({
-  scope: z.enum(['board', 'mine', 'all']).default('board'),
+  scope: z.enum(['board', 'mine', 'volunteering', 'all']).default('board'),
   status: z.enum(['pending', 'open', 'matched', 'completed', 'rejected', 'cancelled']).optional(),
   category: category.optional(),
   q: searchTerm,
+});
+
+export const offerSchema = z.object({ message: text(0, 500).default('') });
+
+// Hours of help in steps of half an hour
+export const completeSchema = z.object({
+  hours: z
+    .number()
+    .refine((hours) => hours >= 0.5 && hours <= 100, {
+      params: { rule: 'range', params: { min: 0.5, max: 100 } },
+    })
+    .refine((hours) => Number.isInteger(hours * 2), {
+      params: { rule: 'step', params: { step: 0.5 } },
+    }),
 });
 
 // The admin's explanation when rejecting or closing something

@@ -5,6 +5,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
 import { helpRequestRoutes } from './routes/helpRequests.js';
+import { offerRoutes } from './routes/offers.js';
 
 // Builds the Express app without starting it, so tests can use it directly.
 export function createApp({ db, sessionSecret }) {
@@ -20,6 +21,7 @@ export function createApp({ db, sessionSecret }) {
   });
   app.use('/api/auth', authRoutes(db));
   app.use('/api/help-requests', helpRequestRoutes(db));
+  app.use('/api/offers', offerRoutes(db));
   app.use('/api/admin', adminRoutes(db));
 
   // These two must stay last.
