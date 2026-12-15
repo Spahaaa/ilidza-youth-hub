@@ -65,3 +65,16 @@ export function toHelpRequestDetail({ request, adminNote, matchedOffer, offers, 
     viewer: { ...viewer, myOffer: viewer.myOffer && toOffer(viewer.myOffer) },
   };
 }
+
+// Expects a message row joined with sender_name. The text is sent exactly as it was written:
+// the client shows it as plain text, so HTML in it is harmless.
+export function toMessage(message, viewer) {
+  return {
+    id: message.id,
+    requestId: message.request_id,
+    sender: toUserSummary({ id: message.sender_id, name: message.sender_name }),
+    body: message.body,
+    createdAt: message.created_at,
+    isMine: message.sender_id === viewer.id,
+  };
+}

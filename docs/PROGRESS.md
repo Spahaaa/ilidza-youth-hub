@@ -10,7 +10,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 3: Frontend foundation and design system
 - [x] Phase 4: YouthHelp backend: requests and moderation
 - [x] Phase 5: YouthHelp backend: offers, matching and completion
-- [ ] Phase 6: In-app contact: chat backend
+- [x] Phase 6: In-app contact: chat backend
 - [ ] Phase 7: YouthHelp frontend
 - [ ] Phase 8: Community Action backend
 - [ ] Phase 9: Community Action frontend
@@ -115,7 +115,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 
 **Notes for later phases**
 - `getHelpRequest(db, user, id)` is the one place that decides who sees a request (404) and what they may do. Call it first in every new action, then check the role (403), then the status (409).
-- Cancel and close already decline the waiting offers (`stopRequest`), and all `viewer` flags are already computed. `canReadChat` and `canWriteChat` still need tests in Phase 6.
+- Cancel and close already decline the waiting offers (`stopRequest`), and all `viewer` flags are already computed.
 - Order of checks: login (401), valid input (400), visible (404), role (403), status (409).
 
 ## Design change: the river (between Phases 4 and 5)
@@ -148,3 +148,18 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - Phase 6: the matched volunteer is `matchedOffer` in the result of `getHelpRequest`.
 - Phase 12: `activeVolunteers` must ignore accepted offers on cancelled requests.
 - `.gitattributes` keeps LF line endings on every computer.
+
+## Phase 6: In-app contact: chat backend
+
+**Key files**
+- `server/src/services/messages.js`: `listMessages(db, user, requestId, after)` and `sendMessage(db, user, requestId, body)`
+- `server/src/routes/helpRequests.js`: GET and POST `/:id/messages`
+- `server/src/lib/serializers.js`: `toMessage(message, viewer)`
+- `server/tests/messages.test.js`
+
+**Notes for Phase 7 (ChatBox)**
+- The first load returns the newest 100 messages, oldest first. The plan doesn't say what happens in longer chats, and the first 100 would hide the newest ones.
+- Poll with `after` = the id of the last message on the screen. Your own message also comes back from POST, so skip ids you already have.
+- Show the chat only when `viewer.canReadChat`, and the text field only when `viewer.canWriteChat`.
+- If the other person completes or cancels the request while the chat is open, POST answers 409 INVALID_TRANSITION. Reload the request then.
+- Messages can contain line breaks: use `whitespace-pre-wrap`.

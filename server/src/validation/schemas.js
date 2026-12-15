@@ -58,3 +58,16 @@ export const completeSchema = z.object({
 
 // The admin's explanation when rejecting or closing something
 export const noteSchema = z.object({ note: text(3, 500) });
+
+// --- Chat ---
+
+export const messageSchema = z.object({ body: text(1, 2000) });
+
+// ?after=12 means: only messages with a higher id than 12
+export const messageQuerySchema = z.object({
+  after: z
+    .string()
+    .regex(/^\d{1,15}$/)
+    .transform(Number)
+    .optional(),
+});
