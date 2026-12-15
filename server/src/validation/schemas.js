@@ -1,0 +1,23 @@
+import { z } from 'zod';
+
+// Adds a length check that reports both limits, as A9.1 requires.
+function withLength(schema, min, max) {
+  return schema.refine((text) => text.length >= min && text.length <= max, {
+    params: { rule: 'length', params: { min, max } },
+  });
+}
+
+const text = (min, max) => withLength(z.string().trim(), min, max);
+const lowercaseText = z.string().trim().toLowerCase();
+
+export const registerSchema = z.object({
+  name: text(2, 80),
+  email: withLength(lowercaseText.pipe(z.email()), 1, 120),
+  password: withLength(z.string(), 8, 100), // not trimmed: spaces may be part of a password
+});
+
+// Only checks that both are present. Anything else wrong is simply a failed login.
+export const loginSchema = z.object({
+  email: lowercaseText,
+  password: z.string(),
+});

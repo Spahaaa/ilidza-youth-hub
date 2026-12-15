@@ -1,16 +1,24 @@
 import express from 'express';
+import helmet from 'helmet';
+import { loadUser, sessionMiddleware } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { adminRoutes } from './routes/admin.js';
+import { authRoutes } from './routes/auth.js';
 
 // Builds the Express app without starting it, so tests can use it directly.
-// db and sessionSecret are used by the routes and sessions from Phase 2 on.
-export function createApp({ db, sessionSecret } = {}) {
+export function createApp({ db, sessionSecret }) {
   const app = express();
 
+  app.use(helmet());
   app.use(express.json({ limit: '50kb' }));
+  app.use(sessionMiddleware(sessionSecret));
+  app.use(loadUser(db));
 
   app.get('/api/health', (req, res) => {
     res.json({ ok: true });
   });
+  app.use('/api/auth', authRoutes(db));
+  app.use('/api/admin', adminRoutes(db));
 
   // These two must stay last.
   app.use('/api', notFoundHandler);

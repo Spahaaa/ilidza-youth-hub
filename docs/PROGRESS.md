@@ -6,7 +6,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 
 - [x] Phase 0: Repository scaffold
 - [x] Phase 1: Database layer, seed and test harness
-- [ ] Phase 2: Authentication (backend)
+- [x] Phase 2: Authentication (backend)
 - [ ] Phase 3: Frontend foundation and design system
 - [ ] Phase 4: YouthHelp backend: requests and moderation
 - [ ] Phase 5: YouthHelp backend: offers, matching and completion
@@ -54,6 +54,24 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 **Notes for later phases**
 - **Validation rules:** zod's own length and range errors only know the limit that was broken, but A9.1 needs both `min` and `max`. So write these checks as `.refine(check, { params: { rule: 'length', params: { min, max } } })`. The error handler passes `rule` and `params` through. The same works for `range`, `future`, `notFuture` and `requiredForStatus`. A missing value always becomes `required`.
 - The error handler looks up values in `req.body` to tell "missing" from "wrong".
-- `loginAgent` calls `POST /api/auth/login`, which comes in Phase 2, so it isn't used yet.
-- `createApp` receives `db` but no route uses it yet. Add routes above `notFoundHandler` in `app.js`.
-- `db:reset` checks whether another connection has the database open, because macOS would allow deleting it under a running server. The check only sees a server whose routes use `db`, so from Phase 2 on.
+- Add new routes above `notFoundHandler` in `app.js`.
+- `db:reset` checks whether another connection has the database open, because macOS would allow deleting it under a running server.
+
+## Phase 2: Authentication (backend)
+
+**Key files**
+- `server/src/middleware/auth.js`: `sessionMiddleware`, `startSession`, `endSession`, `loadUser`, `requireAuth`, `requireAdmin`
+- `server/src/middleware/validate.js`: `validate(schema, 'body' | 'query')`, result in `req.valid`
+- `server/src/middleware/rateLimit.js`: 20 login + register attempts per 15 minutes per IP
+- `server/src/validation/schemas.js`: zod schemas, with the helpers `text(min, max)` and `withLength(schema, min, max)`
+- `server/src/services/users.js`: `registerUser`, `authenticate`, `getUserById`, `listUsers`
+- `server/src/lib/serializers.js`: `displayName`, `toUserSummary`, `toCurrentUser`
+- `server/src/routes/auth.js`, `server/src/routes/admin.js`: each exports a function that takes `db` and returns a router
+
+**Notes for later phases**
+- `req.user` is the database row (snake_case) without `password_hash`, or `null` for visitors.
+- Add admin routes inside `adminRoutes`. Its first line already protects all of them.
+- Passwords are not trimmed (A9.3 says "trimmed strings"), because spaces can be part of a password.
+- Login checks only that both fields are present. Any other wrong value gives 401 INVALID_CREDENTIALS, not a validation error.
+- Sessions live in memory, so restarting the server logs everyone out. With `node --watch` that happens on every server code change.
+- All browser windows share one IP through the Vite proxy, so they share the 20 attempts. Restarting the server resets the counter.
