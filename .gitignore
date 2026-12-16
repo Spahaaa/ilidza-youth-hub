@@ -14,3 +14,7 @@ server/data/*.db*
 *.log
 .idea/
 .DS_Store
+
+# Browser test
+test-results/
+playwright-report/

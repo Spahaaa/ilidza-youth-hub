@@ -49,6 +49,7 @@ Run these in the root folder:
 | `npm run demo` | Fresh demo data, then the same as `npm run dev`. Stop a running server first |
 | `npm test` | Runs the server tests |
 | `npm run build` | Type-checks and builds the client |
+| `npm run e2e` | Plays the demo story in a real browser (Edge on Windows, Chrome on macOS). It uses its own database and can run while the site is open |
 | `npm run db:reset` | Only resets the demo data. Stop the server first |
 
 ## Demo script
@@ -83,6 +84,7 @@ server/                 what runs on the server
   src/middleware/       login, validation, errors
   src/db/               database schema and demo data
   tests/                automatic tests
+e2e/                    the demo story as a browser test
 docs/                   plan, progress and report
 ```
 

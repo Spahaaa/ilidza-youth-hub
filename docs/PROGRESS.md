@@ -20,7 +20,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 13: Admin panel
 - [x] Phase 14: UX polish pass
 - [x] Phase 15: Hardening, README and demo readiness
-- [ ] Phase 16 (optional): End-to-end test of the demo story
+- [x] Phase 16 (optional): End-to-end test of the demo story
 
 ## Phase 0: Repository scaffold
 
@@ -318,3 +318,23 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 
 **Notes**
 - If a new package ever needs an install script, it won't run because of `.npmrc`. Then run `npm rebuild <package> --ignore-scripts=false`.
+
+## Phase 16: End-to-end test of the demo story
+
+**Key files**
+- `e2e/demo.spec.ts`: one test with three people, from asking for help to the number on the Impact page
+- `playwright.config.ts`: starts the server (port 3101, database `server/data/e2e.db`) and the finished build of the client (port 5183)
+
+**Notes**
+- `npm run e2e` never touches `hub.db` and can run next to `npm run dev`.
+- It uses the installed browser (Edge on Windows, Chrome elsewhere), so there is nothing to download.
+- It tests the build with `vite preview`, because Vite doesn't start two dev servers in the same project.
+- The proxy in `vite.config.ts` reads `PORT`, so that the test can use its own server.
+- About 10 of the 26 seconds are the chat, which asks for new messages every 5 seconds.
+
+## All phases are finished
+
+Open points that need a person:
+- A native speaker should read the Bosnian texts in `client/src/i18n/bs.ts`.
+- Open the source link of one measure and compare the quote with the PDF.
+- Rehearse the demo on the computer and the projector of the presentation (script in the README).

@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–15 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: all phases (0–16) are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -533,7 +533,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Demo:** send an empty form and watch the cursor jump to the first field. Use the site with only Tab, Enter and Esc.
 
-### Phase 15: Hardening, README and demo readiness
+### Phase 15: Hardening, README and demo readiness (`d9b0439`)
 
 **Built:** security tests, a complete README, and `npm run demo`, which starts with fresh demo data.
 
@@ -557,6 +557,26 @@ The first problem is the most important one: the project worked on our computer,
 - A fresh copy was installed with only the steps of the README. The tests and the build pass there, and the whole demo script was played twice against `npm run demo`.
 
 **Demo:** `npm run demo`, then the demo script in the README.
+
+### Phase 16: Browser test of the demo story
+
+**Built:** `npm run e2e` plays the most important part of the demo by itself, in a real browser.
+
+**How it works**
+- `e2e/demo.spec.ts` opens three separate browser sessions: Amina, the admin and Emir. Amina asks for help, the admin approves, Emir offers, Amina accepts, they write to each other, and Amina confirms one hour. At the end, the Impact page must show one more request and one more hour.
+- `playwright.config.ts` first creates a new database, then starts the server and the finished build on their own ports.
+
+**Key decisions**
+- Its own database and ports: the test can't damage the demo data, and it can run while the site is open.
+- It uses the browser that is already installed. Playwright would otherwise download its own.
+
+**Problems and fixes**
+- Vite doesn't allow two development servers in one project. The test now uses the finished build, which is also closer to a real deployment.
+- Recording a trace made the test twice as slow (45 seconds, with a limit of 60). It now takes about 26 seconds and saves a screenshot if it fails.
+
+**Test results:** passed in every run. To be sure that it can fail, we changed the expected number once, and it failed.
+
+**Demo:** run `npm run e2e`. Every step of the story appears in the terminal with its time.
 
 ---
 
@@ -617,7 +637,7 @@ The first problem is the most important one: the project worked on our computer,
 
 **Accessibility:** axe and Lighthouse in Phase 14, see the phase log. Lighthouse: 100 on five pages.
 
-**In the browser:** for Phases 7, 9, 11, 12 and 13 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
+**In the browser:** for Phases 7, 9, 11, 12 and 13 and after the review, with temporary scripts in Edge (see the phase logs). Since Phase 16, `npm run e2e` plays the main demo story automatically.
 
 ---
 
@@ -700,12 +720,9 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The search in the strategy doesn't look at the code or the institution.
 - Admins can read private chats. That is intended for moderation, but users aren't told about it in the chat.
 - The API doesn't say whether a cancelled request was ever open (see Phase 7, point 4).
-- There are no automatic browser tests in the repository.
+- The automatic browser test covers only the help story. Actions, strategy and the admin tables were tested with temporary scripts that aren't in the repository.
 - Some buttons depend on the status instead of a flag from the server. The server still checks every action.
 - An admin can approve an initiative whose date has already passed. The plan doesn't forbid it.
 - The Bosnian texts should be read by a native speaker before the presentation.
-
-**Still planned**
-- Phase 16 (optional): an automatic browser test of the demo story
 
 **Ideas after the project:** notifications, a session store, more pages in lists, and a way to report a message in the chat.
