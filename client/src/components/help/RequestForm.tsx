@@ -56,6 +56,7 @@ export function RequestForm({ initial, submitLabel, note, save, onSaved, onOutda
                 value={option}
                 checked={category === option}
                 onChange={() => setCategory(option)}
+                data-invalid={Boolean(fields.category)}
                 className="sr-only"
               />
               <CategoryIcon category={option} className="size-6 text-primary" />

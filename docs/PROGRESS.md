@@ -18,7 +18,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 11: Strategy Tracker frontend
 - [x] Phase 12: Impact stats, Impact page and Home page
 - [x] Phase 13: Admin panel
-- [ ] Phase 14: UX polish pass
+- [x] Phase 14: UX polish pass
 - [ ] Phase 15: Hardening, README and demo readiness
 - [ ] Phase 16 (optional): End-to-end test of the demo story
 
@@ -99,7 +99,6 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - The navbar switches to the menu button below 1024 px, because the Bosnian links don't fit on a tablet.
 - Generated shadcn components were adjusted: bigger buttons and inputs, round buttons, translated "Close", and menus highlight in gray instead of amber. Running `shadcn add --overwrite` on them would undo that.
 - Still needed from shadcn later: `alert`, `progress`, `accordion`, `chart`.
-- The browser logs a 404 for `/favicon.ico` until Phase 14 adds the favicon.
 - The build warns about a JS file over 500 kB. It's harmless here.
 - `--deep` (#0a4f47) is an extra color next to the A11.1 palette: dark water for the footer, the auth panel and button hover.
 
@@ -288,3 +287,18 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - `NoteDialog` has a new option `about`: the title of what is being rejected or closed, for lists.
 - Each tab loads its own data when it opens. After a change, call both reloads (`refresh`), so the numbers on the tabs are right.
 - `ComingSoonPage` and its texts are deleted. Every route has its real page.
+
+## Phase 14: UX polish pass
+
+**Key files**
+- `client/src/hooks/useFocusFirstError.ts`: puts the cursor into the first wrong field. `useMutation` already calls it, so every form has it. A group of radio buttons marks itself with `data-invalid`.
+- `client/public/favicon.svg`, and the description in `client/index.html`
+- `client/src/index.css`: with `prefers-reduced-motion`, nothing on the site moves
+
+**Rules that came out of the audit**
+- Text on `bg-primary/10` needs `text-deep`. `text-primary` has too little contrast there (4.1 instead of 4.5).
+- Links outside of running text and all buttons are at least 40 px high.
+- The frame of a table has `tabIndex={0}`, so it can be scrolled with the keyboard.
+
+**Notes**
+- For visitors, the browser console shows a 401 from `/api/auth/me`. That is the answer the plan defines for "not logged in", not a bug.

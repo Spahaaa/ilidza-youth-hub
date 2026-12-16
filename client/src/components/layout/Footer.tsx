@@ -24,7 +24,7 @@ export function Footer() {
             <ul>
               {mainLinks.map(({ to, label }) => (
                 <li key={to}>
-                  <Link to={to} className="inline-block py-1.5 text-white/85 underline-offset-4 hover:text-white hover:underline">
+                  <Link to={to} className="inline-block py-2 text-white/85 underline-offset-4 hover:text-white hover:underline">
                     {t(label)}
                   </Link>
                 </li>

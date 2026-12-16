@@ -6,6 +6,7 @@ import { SubmitButton } from '@/components/common/SubmitButton'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/AuthContext'
+import { useFocusFirstError } from '@/hooks/useFocusFirstError'
 import { useMutation } from '@/hooks/useMutation'
 import { Trans, useI18n } from '@/i18n'
 import { DEMO_MODE } from '@/lib/constants'
@@ -22,6 +23,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [emptyFields, setEmptyFields] = useState<FieldErrors>({})
+  useFocusFirstError(emptyFields)
 
   const submit = useMutation(login, (loggedIn) => {
     const name = loggedIn.name.split(' ')[0]

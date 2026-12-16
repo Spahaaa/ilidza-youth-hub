@@ -50,7 +50,7 @@ export function AdminTable({ caption, columns, isLoaded, isEmpty, error, onRetry
 export function TitleCell({ to, children }: { to: string; children: string }) {
   return (
     <TableCell className="max-w-80 min-w-52 whitespace-normal">
-      <Link to={to} className="font-semibold wrap-anywhere underline-offset-4 hover:underline">
+      <Link to={to} className="inline-flex min-h-10 items-center font-semibold wrap-anywhere underline-offset-4 hover:underline">
         {children}
       </Link>
     </TableCell>

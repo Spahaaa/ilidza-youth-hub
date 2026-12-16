@@ -124,8 +124,16 @@
     transform: translateY(5px) rotate(3deg);
   }
 }
+
+/* People who switched off motion get none: also not from dialogs, menus and hover effects. */
 @media (prefers-reduced-motion: reduce) {
-  .river-bob {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

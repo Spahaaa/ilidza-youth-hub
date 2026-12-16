@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { ErrorText } from '@/components/common/ErrorText'
 import { ApiError } from '@/lib/api'
 import type { FieldErrors } from '@/types'
+import { useFocusFirstError } from './useFocusFirstError'
 
 // Runs an action that changes something on the server (submit, accept, cancel...).
 // It blocks double clicks, shows an error toast and collects the field errors for forms.
@@ -16,6 +17,7 @@ export function useMutation<Args extends unknown[], Result>(
 ) {
   const [pending, setPending] = useState(false)
   const [fields, setFields] = useState<FieldErrors>({})
+  useFocusFirstError(fields)
   const running = useRef(false) // changes immediately, unlike state, so it also stops fast double clicks
 
   async function run(...args: Args) {

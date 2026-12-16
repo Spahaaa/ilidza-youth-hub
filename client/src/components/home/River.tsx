@@ -199,7 +199,7 @@ function Boats({ container, shape }: { container: React.RefObject<HTMLDivElement
     <>
       <motion.div
         className={boat}
-        style={{ x: still ? friendX : smoothFriendX, y: still ? friendY : smoothFriendY, rotate: smoothTilt }}
+        style={{ x: still ? friendX : smoothFriendX, y: still ? friendY : smoothFriendY, rotate: still ? tilt : smoothTilt }}
         initial={false}
         animate={{ opacity: met ? 1 : 0, scale: met ? 1 : 0.4 }}
         transition={{ duration: still ? 0 : 0.5 }}

@@ -19,7 +19,7 @@ export function LogoMark({ className = 'size-9' }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    <Link to="/" className="flex min-h-10 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <LogoMark />
       <span className="font-heading text-xl font-bold tracking-tight whitespace-nowrap">{APP_NAME}</span>
     </Link>

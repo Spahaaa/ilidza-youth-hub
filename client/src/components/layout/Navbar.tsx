@@ -55,7 +55,7 @@ export function Navbar() {
               className={({ isActive }) =>
                 cn(
                   'rounded-full px-3.5 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  isActive ? 'bg-primary/10 font-semibold text-primary' : 'text-foreground/80 hover:bg-muted hover:text-foreground',
+                  isActive ? 'bg-primary/10 font-semibold text-deep' : 'text-foreground/80 hover:bg-muted hover:text-foreground',
                 )
               }
             >
@@ -93,7 +93,7 @@ function UserMenu({ user }: { user: CurrentUser }) {
   const { t } = useI18n()
   const { run: logout } = useLogout()
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className="max-w-56 gap-2 pr-3 pl-1.5">
           <UserAvatar name={user.name} />
@@ -166,7 +166,7 @@ function MobileMenu() {
               to={to}
               onClick={close}
               className={({ isActive }) =>
-                cn('rounded-xl px-3 py-3 text-lg font-medium', isActive ? 'bg-primary/10 text-primary' : 'hover:bg-muted')
+                cn('rounded-xl px-3 py-3 text-lg font-medium', isActive ? 'bg-primary/10 text-deep' : 'hover:bg-muted')
               }
             >
               {t(label)}

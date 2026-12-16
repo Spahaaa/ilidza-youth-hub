@@ -21,7 +21,7 @@ export function LanguageSwitcher() {
           aria-pressed={lang === current}
           onClick={() => setLang(lang)}
           className={cn(
-            'h-8 min-w-10 rounded-full px-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            'h-10 min-w-12 rounded-full px-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:h-8 lg:min-w-10',
             lang === current ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
           )}
         >

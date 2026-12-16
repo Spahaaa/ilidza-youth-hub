@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–13 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–14 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -479,7 +479,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 3. Click back into the first window: 5 hours became 6.5, and one more request is completed.
 4. Scroll through the home page: the story, the same live numbers, the next action, "Why?" and the promises.
 
-### Phase 13: Admin panel
+### Phase 13: Admin panel (`1e194db`)
 
 **Built:** one page where the admin can do everything: decide about new requests and actions, close old ones, manage the strategy measures, and see all users.
 
@@ -506,6 +506,32 @@ We repeated the same checks in the browser after the fixes, and played the whole
 1. Log in as admin and open the menu → *Admin panel*. Two things are waiting.
 2. Approve the LinkedIn request. Reject the chess tournament with a reason.
 3. *Strategy* → *New measure*. Choose "Implemented" and leave the date empty: the form refuses it.
+
+### Phase 14: UX polish
+
+**Built:** no new features. We checked every page in both languages, as a visitor, a user and an admin, and fixed what we found.
+
+**How we checked**
+- A script opened 31 combinations of page and role in two languages and two widths. It looked for accessibility problems (axe), texts in the wrong language, small buttons, sideways scrolling and errors in the console.
+- A second script opened the dialogs and menus, used only the keyboard, switched motion off, and tried 320 and 768 px.
+- Lighthouse measured five pages.
+
+**Problems and fixes**
+
+| Problem | Fix |
+|---|---|
+| The active menu item and the inactive tabs had too little contrast (about 4.1, and 4.5 is required) | Darker text |
+| On phones, the tables in the admin panel couldn't be scrolled with the keyboard | Their frame can now have the focus |
+| Some links were only 17 to 37 px high | At least 40 px |
+| After an error, people had to look for the wrong field | `useFocusFirstError` puts the cursor there |
+| Dialogs and hover effects still moved with "reduced motion" | One rule in `index.css` stops everything. The second boat on the home page also ignored the setting |
+| There was no icon in the browser tab and no description | `favicon.svg` and a description in `index.html` |
+
+**What was already fine:** no text in the wrong language, no sideways scrolling, and no missing headings.
+
+**Test results:** Lighthouse gives Accessibility 100 on the home page, Strategy, an action, Impact and Login. Both scripts find nothing anymore, except one false alarm: the title on a request card is a small link, but it covers the whole card. All 190 tests pass, and the stories of the earlier phases still work.
+
+**Demo:** send an empty form and watch the cursor jump to the first field. Use the site with only Tab, Enter and Esc.
 
 ---
 
@@ -561,6 +587,8 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | `stats.test.js` | 8 | The numbers of the demo data, what counts and what doesn't, no personal data |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
+
+**Accessibility:** axe and Lighthouse in Phase 14, see the phase log. Lighthouse: 100 on five pages.
 
 **In the browser:** for Phases 7, 9, 11, 12 and 13 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
 
@@ -652,7 +680,7 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phases 14–15: polish, accessibility, security check and demo preparation
+- Phase 15: security check, README and demo preparation
 - Phase 16 (optional): an automatic browser test of the demo story
 
 **Ideas after the project:** notifications, a session store, more pages in lists, and a way to report a message in the chat.
