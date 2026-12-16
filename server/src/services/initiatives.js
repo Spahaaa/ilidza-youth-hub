@@ -133,6 +133,8 @@ export function updateInitiative(db, user, id, changes) {
   if (!viewer.isCreator) throw forbidden();
   if (!viewer.canEdit) throw invalidTransition();
 
+  if (Object.keys(changes).length === 0) return getInitiative(db, user, id);
+
   const { title, description, location, eventDate, capacity } = {
     ...initiative,
     eventDate: initiative.event_date,

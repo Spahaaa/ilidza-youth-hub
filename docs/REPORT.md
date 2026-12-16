@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–14 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–15 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -507,7 +507,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 2. Approve the LinkedIn request. Reject the chess tournament with a reason.
 3. *Strategy* → *New measure*. Choose "Implemented" and leave the date empty: the form refuses it.
 
-### Phase 14: UX polish
+### Phase 14: UX polish (`761cf35`)
 
 **Built:** no new features. We checked every page in both languages, as a visitor, a user and an admin, and fixed what we found.
 
@@ -533,6 +533,31 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Demo:** send an empty form and watch the cursor jump to the first field. Use the site with only Tab, Enter and Esc.
 
+### Phase 15: Hardening, README and demo readiness
+
+**Built:** security tests, a complete README, and `npm run demo`, which starts with fresh demo data.
+
+**How we checked the server**
+- `security.test.js` tries SQL injection in the search, the login and the ids. It opens every list and every page as the admin and looks for password hashes, and as a normal user it looks for other people's emails and surnames.
+- A temporary script compared the permission flags with reality: 7 people, every status, every action, 2792 combinations. The server allowed an action exactly when the flag, or the rule in the plan, said so. There was no mismatch, so no missing permission check had to be added.
+
+**Problems and fixes**
+
+| Problem | Fix |
+|---|---|
+| `npm install` failed in a fresh copy of the project. npm tried to compile `better-sqlite3`, although the package brings its own binary | `.npmrc` with `ignore-scripts=true`. No package of ours needs an install script |
+| A title of invisible characters was accepted | It counts as empty |
+| An edit without any changes looked like a change | It leaves the time of the last change alone |
+| An offer that was withdrawn and sent again could be in the wrong place | Offers are sorted by their last change |
+
+The first problem is the most important one: the project worked on our computer, but a teammate or a teacher without C++ tools couldn't have installed it.
+
+**Test results**
+- 207 of 207 tests pass, 14 of them in `security.test.js`.
+- A fresh copy was installed with only the steps of the README. The tests and the build pass there, and the whole demo script was played twice against `npm run demo`.
+
+**Demo:** `npm run demo`, then the demo script in the README.
+
 ---
 
 ## 4. Decisions log
@@ -556,6 +581,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
 | No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
+| No install scripts (`.npmrc`, Phase 15) | The project installs on every computer, and packages can't run code during the installation | Every teammate installs the C++ build tools |
 | One set of buttons for moderation (Phase 13) | The panel and the detail pages can't behave differently | Separate code in each place |
 | Statistics are calculated on every request (Phase 12) | Always right, and fast enough for this amount of data | Stored counters, which can become wrong |
 | Samples aren't counted in the summary of the strategy (Phase 11) | An invented example must not look like progress | One number for everything |
@@ -570,7 +596,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **190 of 190 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic:** `npm test` → **207 of 207 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -579,12 +605,13 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | `errors.test.js` | 5 | Error format, broken JSON, too large body, no details in 500 errors |
 | `resetDb.test.js` | 2 | `db:reset` works, and refuses while the database is in use |
 | `auth.test.js` | 18 | Register, login, logout, session, rate limit, admin only |
-| `helpRequests.test.js` | 39 | Who sees what, search, edit, cancel, moderation |
-| `offers.test.js` | 24 | Offer, withdraw, accept, decline, complete, and the full story |
+| `helpRequests.test.js` | 41 | Who sees what, search, edit, cancel, moderation |
+| `offers.test.js` | 25 | Offer, withdraw, accept, decline, complete, and the full story |
 | `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
 | `initiatives.test.js` | 40 | Visitors, order of the list, moderation, sign-ups, attendance |
 | `strategy.test.js` | 20 | Public reading, filters, admin changes, the honesty rule, safe links |
 | `stats.test.js` | 8 | The numbers of the demo data, what counts and what doesn't, no personal data |
+| `security.test.js` | 14 | SQL injection, cookie, security headers, no secrets in any answer, no details in errors |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
@@ -653,6 +680,9 @@ We don't claim that. Of the 6 official measures we track, 5 are "Planned" and 1 
 **What if the organizer's computer is in another time zone?**
 It doesn't matter. The form says "Sarajevo time", and `fromDateTimeInput()` converts the typed time to UTC from there. We tested it with a browser set to New York.
 
+**What if I want to run the project on my computer?**
+`npm install` and `npm run dev`. We tested this with a fresh copy, and found a real problem that way: see Phase 15.
+
 **What was hard?**
 The chat could skip a message when both people wrote at almost the same moment. The explanation and the fix are in the Phase 7 log, point 2.
 
@@ -671,16 +701,11 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - Admins can read private chats. That is intended for moderation, but users aren't told about it in the chat.
 - The API doesn't say whether a cancelled request was ever open (see Phase 7, point 4).
 - There are no automatic browser tests in the repository.
-- Small open points from the review:
-  - Text made only of invisible characters is accepted.
-  - An edit without any fields changes `updatedAt`.
-  - An offer that was withdrawn and sent again can look out of order.
-  - Some buttons depend on the status instead of a flag from the server. The server still checks every action.
+- Some buttons depend on the status instead of a flag from the server. The server still checks every action.
 - An admin can approve an initiative whose date has already passed. The plan doesn't forbid it.
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phase 15: security check, README and demo preparation
 - Phase 16 (optional): an automatic browser test of the demo story
 
 **Ideas after the project:** notifications, a session store, more pages in lists, and a way to report a message in the chat.

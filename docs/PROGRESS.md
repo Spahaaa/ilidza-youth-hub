@@ -19,7 +19,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 12: Impact stats, Impact page and Home page
 - [x] Phase 13: Admin panel
 - [x] Phase 14: UX polish pass
-- [ ] Phase 15: Hardening, README and demo readiness
+- [x] Phase 15: Hardening, README and demo readiness
 - [ ] Phase 16 (optional): End-to-end test of the demo story
 
 ## Phase 0: Repository scaffold
@@ -182,7 +182,7 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - Names can be 80 characters without a space: put `wrap-anywhere` on every text with a name, plus `min-w-0` inside a flex row.
 - Lists stop at 100 items, so don't show their length as a total (see `HelpBoardPage`).
 - The button variant `destructive` is now solid red, because the light one had too little contrast.
-- Still open, all minor: text made only of invisible characters is accepted, an edit without fields changes `updatedAt`, offers are sorted by `created_at` but show `updatedAt`, and A9.2 has no flags for accept, decline, approve, reject and close.
+- Still open, minor: A9.2 has no flags for accept, decline, approve, reject and close, so these buttons depend on the status. (The other open points were fixed in Phase 15.)
 
 **Notes for later phases**
 - Phase 9: the "My actions" tab in `MyActivityPage` is a placeholder. `AdminActions` shows the pattern for the admin box.
@@ -302,3 +302,19 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 
 **Notes**
 - For visitors, the browser console shows a 401 from `/api/auth/me`. That is the answer the plan defines for "not logged in", not a bug.
+
+## Phase 15: Hardening, README and demo readiness
+
+**Key files**
+- `server/tests/security.test.js`
+- `.npmrc`: `ignore-scripts=true`. **Don't delete it.** Without it, npm tries to compile `better-sqlite3` and a fresh `npm install` fails on Windows without C++ build tools. The package already contains its binaries.
+- `README.md`: setup, demo accounts, demo script, API overview
+- `npm run demo`: fresh demo data, then the dev server
+
+**Fixed on the way**
+- Text made only of invisible characters counts as empty (`trimmedText` in `schemas.js`).
+- An edit without any changes no longer touches `updated_at`.
+- Offers are sorted by their last change (`updated_at`), which is also the time the page shows.
+
+**Notes**
+- If a new package ever needs an install script, it won't run because of `.npmrc`. Then run `npm rebuild <package> --ignore-scripts=false`.

@@ -140,6 +140,17 @@ describe('choosing a volunteer', () => {
     expect(JSON.stringify(forEmir)).not.toContain('Lejla');
   });
 
+  test('the newest activity comes first, also when an offer was sent again', async () => {
+    const id = addRequest();
+    const emirs = addOffer(id, 'emir', 'withdrawn');
+    const lejlas = addOffer(id, 'lejla');
+    const setTime = db.prepare('UPDATE volunteer_offers SET created_at = ?, updated_at = ? WHERE id = ?');
+    setTime.run('2026-01-01T10:00:00.000Z', '2026-01-01T10:00:00.000Z', emirs);
+    setTime.run('2026-01-02T10:00:00.000Z', '2026-01-02T10:00:00.000Z', lejlas);
+    await offer('emir', id, { message: 'I have time after all.' });
+    expect((await detail('amina', id)).offers.map((o) => o.id)).toEqual([emirs, lejlas]);
+  });
+
   test('accepting matches the request and declines the others', async () => {
     const id = addRequest();
     const emirs = addOffer(id, 'emir');

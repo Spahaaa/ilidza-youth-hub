@@ -229,6 +229,24 @@ describe('edit', () => {
   });
 });
 
+test('a text of invisible characters counts as empty', async () => {
+  const invisible = '\u200b\u200b \ufeff\u00ad'.repeat(10);
+  const res = await owner.post(URL).send({ ...valid, title: invisible, description: invisible });
+  expect(res.status).toBe(400);
+  expect(Object.keys(res.body.error.fields)).toEqual(['title', 'description']);
+  // Inside a visible text they are fine: this emoji is three characters joined by one of them.
+  const family = 'Help for a family 👨\u200d👩\u200d👧';
+  expect((await owner.post(URL).send({ ...valid, title: family })).body.title).toBe(family);
+});
+
+test('an edit without changes keeps the time of the last change', async () => {
+  const id = addRequest({ status: 'pending' });
+  db.prepare("UPDATE help_requests SET updated_at = '2026-01-01T00:00:00.000Z' WHERE id = ?").run(id);
+  const res = await owner.patch(`${URL}/${id}`).send({});
+  expect(res.status).toBe(200);
+  expect(res.body.updatedAt).toBe('2026-01-01T00:00:00.000Z');
+});
+
 describe('cancel by the owner', () => {
   test.each(['pending', 'open', 'matched'])('works while %s, but only once', async (status) => {
     const id = addRequest({ status });

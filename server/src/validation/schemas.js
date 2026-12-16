@@ -8,7 +8,14 @@ function withLength(schema, min, max) {
   });
 }
 
-const text = (min, max) => withLength(z.string().trim(), min, max);
+// Some characters can't be seen, and trim() leaves them. A text with nothing else is empty.
+const hasVisibleCharacter = (value) => /[^\s\u00ad\u200b-\u200d\u2060\ufeff]/.test(value);
+const trimmedText = z
+  .string()
+  .trim()
+  .transform((value) => (hasVisibleCharacter(value) ? value : ''));
+
+const text = (min, max) => withLength(trimmedText, min, max);
 const lowercaseText = z.string().trim().toLowerCase();
 
 export const registerSchema = z.object({

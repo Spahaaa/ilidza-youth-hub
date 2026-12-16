@@ -56,6 +56,7 @@ export function createMeasure(db, input) {
 // otherwise { status: 'implemented' } alone would slip through.
 export function updateMeasure(db, id, changes) {
   const current = getMeasure(db, id);
+  if (Object.keys(changes).length === 0) return current;
   const measure = {
     ...current,
     sourceUrl: current.source_url,

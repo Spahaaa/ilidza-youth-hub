@@ -76,7 +76,7 @@ export function getHelpRequest(db, user, id) {
        FROM volunteer_offers o
        JOIN users u ON u.id = o.volunteer_id
        WHERE o.request_id = ?
-       ORDER BY o.created_at DESC, o.id DESC`,
+       ORDER BY o.updated_at DESC, o.id DESC`, // an offer can be withdrawn and sent again later
     )
     .all(id);
 
@@ -133,6 +133,8 @@ export function updateHelpRequest(db, user, id, changes) {
   const { request, viewer } = getHelpRequest(db, user, id);
   if (!viewer.isOwner) throw forbidden();
   if (!viewer.canEdit) throw invalidTransition();
+
+  if (Object.keys(changes).length === 0) return getHelpRequest(db, user, id);
 
   const { title, category, description } = { ...request, ...changes };
   db.prepare(
