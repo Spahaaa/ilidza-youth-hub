@@ -61,3 +61,28 @@ export function createOfferRow(db, requestId, volunteerId, status = 'pending') {
     )
     .run(requestId, volunteerId, status, now, now).lastInsertRowid;
 }
+
+// Inserts an initiative directly into the database and returns its id.
+// eventInDays: negative means that it already took place.
+export function createInitiativeRow(
+  db,
+  creatorId,
+  { title = 'Park clean-up', status = 'approved', eventInDays = 7, capacity = null, completedAt = null } = {},
+) {
+  const now = nowIso();
+  const eventDate = new Date(Date.now() + eventInDays * 24 * 60 * 60 * 1000).toISOString();
+  return db
+    .prepare(
+      `INSERT INTO initiatives
+         (creator_id, title, description, location, event_date, capacity, status, created_at, updated_at, completed_at)
+       VALUES (?, ?, 'We clean the park together.', 'Ilidža', ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(creatorId, title, eventDate, capacity, status, now, now, completedAt).lastInsertRowid;
+}
+
+// Signs a user up directly in the database.
+export function createParticipantRow(db, initiativeId, userId) {
+  db.prepare(
+    'INSERT INTO initiative_participants (initiative_id, user_id, joined_at) VALUES (?, ?, ?)',
+  ).run(initiativeId, userId, nowIso());
+}

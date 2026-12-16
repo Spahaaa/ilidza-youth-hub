@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–7 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–8 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -13,10 +13,10 @@ Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (
 | Module | What happens | Status |
 |---|---|---|
 | **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
-| **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Database and demo data only. Phases 8–9 |
+| **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | API done (Phase 8). The pages come in Phase 9 |
 | **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Database and demo data only. Phases 10–11 |
 | **Impact** (`/impact`) | Live numbers from the database | Phase 12 |
-| **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Help requests can already be moderated on their own page |
+| **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Help requests can already be moderated on their own page, initiatives only through the API |
 
 **Roles:** a *visitor* isn't logged in. A *user* can both ask for help and volunteer. An *admin* is a user with extra powers and is created only by the seed script, never by registration.
 
@@ -94,6 +94,18 @@ stateDiagram-v2
   matched --> cancelled: owner cancels / admin closes
 ```
 
+### Life of an initiative
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: user proposes
+  pending --> approved: admin approves
+  pending --> rejected: admin rejects (note)
+  approved --> completed: creator or admin records who came
+  pending --> cancelled: creator cancels / admin closes
+  approved --> cancelled: creator cancels / admin closes
+```
+
 ### Database
 
 Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `volunteer_offers`, `messages`, `initiatives`, `initiative_participants` and `strategy_measures`. The matched volunteer isn't stored on the request: it is the offer with status `accepted`. The unique index `idx_one_accepted_offer` guarantees that there is at most one.
@@ -102,7 +114,7 @@ Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `
 
 ## 3. Phase log
 
-The entries for Phases 0–6 were written after Phase 7, from the code, the tests, PROGRESS.md and the git history. "Problems and fixes" lists only what those sources record. The test numbers are from the full run on 16 December 2026, after the review fixes.
+The entries for Phases 0–6 were written after Phase 7, from the code, the tests, PROGRESS.md and the git history. "Problems and fixes" lists only what those sources record. The test numbers are from the full run on 16 December 2026, after Phase 8.
 
 ### Phase 0: Repository scaffold (`50cacc7`)
 
@@ -265,7 +277,7 @@ Between Phases 4 and 5 the team chose a new main idea and updated the plan. The 
 
 **Demo:** use the pages from Phase 7.
 
-### Phase 7: YouthHelp frontend
+### Phase 7: YouthHelp frontend (`3e9d6fb`)
 
 **Built:** the board, the form, the request page and "My activity". The whole help flow now works in the browser, in both languages.
 
@@ -309,7 +321,7 @@ Between Phases 4 and 5 the team chose a new main idea and updated the plan. The 
 5. Write to each other. Each message appears in the other window within about 5 seconds.
 6. Amina: *Mark as completed*, 1.5 hours. The chat closes, and the boats reach the end.
 
-### Review of Phases 4–7
+### Review of Phases 4–7 (`7009c80`)
 
 After Phase 7 we compared the code with Part A of the plan. Permissions, statuses and the API matched. We found 15 smaller problems (5 medium, 10 low) and fixed the first ten.
 
@@ -327,6 +339,30 @@ After Phase 7 we compared the code with Part A of the plan. Permissions, statuse
 | A broken address such as `/help-requests/%ZZ` gave 400 | `errorHandler` answers 404 |
 
 We repeated the same checks in the browser after the fixes, and played the whole story again. Everything passed. The open points are in section 7.
+
+### Phase 8: Community Action, backend
+
+**Built:** the whole life of an initiative in the API: propose, moderate, sign up, leave, cancel, and record who came.
+
+**How it works**
+- `getInitiative(db, user, id)` in `services/initiatives.js` decides who may see an initiative and what they may do, the same idea as for help requests. The difference: visitors can see public initiatives, so `user` can be `null`.
+- `listInitiatives()` has three scopes: `public` (no login), `mine` (created or joined) and `all` (admin only).
+- `PUBLIC_ORDER` sorts the public list: upcoming with the next one first, then past ones that wait for confirmation, then completed ones.
+- `joinInitiative()` checks in this order: your own (403), not approved, already signed up, full, already over (all 409).
+- `completeInitiative()` saves the attendance and the new status in one transaction. People who aren't listed stay "unknown" instead of "didn't come".
+- Only the creator and the admin get the names of the people who signed up. Everybody else gets the number.
+
+**Key decisions**
+- Every date is saved in UTC in exactly one format, because SQLite compares our dates as text. The client has to send a time zone.
+- An initiative can be completed before its date. The plan wants this, so that it works in a live demo.
+- Someone who signed up can still open a cancelled initiative. Otherwise they would only see "not found" and not learn that it was cancelled.
+
+**Problems and fixes**
+- If an edit leaves out the capacity, the limit must stay. A default value in the zod schema would also apply to edits and could remove the limit without anybody noticing. The schema has no default, and `createInitiative()` fills in "no limit" instead. A test covers it.
+
+**Test results:** `initiatives.test.js`, 40 tests. All 162 tests pass. To check the tests themselves, we broke seven rules on purpose, one at a time (for example "full" or "who sees the names"). Each time at least one test failed.
+
+**Demo:** there are no pages yet. With the server running, open http://localhost:3001/api/initiatives in the browser: the CV workshop and the river clean-up are there. Then open http://localhost:3001/api/initiatives/3: the chess tournament is still pending, so a visitor gets 404.
 
 ---
 
@@ -351,13 +387,15 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
 | No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
+| Names of participants only for the creator and the admin (Phase 8) | Nobody else needs to know who goes where | A public list of participants |
+| Attendance can be "unknown" (Phase 8) | We don't claim that somebody was absent when nobody recorded it | Absent by default |
 | "Pending → Cancelled" without a match (Phase 7) | Shows only what we know | Guessing, or a new field in the API |
 
 ---
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **122 of 122 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic:** `npm test` → **162 of 162 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -369,6 +407,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | `helpRequests.test.js` | 39 | Who sees what, search, edit, cancel, moderation |
 | `offers.test.js` | 24 | Offer, withdraw, accept, decline, complete, and the full story |
 | `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
+| `initiatives.test.js` | 40 | Visitors, order of the list, moderation, sign-ups, attendance |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
@@ -414,6 +453,12 @@ The type of the Bosnian dictionary is made from the English one. If a text is mi
 **Why isn't the matched volunteer a column in `help_requests`?**
 The accepted offer already says who it is. Storing it twice could lead to two different answers.
 
+**What if two people take the last place at the same time?**
+The server handles one request completely before the next one, because our database library works synchronously. The second person gets 409 INITIATIVE_FULL.
+
+**Why can't I see who else signed up?**
+Privacy. Only the organizer and the admin need the names. Everybody else sees the number.
+
 **What was hard?**
 The chat could skip a message when both people wrote at almost the same moment. The explanation and the fix are in the Phase 7 log, point 2.
 
@@ -435,10 +480,11 @@ The chat could skip a message when both people wrote at almost the same moment. 
   - An edit without any fields changes `updatedAt`.
   - An offer that was withdrawn and sent again can look out of order.
   - Some buttons depend on the status instead of a flag from the server. The server still checks every action.
+- An admin can approve an initiative whose date has already passed. The plan doesn't forbid it.
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phases 8–9: community actions
+- Phase 9: the pages for community actions
 - Phases 10–11: strategy tracker
 - Phase 12: impact numbers and the live parts of the home page
 - Phase 13: admin panel

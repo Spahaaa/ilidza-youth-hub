@@ -12,7 +12,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 5: YouthHelp backend: offers, matching and completion
 - [x] Phase 6: In-app contact: chat backend
 - [x] Phase 7: YouthHelp frontend
-- [ ] Phase 8: Community Action backend
+- [x] Phase 8: Community Action backend
 - [ ] Phase 9: Community Action frontend
 - [ ] Phase 10: Strategy Tracker backend
 - [ ] Phase 11: Strategy Tracker frontend
@@ -191,3 +191,23 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - A cancelled request without a match shows only Pending and Cancelled in the timeline, because the API doesn't tell whether it was ever open.
 - The hours field is a text field with - and + buttons. An `<input type="number">` in an English browser can turn "1,5" into 15.
 - Other people's changes (a new offer, a match, completion) appear when the window gets focus. Only the chat polls.
+
+## Phase 8: Community Action backend
+
+**Key files**
+- `server/src/services/initiatives.js`: list, get (visibility + `viewer` flags), create, update, cancel, complete, join, leave, approve, reject, close
+- `server/src/routes/initiatives.js`, and the initiative actions in `server/src/routes/admin.js`
+- `server/src/lib/serializers.js`: `toInitiativeListItem(row)`, `toInitiativeDetail(result)`
+- `server/tests/initiatives.test.js`, with `createInitiativeRow` and `createParticipantRow` in `helpers.js`
+
+**Notes for Phase 9**
+- `getInitiative(db, user, id)` works like `getHelpRequest`, but `user` can be `null` (a visitor). Then every flag is `false`, so show "Log in to take part" when nobody is logged in and the action is upcoming.
+- `canJoin` is also `false` when the action is full or over. Compare `participantCount` with `capacity`, and `eventDate` with now, to say why.
+- Send `eventDate` with a time zone: `new Date(value).toISOString()`. The value of a `datetime-local` field alone is refused.
+- `capacity: null` means no limit. Leaving it out of an edit keeps the old value.
+- Field errors for the attendance list come back as `attendance`, not per person.
+- The public list is already in the right order for the three sections.
+
+**Open questions (the plan doesn't say)**
+- An admin can approve an action whose date has already passed. It then goes straight to "Awaiting confirmation".
+- If the same person is in the attendance list twice, the last entry counts.

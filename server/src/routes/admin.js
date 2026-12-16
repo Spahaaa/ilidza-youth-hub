@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { toCurrentUser, toHelpRequestDetail } from '../lib/serializers.js';
+import { toCurrentUser, toHelpRequestDetail, toInitiativeDetail } from '../lib/serializers.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { parseId, validate } from '../middleware/validate.js';
 import {
@@ -7,6 +7,7 @@ import {
   closeHelpRequest,
   rejectHelpRequest,
 } from '../services/helpRequests.js';
+import { approveInitiative, closeInitiative, rejectInitiative } from '../services/initiatives.js';
 import { listUsers } from '../services/users.js';
 import { noteSchema } from '../validation/schemas.js';
 
@@ -37,6 +38,20 @@ export function adminRoutes(db) {
   router.post('/help-requests/:id/close', validate(noteSchema), (req, res) => {
     const closed = closeHelpRequest(db, req.user, req.params.id, req.valid.note);
     res.json(toHelpRequestDetail(closed));
+  });
+
+  router.post('/initiatives/:id/approve', (req, res) => {
+    res.json(toInitiativeDetail(approveInitiative(db, req.user, req.params.id)));
+  });
+
+  router.post('/initiatives/:id/reject', validate(noteSchema), (req, res) => {
+    const rejected = rejectInitiative(db, req.user, req.params.id, req.valid.note);
+    res.json(toInitiativeDetail(rejected));
+  });
+
+  router.post('/initiatives/:id/close', validate(noteSchema), (req, res) => {
+    const closed = closeInitiative(db, req.user, req.params.id, req.valid.note);
+    res.json(toInitiativeDetail(closed));
   });
 
   return router;

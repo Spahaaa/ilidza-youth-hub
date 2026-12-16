@@ -78,3 +78,41 @@ export function toMessage(message, viewer) {
     isMine: message.sender_id === viewer.id,
   };
 }
+
+// Expects an initiative row joined with creator_name and participant_count.
+export function toInitiativeListItem(initiative) {
+  return {
+    id: initiative.id,
+    title: initiative.title,
+    description: initiative.description,
+    location: initiative.location,
+    eventDate: initiative.event_date,
+    capacity: initiative.capacity,
+    status: initiative.status,
+    createdAt: initiative.created_at,
+    creator: toUserSummary({ id: initiative.creator_id, name: initiative.creator_name }),
+    participantCount: initiative.participant_count,
+  };
+}
+
+// Expects the result of getInitiative(), which already left out what this viewer may not see.
+export function toInitiativeDetail({ initiative, adminNote, participants, attendedCount, viewer }) {
+  return {
+    ...toInitiativeListItem(initiative),
+    updatedAt: initiative.updated_at,
+    completedAt: initiative.completed_at,
+    adminNote,
+    participants: participants.map(toParticipant),
+    attendedCount,
+    viewer,
+  };
+}
+
+// attended: true, false, or null when nobody recorded it.
+function toParticipant(participant) {
+  return {
+    user: toUserSummary({ id: participant.user_id, name: participant.user_name }),
+    attended: participant.attended === null ? null : participant.attended === 1,
+    joinedAt: participant.joined_at,
+  };
+}

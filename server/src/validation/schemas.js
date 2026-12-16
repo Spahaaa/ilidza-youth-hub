@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { nowIso } from '../lib/time.js';
 
 // Adds a length check that reports both limits, as A9.1 requires.
 function withLength(schema, min, max) {
@@ -71,4 +72,41 @@ export const messageQuerySchema = z.object({
     .regex(/^\d{1,15}$/)
     .transform(Number)
     .optional(),
+});
+
+// --- Initiatives ---
+
+// Saved as UTC in one format, because the database compares dates as text.
+const futureDate = z
+  .string()
+  .trim()
+  .pipe(z.iso.datetime({ offset: true }))
+  .transform((date) => new Date(date).toISOString())
+  .refine((date) => date > nowIso(), { params: { rule: 'future' } });
+
+export const initiativeSchema = z.object({
+  title: text(5, 120),
+  description: text(20, 2000),
+  location: text(2, 120),
+  eventDate: futureDate,
+  // null or missing: no limit. No default here, or every edit without it would remove the limit.
+  capacity: z
+    .int()
+    .refine((capacity) => capacity >= 1 && capacity <= 500, {
+      params: { rule: 'range', params: { min: 1, max: 500 } },
+    })
+    .nullable()
+    .optional(),
+});
+
+export const initiativeUpdateSchema = initiativeSchema.partial();
+
+export const initiativeQuerySchema = z.object({
+  scope: z.enum(['public', 'mine', 'all']).default('public'),
+  status: z.enum(['pending', 'approved', 'rejected', 'completed', 'cancelled']).optional(),
+  q: searchTerm,
+});
+
+export const attendanceSchema = z.object({
+  attendance: z.array(z.object({ userId: z.int().positive(), attended: z.boolean() })),
 });
