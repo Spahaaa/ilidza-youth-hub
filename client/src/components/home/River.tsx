@@ -74,7 +74,7 @@ export function River({ children }: { children: ReactNode }) {
       }
 
   return (
-    <div ref={container} className="relative isolate -mb-10 overflow-hidden md:-mb-16">
+    <div ref={container} className="relative isolate -mb-10 overflow-clip md:-mb-16">
       {shape && (
         <>
           <motion.svg
@@ -151,39 +151,34 @@ function Glints({ samples }: { samples: Sample[] }) {
   )
 }
 
-const follow = { stiffness: 70, damping: 20, mass: 0.9 }
+const BEHIND = 92 // the volunteer's boat sails this many pixels behind
 
-// The boats keep to the middle of the screen, so they sail down the river as the reader scrolls.
+// The boats stay at 60% of the screen height, so they sail down the river as the reader scrolls.
+// The browser itself holds them there (position: sticky), so they never lag behind.
+// We only move them sideways, to the middle of the river.
 function Boats({ container, shape }: { container: React.RefObject<HTMLDivElement | null>; shape: Shape }) {
   const still = useReducedMotion()
   const [met, setMet] = useState(false)
+  const boat = useRef<HTMLDivElement>(null)
+  const friend = useRef<HTMLDivElement>(null)
   const x = useMotionValue(shape.spring.x)
-  const y = useMotionValue(shape.spring.y)
-  const tilt = useMotionValue(0)
   const friendX = useMotionValue(shape.spring.x)
-  const friendY = useMotionValue(shape.spring.y)
+  const tilt = useMotionValue(0)
+  const smoothTilt = useSpring(tilt, { stiffness: 120, damping: 20 })
 
-  const smoothX = useSpring(x, follow)
-  const smoothY = useSpring(y, follow)
-  const smoothTilt = useSpring(tilt, follow)
-  const smoothFriendX = useSpring(friendX, follow)
-  const smoothFriendY = useSpring(friendY, follow)
+  const first = shape.spring.y + shape.samples[0].half + 110
+  const last = Math.max(first, shape.lakeY - 190)
 
   useEffect(() => {
     function update() {
-      const root = container.current
-      if (!root) return
-      const top = root.getBoundingClientRect().top
-      const first = shape.spring.y + shape.samples[0].half + 110
-      const target = Math.max(first, Math.min(shape.lakeY - 190, window.innerHeight * 0.6 - top))
-      const here = riverAt(shape.samples, target)
-      const behind = riverAt(shape.samples, target - 92)
+      if (!container.current || !boat.current || !friend.current) return
+      const top = container.current.getBoundingClientRect().top
+      const y = boat.current.getBoundingClientRect().top - top
+      const here = riverAt(shape.samples, y)
       x.set(here.x)
-      y.set(here.y)
       tilt.set(here.tilt)
-      friendX.set(behind.x + 26)
-      friendY.set(behind.y)
-      setMet(target > shape.meetingY)
+      friendX.set(riverAt(shape.samples, friend.current.getBoundingClientRect().top - top).x + 26)
+      setMet(y > shape.meetingY)
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
@@ -192,26 +187,35 @@ function Boats({ container, shape }: { container: React.RefObject<HTMLDivElement
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
-  }, [container, shape, x, y, tilt, friendX, friendY])
+  }, [container, shape, x, friendX, tilt])
 
-  const boat = 'pointer-events-none absolute top-0 left-0 -z-10'
+  const rotate = still ? tilt : smoothTilt
+  // In front of the sheets of paper. The bridge has z-20, so the boats pass behind its stones.
+  const lane = 'pointer-events-none absolute left-0 z-10'
+  const centered = 'river-bob absolute max-w-none -translate-1/2' // its middle is exactly on the river
   return (
     <>
-      <motion.div
-        className={boat}
-        style={{ x: still ? friendX : smoothFriendX, y: still ? friendY : smoothFriendY, rotate: still ? tilt : smoothTilt }}
-        initial={false}
-        animate={{ opacity: met ? 1 : 0, scale: met ? 1 : 0.4 }}
-        transition={{ duration: still ? 0 : 0.5 }}
-      >
-        <PaperBoat amber className="river-bob -mt-10 -ml-8 w-16 [animation-delay:-1.4s] md:-mt-12 md:-ml-12 md:w-24" />
-      </motion.div>
-      <motion.div
-        className={boat}
-        style={{ x: still ? x : smoothX, y: still ? y : smoothY, rotate: still ? tilt : smoothTilt }}
-      >
-        <PaperBoat className="river-bob -mt-10 -ml-10 w-20 md:-mt-12 md:-ml-16 md:w-32" />
-      </motion.div>
+      <div aria-hidden className={lane} style={{ top: first - BEHIND, height: last - first }}>
+        <div ref={friend} className="sticky h-0" style={{ top: `calc(60svh - ${BEHIND}px)` }}>
+          <motion.div style={{ x: friendX, rotate }} className="size-0">
+            <motion.div
+              className="size-0"
+              initial={false}
+              animate={{ opacity: met ? 1 : 0, scale: met ? 1 : 0.4 }}
+              transition={{ duration: still ? 0 : 0.5 }}
+            >
+              <PaperBoat amber className={`${centered} w-12 [animation-delay:-1.4s] md:w-24`} />
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
+      <div aria-hidden className={lane} style={{ top: first, height: last - first }}>
+        <div ref={boat} className="sticky top-[60svh] h-0">
+          <motion.div style={{ x, rotate }} className="size-0">
+            <PaperBoat className={`${centered} w-16 md:w-32`} />
+          </motion.div>
+        </div>
+      </div>
     </>
   )
 }

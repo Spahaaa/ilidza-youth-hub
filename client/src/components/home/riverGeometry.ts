@@ -44,7 +44,7 @@ export function sampleRiver(points: Point[], width: number, springRadius: number
     const length = Math.hypot(dx, dy) || 1
     if (i > 0) travelled += Math.hypot(point.x - before.x, point.y - before.y)
     // The river leaves the spring as a thread and opens up on its way down.
-    const opening = Math.min(1, travelled / (width * 4))
+    const opening = Math.min(1, travelled / (width * 2.6))
     const eased = opening * opening * (3 - 2 * opening)
     return {
       ...point,

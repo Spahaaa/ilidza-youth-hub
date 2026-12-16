@@ -8,11 +8,13 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { bigTitle } from '@/components/home/bigTitle'
 import { LiveNumbers } from '@/components/home/LiveNumbers'
 import { NextActions } from '@/components/home/NextActions'
+import { RightNow } from '@/components/home/RightNow'
 import { River } from '@/components/home/River'
 import { RiverSide } from '@/components/home/RiverSide'
 import { StoneBridge } from '@/components/home/StoneBridge'
 import { Why } from '@/components/home/Why'
 import { Button } from '@/components/ui/button'
+import { isUpcoming } from '@/components/initiatives/InitiativeCard'
 import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
@@ -20,7 +22,7 @@ import { api } from '@/lib/api'
 import { APP_NAME } from '@/lib/constants'
 import { STRATEGY_URL, officialOnly } from '@/lib/strategy'
 import { cn } from '@/lib/utils'
-import type { HelpStatus } from '@/types'
+import type { HelpStatus, InitiativeListItem, Stats } from '@/types'
 
 const EASE = [0.2, 0.8, 0.25, 1] as const
 
@@ -39,10 +41,14 @@ export function HomePage() {
   useEffect(() => {
     document.title = APP_NAME
   }, [])
+  // Both are used in several places. If they can't load, the page works without them.
+  const { data: stats } = useFetch(() => api.stats.get(), [])
+  const { data: initiatives } = useFetch(() => api.initiatives.list(), [])
+  const nextActions = initiatives?.items.filter(isUpcoming).slice(0, 3) ?? [] // the server sends the nearest one first
 
   return (
     <River>
-      <Hero />
+      <Hero stats={stats ?? undefined} nextAction={nextActions[0]} />
 
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-[62%] pt-16 md:max-w-[52%] md:pt-32">
@@ -56,7 +62,7 @@ export function HomePage() {
         </ol>
       </section>
 
-      <LiveNumbers />
+      <LiveNumbers stats={stats ?? undefined} />
 
       {/* The river runs down the left side here and then turns under the middle arch. */}
       <section className="relative pt-60 md:pt-88">
@@ -68,11 +74,11 @@ export function HomePage() {
             <Button asChild size="lg" variant="outline" className="mt-8 border-2 border-foreground">
               <Link to="/actions">{t('home.bridgeButton')}</Link>
             </Button>
-            <NextActions />
+            <NextActions actions={nextActions} />
           </div>
         </div>
         <span data-river="bend" className="absolute bottom-16 left-1/2 size-px" />
-        <StoneBridge className="relative mt-44 block h-48 w-full sm:h-64 md:mt-64 lg:h-88" />
+        <StoneBridge className="relative z-20 mt-44 block h-48 w-full sm:h-64 md:mt-64 lg:h-88" />
       </section>
 
       <Why />
@@ -81,16 +87,24 @@ export function HomePage() {
   )
 }
 
-function Hero() {
+function Hero({ stats, nextAction }: { stats: Stats | undefined; nextAction: InitiativeListItem | undefined }) {
   const { t } = useI18n()
   return (
-    <section className="relative mx-auto flex min-h-[calc(100svh-5.75rem)] max-w-6xl flex-col justify-center px-4 py-10 sm:px-6">
-      <h1 className="-ml-[0.03em] max-w-[9ch] text-[min(16.5vw,22svh)] leading-[0.84] tracking-[-0.055em] text-wrap">
-        {t('common.motto')}
-        {/* The full stop of the sentence is the spring where the river starts. */}
-        <span data-river="spring" className="ml-[0.06em] inline-block size-[0.17em] rounded-full" />
-      </h1>
-      <div className="relative mt-10 max-w-[64%] md:max-w-md">
+    <section className="relative mx-auto flex min-h-[calc(100svh-5.75rem)] max-w-6xl flex-col justify-center px-4 py-10 sm:px-6 lg:py-7">
+      <div className="relative">
+        <h1 className="-ml-[0.03em] max-w-[9ch] text-[min(16.5vw,20.5svh,13rem)] leading-[0.84] tracking-[-0.055em] text-wrap">
+          {t('common.motto')}
+          {/* The full stop of the sentence is the spring where the river starts. */}
+          <span data-river="spring" className="ml-[0.06em] inline-block size-[0.17em] rounded-full" />
+        </h1>
+        {/* Next to the short first line on wide screens, below the buttons on small ones */}
+        <RightNow
+          stats={stats}
+          nextAction={nextAction}
+          className="absolute -top-3 right-0 hidden w-[53%] rotate-1 lg:block"
+        />
+      </div>
+      <div className="relative mt-10 max-w-[64%] md:max-w-md lg:mt-8">
         <p className="text-pretty sm:text-lg md:text-xl">{t('home.intro')}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg">
@@ -104,6 +118,7 @@ function Hero() {
           <ArrowDown aria-hidden className="size-4 shrink-0" />
           {t('home.scrollHint')}
         </p>
+        <RightNow stats={stats} nextAction={nextAction} className="mt-8 -rotate-1 lg:hidden" />
       </div>
       <span data-river="bend" className="absolute right-[13%] bottom-24 size-px md:right-[9%] md:-bottom-24" />
     </section>

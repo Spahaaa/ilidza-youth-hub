@@ -578,6 +578,17 @@ The first problem is the most important one: the project worked on our computer,
 
 **Demo:** run `npm run e2e`. Every step of the story appears in the terminal with its time.
 
+### After Phase 16: boats and start screen
+
+**Why:** the team found the start screen empty, and the boats "behind". We measured it: while scrolling, the boat should be at 60% of the screen height, but it left the screen at the top and came back only when the scrolling stopped. On phones, the paper also hid up to 37% of it.
+
+**What changed**
+- The browser itself now keeps the boats in place with `position: sticky`. Our code only moves them sideways, to the middle of the river. They stay at 60% and on the water during the whole scroll, also on phones.
+- The boats sail in front of the paper, but still behind the stones of the bridge.
+- `RightNow.tsx` fills the empty place next to the title with live information: a white boat for every open request, an amber boat for every active volunteer, and the next action.
+
+**Problem and fix:** the boat was first drawn about 50 px too low, because a negative margin also moved its container. It is now centered without margins.
+
 ---
 
 ## 4. Decisions log

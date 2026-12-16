@@ -332,6 +332,16 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - The proxy in `vite.config.ts` reads `PORT`, so that the test can use its own server.
 - About 10 of the 26 seconds are the chat, which asks for new messages every 5 seconds.
 
+## After Phase 16: boats and start screen
+
+Wish of the team: the start screen looked empty, and the boats lagged behind while scrolling.
+
+- `River.tsx`, `Boats`: the browser holds the boats at 60% of the screen height (`position: sticky`). JavaScript only moves them sideways. Before, a spring animation moved them in both directions, so they left the screen while scrolling.
+- The river's container uses `overflow-clip`. **Don't change it to `overflow-hidden`**: sticky would stop working.
+- The boats are in front of the paper (`z-10`) and behind the bridge (`z-20`).
+- `RightNow.tsx`: a sheet with live facts next to the title. White boats are open requests, amber boats are active volunteers, and the third part is the next action.
+- `HomePage` loads the statistics and actions once and passes them to `RightNow`, `LiveNumbers` and `NextActions`.
+
 ## All phases are finished
 
 Open points that need a person:

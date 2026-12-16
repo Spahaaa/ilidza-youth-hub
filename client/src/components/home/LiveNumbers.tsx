@@ -1,22 +1,20 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { CountUp } from '@/components/common/CountUp'
-import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
-import { api } from '@/lib/api'
 import { DEMO_MODE } from '@/lib/constants'
+import type { Stats } from '@/types'
 import { RiverSide } from './RiverSide'
 import { bigTitle } from './bigTitle'
 
 // Where the story of one request ends: what all of them add up to. The river passes on the right.
-export function LiveNumbers() {
+export function LiveNumbers({ stats }: { stats: Stats | undefined }) {
   const { t } = useI18n()
-  const { data } = useFetch(() => api.stats.get(), [])
   const numbers = [
-    { value: data?.help.volunteerHours, label: t('impact.volunteerHours') },
-    { value: data?.help.completed, label: t('impact.helpCompleted') },
-    { value: data?.help.activeVolunteers, label: t('impact.activeVolunteers') },
-    { value: data?.initiatives.completed, label: t('impact.actionsDelivered') },
+    { value: stats?.help.volunteerHours, label: t('impact.volunteerHours') },
+    { value: stats?.help.completed, label: t('impact.helpCompleted') },
+    { value: stats?.help.activeVolunteers, label: t('impact.activeVolunteers') },
+    { value: stats?.initiatives.completed, label: t('impact.actionsDelivered') },
   ]
   return (
     <section className="mx-auto flex max-w-6xl items-center px-4 pt-60 sm:px-6 md:pt-88">
