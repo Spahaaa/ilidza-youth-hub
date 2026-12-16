@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–12 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–13 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -14,9 +14,9 @@ Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (
 |---|---|---|
 | **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
 | **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Done (Phases 8–9) |
-| **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Done (Phases 10–11). Admins manage measures only through the API until Phase 13 |
+| **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Done (Phases 10–11, managing measures: Phase 13) |
 | **Impact** (`/impact`) | Live numbers from the database | Done (Phase 12) |
-| **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Until then, an admin moderates each request and action on its own page |
+| **Admin panel** (`/admin`) | Moderation and lists in one place | Done (Phase 13) |
 
 **Roles:** a *visitor* isn't logged in. A *user* can both ask for help and volunteer. An *admin* is a user with extra powers and is created only by the seed script, never by registration.
 
@@ -447,7 +447,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 3. Click *Source* and go to the page that the note names.
 4. Choose "Implemented": only a sample, clearly marked.
 
-### Phase 12: Impact statistics, Impact page and Home page
+### Phase 12: Impact statistics, Impact page and Home page (`80eb8f4`)
 
 **Built:** live statistics, a page that shows them, and the missing parts of the home page: the live numbers, the next three actions, "Why?" and the measures from the database.
 
@@ -479,6 +479,34 @@ We repeated the same checks in the browser after the fixes, and played the whole
 3. Click back into the first window: 5 hours became 6.5, and one more request is completed.
 4. Scroll through the home page: the story, the same live numbers, the next action, "Why?" and the promises.
 
+### Phase 13: Admin panel
+
+**Built:** one page where the admin can do everything: decide about new requests and actions, close old ones, manage the strategy measures, and see all users.
+
+**How it works**
+- `AdminPage.tsx` has five tabs, each with a number. "Pending" comes first, and its number stands out while something is waiting.
+- `ModerationQueue.tsx` shows the full text of everything that waits, so the admin can decide without opening each page.
+- `RequestsTable`, `InitiativesTable`, `StrategyTable` and `UsersTable` share the frame `AdminTable`. On phones it scrolls sideways inside its box.
+- `MeasureForm.tsx` explains the honesty rule while the admin fills it in: with "In progress" or "Implemented", the field "Checked on" becomes required. The server checks it again.
+
+**Key decisions**
+- Approve, reject and close exist once, in `ModerationButtons.tsx`. The panel and the detail pages use the same buttons.
+- New measures start as "Not verified" and as "Invented sample". The admin has to change both on purpose.
+- The open tab is part of the address. "Back" from a request returns to the same tab.
+- The page is protected twice: `AdminRoute` hides it, and the server refuses every admin request from other users.
+
+**Problems and fixes**
+- A list contains at most 100 items. An old request that still waits could be missing among 100 newer ones, so the waiting items are loaded separately.
+
+**Test results**
+- `npm run build`: no errors. `npm test`: 190 of 190 passed (this phase changes only the client).
+- A temporary script played the whole demo script (Part C of the plan) in Edge with three people, using only the interface. It also tested every tab, the measure form with all its errors, both languages, and widths from 320 to 1280 px. All passed, and so did the stories of the earlier phases.
+
+**Demo**
+1. Log in as admin and open the menu → *Admin panel*. Two things are waiting.
+2. Approve the LinkedIn request. Reject the chess tournament with a reason.
+3. *Strategy* → *New measure*. Choose "Implemented" and leave the date empty: the form refuses it.
+
 ---
 
 ## 4. Decisions log
@@ -502,6 +530,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
 | No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
+| One set of buttons for moderation (Phase 13) | The panel and the detail pages can't behave differently | Separate code in each place |
 | Statistics are calculated on every request (Phase 12) | Always right, and fast enough for this amount of data | Stored counters, which can become wrong |
 | Samples aren't counted in the summary of the strategy (Phase 11) | An invented example must not look like progress | One number for everything |
 | The honesty rule is checked on the combined result of an edit (Phase 10) | A partial edit can't go around it | Checking only the fields that were sent |
@@ -533,7 +562,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
-**In the browser:** for Phases 7, 9, 11 and 12 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
+**In the browser:** for Phases 7, 9, 11, 12 and 13 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
 
 ---
 
@@ -623,7 +652,6 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phase 13: admin panel
 - Phases 14–15: polish, accessibility, security check and demo preparation
 - Phase 16 (optional): an automatic browser test of the demo story
 

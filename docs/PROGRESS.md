@@ -17,7 +17,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 10: Strategy Tracker backend
 - [x] Phase 11: Strategy Tracker frontend
 - [x] Phase 12: Impact stats, Impact page and Home page
-- [ ] Phase 13: Admin panel
+- [x] Phase 13: Admin panel
 - [ ] Phase 14: UX polish pass
 - [ ] Phase 15: Hardening, README and demo readiness
 - [ ] Phase 16 (optional): End-to-end test of the demo story
@@ -274,3 +274,17 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - `StatCard` has a new option `highlight`.
 - The last sentence of `home.promisesText` changed from "These are the first six" to "Here are the first ones", because the list now comes from the database (at most 6).
 - `ComingSoonPage` is now used only for `/admin`. Delete it in Phase 13, together with `common.comingSoon*`.
+
+## Phase 13: Admin panel
+
+**Key files**
+- `client/src/pages/AdminPage.tsx`: the tabs and their numbers (`loadOverview`). The open tab is in the address (`/admin?tab=requests`).
+- `client/src/components/admin/`: the components from A5, plus `AdminTable` (frame of every table) and `ModerationButtons` (approve, reject, close for requests and initiatives)
+- `client/src/components/strategy/MeasureForm.tsx`
+- `client/src/components/common/FilterSelect.tsx`: label + select, also used on the strategy page
+
+**Notes for later phases**
+- The admin boxes on the detail pages now use `ModerationButtons` too. Change approve, reject or close only there.
+- `NoteDialog` has a new option `about`: the title of what is being rejected or closed, for lists.
+- Each tab loads its own data when it opens. After a change, call both reloads (`refresh`), so the numbers on the tabs are right.
+- `ComingSoonPage` and its texts are deleted. Every route has its real page.

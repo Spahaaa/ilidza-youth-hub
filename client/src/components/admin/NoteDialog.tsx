@@ -18,6 +18,7 @@ import { useI18n } from '@/i18n'
 interface NoteDialogProps {
   label: string // on the button that opens the dialog and on the one that confirms
   title: string
+  about?: string // what it is about, if that isn't clear from the page
   hint: string // who will read the note
   action: (note: string) => Promise<unknown>
   onDone: () => unknown // may return the reload, see useMutation
@@ -25,7 +26,7 @@ interface NoteDialogProps {
 }
 
 // An admin decision that needs an explanation, such as rejecting or closing something.
-export function NoteDialog({ label, title, hint, action, onDone, onOutdated }: NoteDialogProps) {
+export function NoteDialog({ label, title, about, hint, action, onDone, onOutdated }: NoteDialogProps) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -42,7 +43,7 @@ export function NoteDialog({ label, title, hint, action, onDone, onOutdated }: N
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" disabled={submit.pending}>
+        <Button variant="outline" aria-label={about && `${label}: ${about}`} disabled={submit.pending}>
           {label}
         </Button>
       </DialogTrigger>
@@ -57,6 +58,7 @@ export function NoteDialog({ label, title, hint, action, onDone, onOutdated }: N
         >
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">{title}</DialogTitle>
+            {about && <p className="text-base font-semibold wrap-anywhere">{about}</p>}
             <DialogDescription>{t('admin.final')}</DialogDescription>
           </DialogHeader>
           <FormField name="note" label={t('admin.note')} hint={hint} error={submit.fields.note}>

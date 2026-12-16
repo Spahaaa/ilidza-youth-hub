@@ -23,6 +23,21 @@ export const CATEGORIES: Category[] = [
   'digital_skills',
   'other',
 ]
+export const HELP_STATUSES: HelpStatus[] = [
+  'pending',
+  'open',
+  'matched',
+  'completed',
+  'rejected',
+  'cancelled',
+]
+export const INITIATIVE_STATUSES: InitiativeStatus[] = [
+  'pending',
+  'approved',
+  'completed',
+  'rejected',
+  'cancelled',
+]
 export const AREAS: Area[] = [
   'education',
   'employment',

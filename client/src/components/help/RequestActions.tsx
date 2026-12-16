@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { NoteDialog } from '@/components/admin/NoteDialog'
+import { ApproveButton, CloseButton, RejectButton } from '@/components/admin/ModerationButtons'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { SubmitButton } from '@/components/common/SubmitButton'
 import { Button } from '@/components/ui/button'
@@ -85,54 +85,22 @@ function EditDialog({ request, onChanged }: ActionsProps) {
 export function AdminActions({ request, onChanged }: ActionsProps) {
   const { t } = useI18n()
   const { id, status, viewer } = request
-  const isPending = status === 'pending'
-  const approve = useMutation(
-    api.admin.approveHelp,
-    () => {
-      toast.success(<Trans k="admin.approved" />)
-      return onChanged()
-    },
-    onChanged,
-  )
-
   return (
     <section className="grid gap-3 rounded-2xl bg-deep p-5 text-white shadow-sm **:data-[variant=outline]:text-foreground">
       <h2 className="text-lg">{t('admin.boxTitle')}</h2>
-      {isPending && (
+      {status === 'pending' && (
         <>
-          <SubmitButton
-            type="button"
+          <ApproveButton
+            kind="request"
+            id={id}
+            onChanged={onChanged}
             className="bg-accent text-accent-foreground hover:bg-white"
-            pending={approve.pending}
-            onClick={() => void approve.run(id)}
-          >
-            {t('admin.approve')}
-          </SubmitButton>
-          <NoteDialog
-            label={t('admin.reject')}
-            title={t('admin.rejectTitle')}
-            hint={t('admin.noteHint')}
-            action={(note) => api.admin.rejectHelp(id, note)}
-            onDone={() => {
-              toast.success(<Trans k="admin.rejected" />)
-              return onChanged()
-            }}
-            onOutdated={onChanged}
           />
+          <RejectButton kind="request" id={id} onChanged={onChanged} />
         </>
       )}
       {viewer.canComplete && !viewer.isOwner && <CompleteDialog requestId={id} onChanged={onChanged} />}
-      <NoteDialog
-        label={t('admin.close')}
-        title={t('admin.closeTitle')}
-        hint={t('admin.noteHint')}
-        action={(note) => api.admin.closeHelp(id, note)}
-        onDone={() => {
-          toast.success(<Trans k="admin.closed" />)
-          return onChanged()
-        }}
-        onOutdated={onChanged}
-      />
+      <CloseButton kind="request" id={id} label={t('admin.close')} onChanged={onChanged} />
     </section>
   )
 }

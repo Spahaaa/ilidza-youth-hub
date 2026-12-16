@@ -2,7 +2,7 @@ import { CircleCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { NoteDialog } from '@/components/admin/NoteDialog'
+import { ApproveButton, CloseButton, RejectButton } from '@/components/admin/ModerationButtons'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { SubmitButton } from '@/components/common/SubmitButton'
 import { Button } from '@/components/ui/button'
@@ -152,55 +152,24 @@ function EditDialog({ initiative, onChanged }: ActionsProps) {
 export function AdminActions({ initiative, onChanged }: ActionsProps) {
   const { t } = useI18n()
   const { id, status, viewer } = initiative
-  const approve = useMutation(
-    api.admin.approveInitiative,
-    () => {
-      toast.success(<Trans k="actions.approved" />)
-      return onChanged()
-    },
-    onChanged,
-  )
-
   return (
     <section className="grid gap-3 rounded-2xl bg-deep p-5 text-white shadow-sm **:data-[variant=outline]:text-foreground">
       <h2 className="text-lg">{t('admin.boxTitle')}</h2>
       {status === 'pending' && (
         <>
-          <SubmitButton
-            type="button"
+          <ApproveButton
+            kind="initiative"
+            id={id}
+            onChanged={onChanged}
             className="bg-accent text-accent-foreground hover:bg-white"
-            pending={approve.pending}
-            onClick={() => void approve.run(id)}
-          >
-            {t('admin.approve')}
-          </SubmitButton>
-          <NoteDialog
-            label={t('admin.reject')}
-            title={t('actions.rejectTitle')}
-            hint={t('actions.noteHint')}
-            action={(note) => api.admin.rejectInitiative(id, note)}
-            onDone={() => {
-              toast.success(<Trans k="actions.rejected" />)
-              return onChanged()
-            }}
-            onOutdated={onChanged}
           />
+          <RejectButton kind="initiative" id={id} onChanged={onChanged} />
         </>
       )}
       {viewer.canComplete && !viewer.isCreator && (
         <AttendanceDialog initiative={initiative} onChanged={onChanged} />
       )}
-      <NoteDialog
-        label={t('actions.close')}
-        title={t('actions.closeTitle')}
-        hint={t('actions.noteHint')}
-        action={(note) => api.admin.closeInitiative(id, note)}
-        onDone={() => {
-          toast.success(<Trans k="actions.closed" />)
-          return onChanged()
-        }}
-        onOutdated={onChanged}
-      />
+      <CloseButton kind="initiative" id={id} label={t('actions.close')} onChanged={onChanged} />
     </section>
   )
 }

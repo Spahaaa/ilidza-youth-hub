@@ -5,7 +5,7 @@ import { AdminRoute } from '@/components/layout/AdminRoute'
 import { Layout } from '@/components/layout/Layout'
 import { PageShell } from '@/components/layout/PageShell'
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { AdminPage } from '@/pages/AdminPage'
 import { HelpBoardPage } from '@/pages/HelpBoardPage'
 import { HelpDetailPage } from '@/pages/HelpDetailPage'
 import { HelpNewPage } from '@/pages/HelpNewPage'
@@ -54,7 +54,7 @@ function App() {
           <Route path="/my" element={<MyActivityPage />} />
           <Route path="/actions/new" element={<InitiativeNewPage />} />
           <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<ComingSoonPage title="nav.admin" />} />
+            <Route path="/admin" element={<AdminPage />} />
           </Route>
         </Route>
 
