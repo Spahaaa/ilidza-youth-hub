@@ -28,7 +28,7 @@ export function PageShell({ title, children }: PageShellProps) {
       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 md:py-14"
+      className="mx-auto w-full max-w-6xl px-4 pt-6 pb-14 sm:px-6 md:pt-8 md:pb-20"
     >
       {children}
     </motion.div>

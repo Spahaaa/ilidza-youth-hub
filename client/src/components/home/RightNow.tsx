@@ -23,9 +23,9 @@ export function RightNow({ stats, nextAction, className }: RightNowProps) {
   const open = stats?.help.open
   const volunteers = stats?.help.activeVolunteers
   return (
-    <section aria-label={t('home.rightNow')} className={cn('relative border-2 border-foreground bg-card', className)}>
+    <section aria-label={t('home.rightNow')} className={cn('floating relative bg-card', className)}>
       <Creases />
-      <div className="relative grid divide-y-2 divide-foreground lg:grid-cols-[1fr_1fr_1.35fr] lg:divide-x-2 lg:divide-y-0">
+      <div className="relative grid divide-y divide-foreground/15 lg:grid-cols-[1fr_1fr_1.35fr] lg:divide-x lg:divide-y-0">
         <Fact to="/help" picture={<Boats count={open} />} value={open ?? '–'}>
           {t('home.waiting', { count: open ?? 0 })}
         </Fact>
@@ -69,7 +69,7 @@ function Fact({ to, picture, value, small = false, children }: FactProps) {
       >
         {value}
       </span>
-      <span className="mt-1 line-clamp-2 text-sm leading-snug wrap-anywhere underline-offset-4 group-hover:underline">
+      <span className="mt-1 line-clamp-3 text-sm leading-snug wrap-anywhere underline-offset-4 group-hover:underline">
         {children}
       </span>
     </Link>

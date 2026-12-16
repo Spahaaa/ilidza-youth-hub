@@ -1,45 +1,68 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/hanken-grotesk";
 
-/* The site has one (light) theme. This keeps shadcn's dark: classes switched off. */
-@custom-variant dark (&:is(.dark *));
+/* The site is light. A few places are deep water: the menu and the lake. They have the class "dark",
+   and inside them all colors switch, so components never need to know where they are. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Palette "Vrelo": spring water, greenery and warm paper (BUILD_PLAN A11.1) */
+/* Morning at the spring: mist, white paper, ink of deep water, and the first sun */
 :root {
-  --background: #f7f5ef;
-  --foreground: #13233a;
+  --background: #f1f4ee;
+  --foreground: #0c2a30;
   --card: #ffffff;
-  --card-foreground: #13233a;
+  --card-foreground: #0c2a30;
   --popover: #ffffff;
-  --popover-foreground: #13233a;
-  --primary: #0e7c6b;
+  --popover-foreground: #0c2a30;
+  --primary: #0b6f61;
   --primary-foreground: #ffffff;
-  --secondary: #ece9e1;
-  --secondary-foreground: #13233a;
-  --muted: #ece9e1;
-  --muted-foreground: #5b6675;
-  --accent: #f2a93b;
-  --accent-foreground: #13233a;
-  --destructive: #c2410c;
-  --border: #e2ded4;
-  --input: #8b95a1; /* darker than --border, so form fields are easy to see */
-  --ring: #0e7c6b;
+  --secondary: #e4ebe5;
+  --secondary-foreground: #0c2a30;
+  --muted: #e4ebe5;
+  --muted-foreground: #4a6064;
+  --accent: #f6ab4f;
+  --accent-foreground: #2a1703;
+  --destructive: #b93c10;
+  --destructive-foreground: #ffffff;
+  --border: #d8e0d9;
+  --input: #7e9091; /* darker than --border, so form fields are easy to see */
+  --ring: #0b6f61;
   --deep: #0a4f47; /* deep spring water: dark panels such as the footer */
-  --sandstone: #e9dfc8; /* the bridge: community actions */
-  --chart-1: #0e7c6b;
-  --chart-2: #f2a93b;
+  --water: #149880; /* the river */
+  --sandstone: #f0e3c8; /* the bridge: community actions */
+  --chart-1: #0b6f61;
+  --chart-2: #f6ab4f;
   --chart-3: #2f6fb3;
   --chart-4: #4d8f3a;
   --chart-5: #7a8594;
   --radius: 0.75rem;
 }
+.dark {
+  --background: #07211f;
+  --foreground: #f5f3ea;
+  --card: #103a38;
+  --card-foreground: #f5f3ea;
+  --popover: #103a38;
+  --popover-foreground: #f5f3ea;
+  --primary: #9af0db;
+  --primary-foreground: #04211c;
+  --secondary: #17453f;
+  --secondary-foreground: #f5f3ea;
+  --muted: #17453f;
+  --muted-foreground: #b4cfca;
+  --accent: #ffbf70;
+  --accent-foreground: #2a1703;
+  --border: #2c5f59;
+  --input: #6f9b95;
+  --ring: #9af0db;
+  color: var(--foreground);
+}
 
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
-  --font-heading: "Bricolage Grotesque Variable", sans-serif;
+  --font-sans: "Hanken Grotesk Variable", sans-serif;
+  --font-heading: "Archivo Variable", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -55,10 +78,12 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-deep: var(--deep);
+  --color-water: var(--water);
   --color-sandstone: var(--sandstone);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -79,20 +104,66 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans;
+    @apply bg-background font-sans;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
   }
   h1,
   h2,
   h3 {
     @apply font-heading font-bold tracking-tight text-balance;
+    font-stretch: 88%;
   }
   button:not(:disabled),
   [role="menuitem"] {
     @apply cursor-pointer;
   }
+}
+
+/* Large poster titles: narrow, heavy capitals */
+@utility display {
+  font-family: var(--font-heading);
+  font-stretch: 70%;
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.012em;
+  word-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* A sheet of paper or a card that floats a little above the water */
+@utility floating {
+  box-shadow:
+    0 1px 2px rgb(12 42 48 / 0.06),
+    0 1.5rem 3rem -1.5rem rgb(12 42 48 / 0.28);
+}
+
+/* The sky behind every page (Backdrop.tsx). The fine grain makes the soft gradients look like paper. */
+.backdrop-mist {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .2 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(70rem 46rem at 92% -10%, #a9ddd0 0%, transparent 68%),
+    radial-gradient(60rem 44rem at -10% 55%, #c4e2e6 0%, transparent 70%),
+    linear-gradient(168deg, #e3f0ea 0%, #f4f4ec 46%, #faf3e6 100%);
+}
+.backdrop-dawn {
+  background:
+    radial-gradient(80rem 46rem at 50% 112%, #ffbe7d 0%, #ffd9b0 34%, transparent 74%),
+    radial-gradient(55rem 38rem at 100% 20%, #ffe3c2 0%, transparent 70%);
+}
+.lake {
+  background: linear-gradient(180deg, #0a4f47 0%, #0a4542 26%, #08312f 60%, #062422 100%);
+}
+.sunrise {
+  background: radial-gradient(closest-side, #ffbf70 0%, #f39a5a73 28%, #d97f5026 58%, transparent 100%);
+  opacity: 0.6;
+}
+.menu-panel {
+  background:
+    radial-gradient(40rem 30rem at 112% 108%, #d98c56 0%, transparent 60%),
+    radial-gradient(38rem 30rem at 100% -10%, #168170 0%, transparent 65%),
+    linear-gradient(170deg, #0b4a43, #07211f);
 }
 
 /* Home page river: light moving along the current, and boats rocking on the water */

@@ -4,6 +4,9 @@ import type { Translations } from './types'
 export const bs: Translations = {
   nav: {
     main: 'Glavna navigacija',
+    home: 'Početna',
+    notice: 'Obavijest',
+    toTop: 'Nazad na vrh',
     help: 'Pomoć',
     actions: 'Akcije',
     strategy: 'Strategija',
@@ -17,12 +20,14 @@ export const bs: Translations = {
     menu: 'Meni',
     language: 'Jezik',
     skipToContent: 'Pređi na sadržaj',
-    waiting_one: '{count} ponuda čeka vaš odgovor',
-    waiting_few: '{count} ponude čekaju vaš odgovor',
-    waiting_other: '{count} ponuda čeka vaš odgovor',
+    waiting_one: '{count} ponuda čeka',
+    waiting_few: '{count} ponude čekaju',
+    waiting_other: '{count} ponuda čeka',
   },
   common: {
     motto: 'Od informacije do akcije',
+    mottoFrom: 'Od informacije',
+    mottoTo: 'do akcije',
     demoBanner: 'Demo verzija — korisnici, zahtjevi i akcije su testni podaci.',
     close: 'Zatvori',
     goBack: 'Odustani',

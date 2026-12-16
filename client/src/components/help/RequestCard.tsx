@@ -4,6 +4,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { categoryLabel } from '@/lib/labels'
+import { tones } from '@/lib/tones'
 import { cn } from '@/lib/utils'
 import type { HelpRequestListItem } from '@/types'
 import { CategoryIcon } from './CategoryIcon'
@@ -75,7 +76,7 @@ function OfferCount({ count, isMine = false }: { count: number; isMine?: boolean
     <span
       className={cn(
         'inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium',
-        standsOut ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-stone-700',
+        standsOut ? tones.amber : tones.gray,
       )}
     >
       {count === 0 ? t('help.noOffersYet') : t('help.offerCount', { count })}

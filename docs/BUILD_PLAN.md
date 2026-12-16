@@ -107,9 +107,9 @@ One place that lists every technology in the project, what it is and what we use
 | **Motion** | An animation library for React. | Page fade-in, card hover, number count-up |
 | **Sonner** | Toast notifications. | "Request sent", error popups |
 | **Recharts** (via shadcn chart) | A charting library. | Charts on the Impact page |
-| **Fontsource** (Bricolage Grotesque, Inter) | Fonts installed as npm packages, so no external CDN is needed. | Headings and body text, with č ć đ š ž support |
+| **Fontsource** (Archivo, Hanken Grotesk) | Fonts installed as npm packages, so no external CDN is needed. | Headings and body text, with č ć đ š ž support |
 | **fetch API** | Built into the browser for HTTP requests. | `lib/api.ts` talks to our backend |
-| **i18n (our own, no library)** | A small translation system: one English dictionary, one Bosnian dictionary and a `t()` function. TypeScript checks that both have the same keys. | Every text on the site, plus the EN / BS switch in the navbar |
+| **i18n (our own, no library)** | A small translation system: one English dictionary, one Bosnian dictionary and a `t()` function. TypeScript checks that both have the same keys. | Every text on the site, plus the EN / BS switch in the menu |
 
 ### Backend (the server, runs on Node.js)
 | Name | What it is | What we use it for |
@@ -335,7 +335,7 @@ ilidza-youth-hub/
       ├─ hooks/     useFetch.ts
       ├─ components/
       │  ├─ ui/          # shadcn generated
-      │  ├─ layout/      Navbar, Footer, DemoBanner, LanguageSwitcher, PageShell, ProtectedRoute, AdminRoute
+      │  ├─ layout/      TopBanner, Navbar, MenuPanel, GoToTop, Backdrop, Footer, LanguageSwitcher, PageShell, ProtectedRoute, AdminRoute
       │  ├─ common/      StatusBadge, EmptyState, ErrorState, LoadingState, SampleBadge, ConfirmDialog, StatCard, PageHeader
       │  ├─ home/        River, riverGeometry, PaperBoat, StoneBridge
       │  ├─ help/        RequestCard, RequestForm, RequestFilters, StatusTimeline, OfferForm, OfferList, ChatBox, CompleteDialog
@@ -367,7 +367,7 @@ BCRYPT_ROUNDS=10
 
 - `server/src/config.js`: if `SESSION_SECRET` is missing and `NODE_ENV` is not `production`, use the default `dev-only-secret-not-for-production` and log a warning. In `production`, refuse to start without it. A fresh clone then runs without creating `.env` first.
 
-`client/.env.development` (**committed to git**: it holds no secrets, so a fresh clone gets the demo banner and the login hints):
+`client/.env.development` (**committed to git**: it holds no secrets, so a fresh clone gets the demo notice and the login hints):
 ```
 VITE_DEMO_MODE=true
 ```
@@ -837,16 +837,18 @@ The seed must be **idempotent per fresh DB** (it runs only when the DB is new, o
 Inspired by Vrelo Bosne in Ilidža: clean water, green, fresh, warm and civic. Not corporate, not a template.
 
 - **Palette** (map to shadcn CSS variables in `index.css`):
-  - background `#F7F5EF` (warm paper), card `#FFFFFF`, foreground/ink `#13233A`
-  - primary `#0E7C6B` (spring teal-green), primary-foreground `#FFFFFF`
-  - accent `#F2A93B` (warm amber, used sparingly for highlights and the main CTA hover)
-  - muted `#ECE9E1`, muted-foreground `#5B6675`, border `#E2DED4`
-  - destructive `#C2410C`
-- **Typography:** headings Bricolage Grotesque Variable (bold, tight letter-spacing), body Inter Variable. H1 on the hero `text-5xl md:text-7xl`. Check that č ć đ š ž render in both fonts.
-- **Shapes:** `rounded-2xl` cards, `rounded-full` pills and badges, soft shadows (`shadow-sm`, hover `shadow-md` plus a 2px lift).
+  - background `#F1F4EE` (morning mist), card `#FFFFFF`, foreground/ink `#0C2A30`
+  - primary `#0B6F61` (spring teal-green), primary-foreground `#FFFFFF`
+  - accent `#F6AB4F` (morning sun, used sparingly: offers that wait, the active menu link)
+  - muted `#E4EBE5`, muted-foreground `#4A6064`, border `#D8E0D9`
+  - destructive `#B93C10`
+  - The class `dark` changes these colors inside the menu and on the lake. The site itself is light.
+- **Background:** a quiet gradient behind every page, from cool mist to warm morning light. On the home page it gets warmer while you follow the river.
+- **Typography:** headings Archivo Variable, body Hanken Grotesk Variable. Page titles and the menu use the class `display`: Archivo in its narrow width, extra bold, capitals. Titles written by users are never in capitals. The title of the home page always has two lines and fills the width of the screen. Check that č ć đ š ž render in both fonts.
+- **Shapes:** `rounded-2xl` cards, `rounded-full` pills and badges, soft shadows. Sheets of paper have the class `floating` and no outline.
 - **The river (our main idea):** the full stop in "From information to action**.**" is the spring. A river flows out of it and leads through the home page. The same pictures mean the same things everywhere:
   - **paper boat** = a help request (white); the volunteer's boat is amber
-  - **sheet of paper** with fold lines and a thin dark outline = the content of a request
+  - **sheet of paper** with fold lines = the content of a request
   - **stone bridge** = community actions
   - **dark lake** (`--deep`) = the strategy, the footer and other calm, dark sections
 - **What makes it feel premium:** something real is always on screen (names, times, numbers, quotes), huge headings next to small text, lots of empty space, light and dark sections, few colors. Avoid template decoration: wavy dividers between sections, rows of three icon cards, stock illustrations. We use no photos.
@@ -860,7 +862,7 @@ Inspired by Vrelo Bosne in Ilidža: clean water, green, fresh, warm and civic. N
   - rejected and cancelled → gray
   - strategy: not_verified → gray, planned → slate, in_progress → amber, implemented → green
 - **Accessibility:** WCAG AA contrast, visible focus rings, every input has a `<Label>`, buttons have text (icon-only buttons need `aria-label`), full keyboard navigation, `document.title` per page, translated ("Help · Ilidža Youth Hub").
-- **Responsive:** mobile-first. Check at 375, 768 and 1280 px. The navbar collapses into a shadcn `Sheet` on mobile.
+- **Responsive:** mobile-first. Check at 375, 768 and 1280 px. The menu is a shadcn `Sheet` at every size, and fills the whole screen on phones.
 
 ### A11.2 Labels (enum values → text, in both dictionaries)
 
@@ -909,7 +911,13 @@ Inspired by Vrelo Bosne in Ilidža: clean water, green, fresh, warm and civic. N
 
 URLs are English and the same in both languages (the language is not part of the URL).
 
-**Navbar:** logo "Ilidža Youth Hub" plus links Help, Actions, Strategy, Impact. On the right: the **LanguageSwitcher** ("EN | BS"), then "Log in" and a "Sign up" button, or a user menu (name, Admin panel if admin, Log out). Logged-in users also have **My activity** in the main links, with the number of offers that wait for their answer. On mobile the switcher is inside the Sheet menu.
+**Top of the page (changed after Phase 16, with the team):**
+- A slim picture banner with the demo notice (or the motto). It scrolls away.
+- Below it, the logo without text on the left and the menu button on the right. Both stay on the screen, without a bar behind them. They turn light above dark water.
+- Next to the menu button: "1 offer is waiting" for people with open offers, or "Ask for help" after scrolling.
+- **Menu:** a panel from the right with large links: Home, Help, Actions, Strategy, Impact, and for logged-in users My activity (with the number of waiting offers) and Admin panel. At the bottom: "Log in" and "Sign up", or the name and "Log out", and the **LanguageSwitcher** ("EN | BS").
+- A **go-to-top button** at the bottom right, after scrolling.
+
 **Footer:** short mission line, links, the source note "Context: KULT – Analysis of the position and needs of young people in Ilidža (2025)" (BS: "Kontekst: KULT – Analiza položaja i potreba mladih općine Ilidža (2025)"), and "CS412 project · IUS".
 
 ### A11.4 Frontend data rules

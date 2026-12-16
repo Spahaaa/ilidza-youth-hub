@@ -17,7 +17,7 @@ export function LiveNumbers({ stats }: { stats: Stats | undefined }) {
     { value: stats?.initiatives.completed, label: t('impact.actionsDelivered') },
   ]
   return (
-    <section className="mx-auto flex max-w-6xl items-center px-4 pt-60 sm:px-6 md:pt-88">
+    <section className="mx-auto flex max-w-7xl items-center px-4 pt-60 sm:px-6 md:pt-88">
       <div className="w-[68%] shrink-0 md:w-[56%]">
         <h2 className={bigTitle}>{t('home.numbersTitle')}</h2>
         {DEMO_MODE && <p className="mt-4 text-sm text-muted-foreground">{t('impact.testData')}</p>}

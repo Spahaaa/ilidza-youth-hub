@@ -3,6 +3,9 @@
 export const en = {
   nav: {
     main: 'Main navigation',
+    home: 'Home',
+    notice: 'Notice',
+    toTop: 'Back to the top',
     help: 'Help',
     actions: 'Actions',
     strategy: 'Strategy',
@@ -16,12 +19,14 @@ export const en = {
     menu: 'Menu',
     language: 'Language',
     skipToContent: 'Skip to content',
-    waiting_one: '{count} offer waits for your answer',
-    waiting_few: '{count} offers wait for your answer',
-    waiting_other: '{count} offers wait for your answer',
+    waiting_one: '{count} offer is waiting',
+    waiting_few: '{count} offers are waiting',
+    waiting_other: '{count} offers are waiting',
   },
   common: {
     motto: 'From information to action',
+    mottoFrom: 'From information',
+    mottoTo: 'to action',
     demoBanner: 'Demo version — users, requests and actions are test data.',
     close: 'Close',
     goBack: 'Go back',

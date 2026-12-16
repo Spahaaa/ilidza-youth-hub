@@ -1,9 +1,11 @@
 import { Outlet } from 'react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { useI18n } from '@/i18n'
-import { DemoBanner } from './DemoBanner'
+import { Backdrop } from './Backdrop'
 import { Footer } from './Footer'
+import { GoToTop } from './GoToTop'
 import { Navbar } from './Navbar'
+import { TopBanner } from './TopBanner'
 
 // The frame around every page. <Outlet /> is where the current page appears.
 export function Layout() {
@@ -16,13 +18,15 @@ export function Layout() {
       >
         {t('nav.skipToContent')}
       </a>
-      <DemoBanner />
+      <Backdrop />
+      <TopBanner />
       <Navbar />
       <main id="content" tabIndex={-1} className="outline-none">
         <Outlet />
       </main>
       <Footer />
-      <Toaster position="top-center" offset={{ top: 108 }} mobileOffset={{ top: 104 }} />
+      <GoToTop />
+      <Toaster position="top-center" offset={{ top: 24 }} mobileOffset={{ top: 84 }} />
     </div>
   )
 }

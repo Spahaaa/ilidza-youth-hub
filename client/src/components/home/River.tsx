@@ -97,8 +97,8 @@ export function River({ crew, children }: { crew: Crew; children: ReactNode }) {
           >
             <defs>
               <linearGradient id="river-water" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#12a08a" />
-                <stop offset=".45" stopColor="#0e7c6b" />
+                <stop offset="0" stopColor="#2cc4aa" />
+                <stop offset=".42" stopColor="#108a76" />
                 <stop offset="1" stopColor="#0a4f47" />
               </linearGradient>
               <linearGradient id="river-lines" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={shape.height}>
@@ -124,7 +124,7 @@ export function River({ crew, children }: { crew: Crew; children: ReactNode }) {
                 <path key={offset} d={currentLine(shape.samples, offset)} strokeWidth="1.25" />
               ))}
             </g>
-            <circle cx={shape.spring.x} cy={shape.spring.y} r={shape.spring.radius} fill="#12a08a" />
+            <circle cx={shape.spring.x} cy={shape.spring.y} r={shape.spring.radius} fill="#2cc4aa" />
           </motion.svg>
           <Glints samples={shape.samples} />
           <Riverbank shape={shape} />

@@ -18,7 +18,7 @@ export function MessagePage({ tabTitle, icon: Icon, title, text }: MessagePagePr
     <PageShell title={tabTitle}>
       <div className="flex flex-col items-center py-12 text-center md:py-20">
         <Icon aria-hidden className="mb-6 size-12 text-primary" strokeWidth={1.5} />
-        <h1 className="text-4xl md:text-5xl">{title}</h1>
+        <h1 className="display text-5xl md:text-7xl">{title}</h1>
         <p className="mt-4 max-w-md text-lg text-pretty text-muted-foreground">{text}</p>
         <Button asChild size="lg" className="mt-8">
           <Link to="/">{t('common.backHome')}</Link>

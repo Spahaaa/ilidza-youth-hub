@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useI18n } from '@/i18n'
 import { APP_NAME } from '@/lib/constants'
-import { mainLinks } from './Navbar'
+import { mainLinks } from './MenuPanel'
 import { WaterLines } from './WaterLines'
 
 export function Footer() {
@@ -12,7 +12,7 @@ export function Footer() {
       <svg aria-hidden viewBox="0 0 1440 70" preserveAspectRatio="none" className="block h-10 w-full fill-deep md:h-16">
         <path d="M0 38c180-34 330-34 510-8s330 34 510 8 270-32 420-6v38H0Z" />
       </svg>
-      <div className="relative -mt-px overflow-hidden bg-deep">
+      <div data-dark-water className="relative -mt-px overflow-hidden bg-deep">
         <WaterLines className="mask-t-from-60% opacity-25" />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-8 pb-12 sm:px-6 md:grid-cols-[2fr_1fr_2fr]">
           <div>

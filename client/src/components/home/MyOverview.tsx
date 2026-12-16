@@ -83,10 +83,10 @@ export function MyOverview({ user }: { user: CurrentUser }) {
 
   const all = items()
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 md:pt-14 md:pb-20">
+    <section className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 md:pt-8 md:pb-20">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-4xl wrap-anywhere md:text-5xl">{t('overview.hello', { name: user.name.split(' ')[0] })}</h1>
+          <h1 className="display text-[min(14vw,4rem)] wrap-anywhere md:text-8xl">{t('overview.hello', { name: user.name.split(' ')[0] })}</h1>
           <p className="mt-3 text-lg text-muted-foreground">
             {data && all.length === 0 ? t('overview.nothing') : t('overview.subtitle')}
           </p>

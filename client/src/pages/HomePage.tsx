@@ -60,7 +60,7 @@ export function HomePage() {
       <River crew={crew}>
         <Hero stats={stats ?? undefined} nextAction={nextActions[0]} isFirst={!user} />
 
-        <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-[62%] pt-16 md:max-w-[52%] md:pt-32">
             <h2 className={bigTitle}>{t('home.journeyTitle')}</h2>
             <p className="mt-5 text-sm text-muted-foreground">{t('home.journeyNote')}</p>
@@ -76,12 +76,12 @@ export function HomePage() {
 
         {/* The river runs down the left side here and then turns under the middle arch. */}
         <section className="relative pt-60 md:pt-88">
-          <div className="mx-auto flex max-w-6xl items-center px-4 sm:px-6">
+          <div className="mx-auto flex max-w-7xl items-center px-4 sm:px-6">
             <RiverSide />
             <div className="w-[64%] shrink-0 md:w-[56%]">
               <h2 className={bigTitle}>{t('home.bridgeTitle')}</h2>
               <p className="mt-6 max-w-lg text-pretty text-muted-foreground sm:text-lg">{t('home.bridgeText')}</p>
-              <Button asChild size="lg" variant="outline" className="mt-8 border-2 border-foreground">
+              <Button asChild size="lg" variant="outline" className="mt-8 border-2 border-foreground/80">
                 <Link to="/actions">{t('home.bridgeButton')}</Link>
               </Button>
               <NextActions actions={nextActions} />
@@ -108,21 +108,29 @@ function Hero({ stats, nextAction, isFirst }: HeroProps) {
   const { t } = useI18n()
   const Title = isFirst ? 'h1' : 'h2'
   return (
-    <section className="relative mx-auto flex min-h-[calc(100svh-5.75rem)] max-w-6xl flex-col justify-center px-4 py-10 sm:px-6 lg:py-7">
+    <section
+      className={cn(
+        'relative mx-auto flex max-w-[110rem] flex-col justify-center px-4 py-8 sm:px-8 lg:px-12',
+        isFirst && 'min-h-[calc(100svh-8rem)] sm:min-h-[calc(100svh-8.75rem)]',
+      )}
+    >
       <div className="relative">
-        <Title className="-ml-[0.03em] max-w-[9ch] text-[min(16.5vw,20.5svh,13rem)] leading-[0.84] tracking-[-0.055em] text-wrap">
-          {t('common.motto')}
+        <Title className="display -ml-[0.02em] text-[min(calc((100vw-2rem)/8.1),30svh)] leading-[0.86] whitespace-nowrap sm:text-[min(calc((100vw-4rem)/8.1),30svh)] lg:text-[min(calc((100vw-6rem)/8.1),30svh,13.5rem)]">
+          <span className="block">{t('common.mottoFrom')} </span>
+          {t('common.mottoTo')}
           {/* The full stop of the sentence is the spring where the river starts. */}
           <span data-river="spring" className="ml-[0.06em] inline-block size-[0.17em] rounded-full" />
         </Title>
-        {/* Next to the short first line on wide screens, below the buttons on small ones */}
+        {/* Next to the short second line on wide screens, below the buttons on small ones */}
         <RightNow
           stats={stats}
           nextAction={nextAction}
-          className="absolute -top-3 right-0 hidden w-[53%] rotate-1 lg:block"
+          className="absolute top-[calc(50%+0.75rem)] right-0 hidden w-[clamp(23rem,37%,36rem)] rotate-1 text-base lg:block"
         />
       </div>
-      <div className="relative mt-10 max-w-[64%] md:max-w-md lg:mt-8">
+      <div className="relative mt-16 max-w-[64%] md:max-w-sm lg:mt-12 lg:max-w-md">
+        {/* On small screens, the river has to get out of the way of the text quickly. */}
+        <span data-river="bend" className="absolute top-0 left-[calc(100%+5rem)] size-px md:top-24 md:left-[calc(100%+9rem)] lg:hidden" />
         <p className="text-pretty sm:text-lg md:text-xl">{t('home.intro')}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg">
@@ -168,11 +176,13 @@ function Stop({ status, time, title, text, onLeft }: StopProps) {
           <span className="text-sm text-muted-foreground tabular-nums">{t(time)}</span>
           <StatusBadge kind="help" status={status} />
         </div>
-        <h3 className="mt-8 text-[min(2rem,8.5vw)] leading-none sm:text-5xl lg:mt-12 lg:text-6xl">{t(title)}</h3>
+        <h3 className="mt-8 display text-[min(2.5rem,10.5vw)] sm:text-6xl lg:mt-12 lg:text-7xl">{t(title)}</h3>
         <p className="mt-4 text-pretty sm:text-lg">{t(text)}</p>
       </Unfold>
-      <span className="flex flex-1 justify-center">
+      {/* Next to the sheet, and on phones also next to its lower edge, so that the boats turn after it. */}
+      <span className="flex flex-1 flex-col items-center justify-around self-stretch">
         <span data-river={status === 'matched' ? 'meeting' : 'bend'} className="size-px" />
+        <span data-river="bend" className="size-px md:hidden" />
       </span>
     </motion.li>
   )
@@ -180,7 +190,7 @@ function Stop({ status, time, title, text, onLeft }: StopProps) {
 
 const unfold = {
   folded: { clipPath: 'inset(50% 0% 50% 0%)' },
-  open: { clipPath: 'inset(-1% -1% -1% -1%)' },
+  open: { clipPath: 'inset(-20% -10% -30% -10%)' },
 }
 
 // A sheet of paper that opens along its middle crease when its row scrolls into view.
@@ -189,7 +199,7 @@ function Unfold({ className, children }: { className?: string; children: ReactNo
     <motion.div
       variants={unfold}
       transition={{ duration: 0.8, ease: EASE }}
-      className={cn('relative border-2 border-foreground bg-card p-5 sm:p-9', className)}
+      className={cn('floating relative bg-card p-5 sm:p-9', className)}
     >
       <Creases />
       <div className="relative">{children}</div>
@@ -203,13 +213,13 @@ function Promises() {
   const { data } = useFetch(() => api.strategy.list(), [])
   const promises = officialOnly(data?.items ?? []).slice(0, MAX_PROMISES)
   return (
-    <section className="relative mt-56 pb-28 text-white md:mt-80 md:pb-44">
-      <div className="absolute inset-0 -z-20 bg-deep" />
+    <section data-dark-water className="dark relative mt-56 pb-28 md:mt-80 md:pb-44">
+      <div className="lake absolute inset-0 -z-20" />
       <span data-river="lake" className="absolute top-40 left-1/2 size-px" />
       <Harbour />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-[3fr_2fr] lg:items-end">
-          <h2 className={cn(bigTitle, 'lg:text-8xl')}>{t('home.promisesTitle')}</h2>
+          <h2 className={bigTitle}>{t('home.promisesTitle')}</h2>
           <p className="text-pretty text-white/85 sm:text-lg">{t('home.promisesText')}</p>
         </div>
         <ul className="mt-16 border-t border-white/25 md:mt-24">

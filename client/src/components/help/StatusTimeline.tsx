@@ -51,7 +51,7 @@ export function StatusTimeline({ request }: { request: HelpRequestDetail }) {
             animate={{ '--reached': `${reached}%` }}
             transition={sail}
           >
-            <Water className="text-primary" />
+            <Water className="text-water" />
           </motion.div>
         )}
         <motion.div

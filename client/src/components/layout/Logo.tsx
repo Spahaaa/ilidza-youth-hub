@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useI18n } from '@/i18n'
 import { APP_NAME } from '@/lib/constants'
 
 // A drop of spring water with a current running through it.
@@ -10,18 +11,23 @@ export function LogoMark({ className = 'size-9' }: { className?: string }) {
         d="M8.5 22.5c3.2-2.8 6.3-2.8 9.5 0s6.3 2.8 9.5 0"
         className="stroke-accent"
         fill="none"
-        strokeWidth="2.6"
+        strokeWidth="3"
         strokeLinecap="round"
       />
     </svg>
   )
 }
 
+// Only the mark. The name is there for screen readers, and to read in the menu.
 export function Logo() {
+  const { t } = useI18n()
   return (
-    <Link to="/" className="flex min-h-10 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-      <LogoMark />
-      <span className="font-heading text-xl font-bold tracking-tight whitespace-nowrap">{APP_NAME}</span>
+    <Link
+      to="/"
+      aria-label={`${APP_NAME}: ${t('nav.home')}`}
+      className="grid size-12 place-items-center rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-3 focus-visible:ring-ring/60 motion-reduce:transition-none"
+    >
+      <LogoMark className="size-11" />
     </Link>
   )
 }

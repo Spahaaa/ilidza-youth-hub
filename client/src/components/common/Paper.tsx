@@ -20,7 +20,7 @@ export function Creases() {
 // A sheet of paper: the content of a help request (BUILD_PLAN A11.1).
 export function Paper({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn('relative border-2 border-foreground bg-card p-5', className)}>
+    <div className={cn('floating relative bg-card p-5', className)}>
       <Creases />
       <div className="relative h-full">{children}</div>
     </div>

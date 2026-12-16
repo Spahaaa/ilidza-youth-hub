@@ -610,6 +610,26 @@ The first problem is the most important one: the project worked on our computer,
 
 **Test results:** a script followed the boats in five screen sizes. They were always on the water, never covered a text and never left the screen. Scrolling stays at about 60 frames per second (measured on one computer). With "reduced motion" nothing moves by itself.
 
+### After Phase 16: the morning redesign
+
+**Why:** the team wanted a more premium look and liked the structure of the GTA VI website. We took over its principles, not its pictures or its dark colors: our site looks like a morning at the spring.
+
+**What changed**
+- **Top:** a slim picture banner that scrolls away, and below it only the logo and a menu button. The page itself gets all the space.
+- **Menu:** a panel from the right with large links, the account and the language. It is the same on phones and computers.
+- **Go to top:** a round button at the bottom right, after scrolling.
+- **Background:** a soft gradient. On the home page it gets warmer on the way down the river, until the sun rises at the goal.
+- **Type:** Archivo, narrow and in capitals, for large titles, and Hanken Grotesk for texts. Both have č, ć, đ, š and ž.
+
+**How it works:** all colors are variables in `index.css`. The class `dark` gives them other values in the menu and on the lake, so the same buttons and badges work on light and on dark areas.
+
+**Problems and fixes**
+- The logo was hard to see above the dark lake. `useOverDarkWater.ts` checks what is under it and switches it to light colors.
+- The sheet next to the title covered part of it on medium screens. It now hangs below the first line.
+- With the new type, the sheets of the story became taller, and on phones a boat covered some words. The river now turns only after the sheet.
+
+**Test results:** the scripts from the earlier phases passed again with the new menu: the whole help story, actions, strategy, admin panel, keyboard and reduced motion. The title and the main button fit on the first screen in 9 window sizes and both languages. axe found no contrast problems. One link ("Selling used books" on "My activity") is 26 px high on phones, which is small but allowed (WCAG AA asks for 24 px).
+
 ---
 
 ## 4. Decisions log
@@ -628,6 +648,7 @@ The first problem is the most important one: the project worked on our computer,
 | `useFetch` and `useMutation` | About 100 lines that the team understands | TanStack Query, Redux |
 | Chat with polling every 5 s | Simple and good enough for the purpose | WebSockets / Socket.io |
 | Moderation before publishing | Protects young users and keeps out spam | Publish first, remove later |
+| A menu panel instead of a bar with links (redesign) | Calm pages, and one navigation for all screen sizes | Links that are always visible: faster to reach, but they need a bar |
 | The river as the design idea | Tells the story of one request with the same pictures everywhere | Standard template with icon cards |
 | Reload after 404 or 409 (Phase 7) | No buttons that can't work anymore | Only an error message, and the user reloads |
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
@@ -667,7 +688,7 @@ The first problem is the most important one: the project worked on our computer,
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
-**Accessibility:** axe and Lighthouse in Phase 14, see the phase log. Lighthouse: 100 on five pages.
+**Accessibility:** axe and Lighthouse in Phase 14, and axe again after the redesign. Lighthouse in Phase 14: 100 on five pages.
 
 **In the browser:** for Phases 7, 9, 11, 12 and 13 and after the review, with temporary scripts in Edge (see the phase logs). Since Phase 16, `npm run e2e` plays the main demo story automatically.
 

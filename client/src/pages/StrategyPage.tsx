@@ -82,7 +82,7 @@ export function StrategyPage() {
       <header className="relative overflow-hidden rounded-2xl bg-deep p-6 text-white sm:p-10">
         <WaterLines className="mask-l-from-30% text-teal-200 opacity-60" />
         <div className="relative">
-          <h1 className="max-w-3xl text-4xl leading-[1.02] sm:text-5xl md:text-6xl">{t('strategy.title')}</h1>
+          <h1 className="display max-w-4xl text-[min(12vw,3.5rem)] md:text-8xl">{t('strategy.title')}</h1>
           <p className="mt-4 max-w-xl text-lg text-pretty text-white/90">{t('strategy.subtitle')}</p>
           {measures.length > 0 && <Summary measures={measures} />}
           {/* On small screens the guide is below all the measures. */}

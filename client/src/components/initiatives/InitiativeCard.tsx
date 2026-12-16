@@ -4,6 +4,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
+import { tones } from '@/lib/tones'
 import { cn } from '@/lib/utils'
 import type { InitiativeListItem } from '@/types'
 
@@ -27,7 +28,7 @@ export function InitiativeCard({ initiative, heading: Heading = 'h3', role }: In
     <article
       className={cn(
         'relative flex h-full gap-4 rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-5 sm:p-5',
-        awaiting ? 'bg-muted/60' : 'bg-card shadow-sm hover:shadow-md',
+        awaiting ? 'bg-muted/60' : 'floating border-transparent bg-card',
       )}
     >
       <DateBlock iso={initiative.eventDate} />
@@ -64,7 +65,7 @@ function DateBlock({ iso }: { iso: string }) {
   return (
     <time
       dateTime={iso}
-      className="flex w-18 shrink-0 flex-col items-center self-start rounded-xl border-2 border-foreground bg-sandstone py-2.5 sm:w-22"
+      className="flex w-18 shrink-0 flex-col items-center self-start rounded-xl bg-sandstone py-2.5 sm:w-22"
     >
       <span className="sr-only">{formatDateTime(iso)}</span>
       <span aria-hidden className="font-heading text-4xl leading-none font-bold tracking-tight sm:text-5xl">
@@ -106,7 +107,7 @@ function Spots({ initiative: { participantCount, capacity } }: { initiative: Ini
     <span
       className={cn(
         'inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium',
-        left === 0 ? 'bg-stone-200 text-stone-700' : left <= 3 ? 'bg-amber-100 text-amber-900' : 'bg-teal-100 text-teal-900',
+        left === 0 ? tones.gray : left <= 3 ? tones.amber : tones.teal,
       )}
     >
       {left === 0 ? t('actions.full') : t('actions.spotsLeft', { count: left })}

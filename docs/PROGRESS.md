@@ -358,6 +358,18 @@ The plan describes it in A11.6.
 - `Harbour.tsx`: the goal on the lake. Markers for the river: `crowd` (the others join) and `goal` (the text they gather around).
 - Leave `space-y-48` between the sheets of the story on phones. With less, the boat covers text at 320 px.
 
+## After Phase 16: the morning redesign
+
+Wish of the team: a more premium look, with the structure of the GTA VI website (slim banner, logo only, side menu, go-to-top button), but light. The old look is at commit `70cc58e`.
+
+- `components/layout/`: `TopBanner` (replaces `DemoBanner`), `Navbar` (logo and buttons), `MenuPanel`, `GoToTop`, `Backdrop` (the gradient).
+- Dark areas: put `dark` on the element, and all colors inside follow. Also add `data-dark-water` if the logo passes over it, then logo and menu button turn light (`useOverDarkWater.ts`).
+- `display` (in `index.css`) is the class for large titles. Don't use it for texts of users.
+- Colors of badges are in `lib/tones.ts`.
+- `Fleet` sets `dawn` (in `Backdrop.tsx`) from the scroll position, and the gradient gets warmer.
+- On small screens the river has extra `bend` markers next to the first text and next to each sheet. Without them, water or boats get under the text.
+- Language, login and logout are only in the menu. Browser tests have to open it first ("Open menu").
+
 ## All phases are finished
 
 Open points that need a person:

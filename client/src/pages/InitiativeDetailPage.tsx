@@ -157,7 +157,7 @@ function Fact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode 
 function Summary({ signedUp, attended }: { signedUp: number; attended: number }) {
   const { t } = useI18n()
   return (
-    <section className="rounded-2xl border-2 border-foreground bg-sandstone p-6">
+    <section className="rounded-2xl bg-sandstone p-6">
       <p>
         <span className="block font-heading text-8xl leading-none font-bold tracking-tighter">{attended}</span>
         <span className="mt-2 block text-xl font-semibold">{t('actions.cameCount', { count: attended })}</span>

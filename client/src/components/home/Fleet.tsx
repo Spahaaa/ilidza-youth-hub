@@ -2,6 +2,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import type { MotionValue } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
+import { dawn, resetDawn } from '@/components/layout/Backdrop'
 import { PaperBoat } from './PaperBoat'
 import { around, riverAt } from './riverGeometry'
 import type { RiverShape } from './riverGeometry'
@@ -81,6 +82,7 @@ export function Fleet({ container, shape, crew }: { container: RefObject<HTMLDiv
       const hasArrived = now >= last - 2 && top + shape.goal.y < window.innerHeight * 0.95
       y.set(now)
       tilt.set(hasArrived ? 0 : riverAt(shape.samples, now).tilt)
+      dawn.set((now - first) / (last - first)) // mist at the spring, sunrise at the lake
       const joined = times.filter((time) => now >= time).length
       setProgress((old) => (old.joined === joined && old.hasArrived === hasArrived ? old : { joined, hasArrived }))
     }
@@ -90,8 +92,9 @@ export function Fleet({ container, shape, crew }: { container: RefObject<HTMLDiv
     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
+      resetDawn()
     }
-  }, [container, shape, last, joinTimes, y, tilt])
+  }, [container, shape, first, last, joinTimes, y, tilt])
 
   return boats.map((boat, index) => (
     <Boat
