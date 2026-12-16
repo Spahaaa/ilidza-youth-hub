@@ -18,13 +18,14 @@ import { useI18n } from '@/i18n'
 interface NoteDialogProps {
   label: string // on the button that opens the dialog and on the one that confirms
   title: string
+  hint: string // who will read the note
   action: (note: string) => Promise<unknown>
   onDone: () => unknown // may return the reload, see useMutation
   onOutdated?: () => unknown
 }
 
 // An admin decision that needs an explanation, such as rejecting or closing something.
-export function NoteDialog({ label, title, action, onDone, onOutdated }: NoteDialogProps) {
+export function NoteDialog({ label, title, hint, action, onDone, onOutdated }: NoteDialogProps) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -58,7 +59,7 @@ export function NoteDialog({ label, title, action, onDone, onOutdated }: NoteDia
             <DialogTitle className="text-2xl font-bold">{title}</DialogTitle>
             <DialogDescription>{t('admin.final')}</DialogDescription>
           </DialogHeader>
-          <FormField name="note" label={t('admin.note')} hint={t('admin.noteHint')} error={submit.fields.note}>
+          <FormField name="note" label={t('admin.note')} hint={hint} error={submit.fields.note}>
             {(control) => (
               <Textarea
                 {...control}

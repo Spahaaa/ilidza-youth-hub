@@ -9,6 +9,7 @@ export function useFormat() {
     () => ({
       formatDate: (iso: string) => format.formatDate(lang, iso),
       formatDateTime: (iso: string) => format.formatDateTime(lang, iso),
+      formatDateBlock: (iso: string) => format.formatDateBlock(lang, iso),
       formatRelative: (iso: string) => format.formatRelative(lang, iso),
       formatNumber: (value: number) => format.formatNumber(lang, value),
       formatPercent: (value: number) => format.formatPercent(lang, value),

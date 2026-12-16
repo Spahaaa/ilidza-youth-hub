@@ -111,6 +111,7 @@ export function AdminActions({ request, onChanged }: ActionsProps) {
           <NoteDialog
             label={t('admin.reject')}
             title={t('admin.rejectTitle')}
+            hint={t('admin.noteHint')}
             action={(note) => api.admin.rejectHelp(id, note)}
             onDone={() => {
               toast.success(<Trans k="admin.rejected" />)
@@ -124,6 +125,7 @@ export function AdminActions({ request, onChanged }: ActionsProps) {
       <NoteDialog
         label={t('admin.close')}
         title={t('admin.closeTitle')}
+        hint={t('admin.noteHint')}
         action={(note) => api.admin.closeHelp(id, note)}
         onDone={() => {
           toast.success(<Trans k="admin.closed" />)

@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–8 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–9 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -13,10 +13,10 @@ Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (
 | Module | What happens | Status |
 |---|---|---|
 | **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
-| **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | API done (Phase 8). The pages come in Phase 9 |
+| **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Done (Phases 8–9) |
 | **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Database and demo data only. Phases 10–11 |
 | **Impact** (`/impact`) | Live numbers from the database | Phase 12 |
-| **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Help requests can already be moderated on their own page, initiatives only through the API |
+| **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Until then, an admin moderates each request and action on its own page |
 
 **Roles:** a *visitor* isn't logged in. A *user* can both ask for help and volunteer. An *admin* is a user with extra powers and is created only by the seed script, never by registration.
 
@@ -340,7 +340,7 @@ After Phase 7 we compared the code with Part A of the plan. Permissions, statuse
 
 We repeated the same checks in the browser after the fixes, and played the whole story again. Everything passed. The open points are in section 7.
 
-### Phase 8: Community Action, backend
+### Phase 8: Community Action, backend (`455498c`)
 
 **Built:** the whole life of an initiative in the API: propose, moderate, sign up, leave, cancel, and record who came.
 
@@ -362,7 +362,41 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Test results:** `initiatives.test.js`, 40 tests. All 162 tests pass. To check the tests themselves, we broke seven rules on purpose, one at a time (for example "full" or "who sees the names"). Each time at least one test failed.
 
-**Demo:** there are no pages yet. With the server running, open http://localhost:3001/api/initiatives in the browser: the CV workshop and the river clean-up are there. Then open http://localhost:3001/api/initiatives/3: the chess tournament is still pending, so a visitor gets 404.
+**Demo:** use the pages from Phase 9. To see the raw API, start the server and open http://localhost:3001/api/initiatives in the browser: the CV workshop and the river clean-up are there. Then open http://localhost:3001/api/initiatives/3: the chess tournament is still pending, so a visitor gets 404.
+
+### Phase 9: Community Action, frontend
+
+**Built:** the list of actions, the form, the page of one action, and the tab "My actions". Visitors can look at everything public and are asked to log in when they want to take part.
+
+**How it works**
+- `InitiativesPage.tsx` shows three sections: "Upcoming", "Awaiting confirmation" and "Completed". The server already sends them in the right order. An empty section disappears.
+- `InitiativeDetailPage.tsx` shows each person the right parts, based on the `viewer` flags:
+  - **Everybody else:** `TakePart` (sign up, leave, or log in first)
+  - **Organizer:** `OrganizerActions` and `ParticipantList`
+  - **Admin:** `AdminActions` and `ParticipantList`
+- `AttendanceDialog.tsx` has one checkbox per person, all ticked at first. The organizer unticks whoever didn't come.
+- The stone bridge stands for community actions, as on the home page. The date blocks have the color of its stones.
+
+**Key decisions**
+- **Event times always mean Sarajevo time.** A `datetime-local` field knows no time zone, and `new Date(value)` would use the one of the computer. Then "18:00" typed on a laptop set to New York would appear as midnight on the site. `fromDateTimeInput()` in `lib/format.ts` converts from Sarajevo time instead.
+- **The number of spots is a text field.** A number field hides a wrong entry from our code, and an empty field means "no limit", so a typo could remove the limit.
+- After logging in from "Log in to take part", people return to the same action.
+
+**Problems and fixes**
+- If somebody leaves while the organizer has the attendance dialog open, the server refuses the old list. The dialog now loads the new list, keeps the ticks and says what happened.
+- If two people want the last spot, the slower one sees "This action is full" and then the real state of the page.
+- On wide screens only the arches of the bridge were visible. The drawing now keeps its proportions.
+
+**Test results**
+- `npm run build`: no errors. `npm test`: 162 of 162 passed (no new server tests, because this phase changes only the client).
+- A temporary script played the checks of the plan in Edge with six people. It also covered the New York laptop in summer and winter, the last spot, the changed attendance list, long words, both languages, and widths of 320, 375, 768 and 1280 px. All passed. The story of Phase 7 was played again and still works.
+
+**Demo**
+1. Visitor: open *Actions*, then the CV workshop. "Log in to take part" leads to the login and back.
+2. Dino: *Propose an action*. It is pending and not on the list.
+3. Admin: open its address and click *Approve*. Now it is on the list.
+4. Amina: *Sign up*. The number of spots changes.
+5. Dino: *Mark as completed* and untick somebody. The page shows how many signed up and how many came.
 
 ---
 
@@ -387,6 +421,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
 | No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
+| Typed times mean Sarajevo time (Phase 9) | The site shows Sarajevo time everywhere | The time zone of the computer, which can be wrong |
 | Names of participants only for the creator and the admin (Phase 8) | Nobody else needs to know who goes where | A public list of participants |
 | Attendance can be "unknown" (Phase 8) | We don't claim that somebody was absent when nobody recorded it | Absent by default |
 | "Pending → Cancelled" without a match (Phase 7) | Shows only what we know | Guessing, or a new field in the API |
@@ -411,7 +446,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
-**In the browser:** for Phase 7 and again after the review, with a temporary script in Edge (see the Phase 7 log). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
+**In the browser:** for Phases 7 and 9 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
 
 ---
 
@@ -459,6 +494,9 @@ The server handles one request completely before the next one, because our datab
 **Why can't I see who else signed up?**
 Privacy. Only the organizer and the admin need the names. Everybody else sees the number.
 
+**What if the organizer's computer is in another time zone?**
+It doesn't matter. The form says "Sarajevo time", and `fromDateTimeInput()` converts the typed time to UTC from there. We tested it with a browser set to New York.
+
 **What was hard?**
 The chat could skip a message when both people wrote at almost the same moment. The explanation and the fix are in the Phase 7 log, point 2.
 
@@ -472,6 +510,7 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - Lists show at most 100 items, and a chat opens with the newest 100 messages. There are no further pages.
 - There are no email or push notifications. People have to come back and look.
 - There is no password reset, and users can't delete their account.
+- The browser's own date picker uses the language of the browser, not our EN | BS switch. The plan accepts this.
 - Admins can read private chats. That is intended for moderation, but users aren't told about it in the chat.
 - The API doesn't say whether a cancelled request was ever open (see Phase 7, point 4).
 - There are no automatic browser tests in the repository.
@@ -484,7 +523,6 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phase 9: the pages for community actions
 - Phases 10–11: strategy tracker
 - Phase 12: impact numbers and the live parts of the home page
 - Phase 13: admin panel

@@ -7,6 +7,9 @@ import { HelpBoardPage } from '@/pages/HelpBoardPage'
 import { HelpDetailPage } from '@/pages/HelpDetailPage'
 import { HelpNewPage } from '@/pages/HelpNewPage'
 import { HomePage } from '@/pages/HomePage'
+import { InitiativeDetailPage } from '@/pages/InitiativeDetailPage'
+import { InitiativeNewPage } from '@/pages/InitiativeNewPage'
+import { InitiativesPage } from '@/pages/InitiativesPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MyActivityPage } from '@/pages/MyActivityPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -19,8 +22,8 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/actions" element={<ComingSoonPage title="nav.actions" />} />
-        <Route path="/actions/:id" element={<ComingSoonPage title="nav.actions" />} />
+        <Route path="/actions" element={<InitiativesPage />} />
+        <Route path="/actions/:id" element={<InitiativeDetailPage />} />
         <Route path="/strategy" element={<ComingSoonPage title="nav.strategy" />} />
         <Route path="/impact" element={<ComingSoonPage title="nav.impact" />} />
 
@@ -29,7 +32,7 @@ function App() {
           <Route path="/help/new" element={<HelpNewPage />} />
           <Route path="/help/:id" element={<HelpDetailPage />} />
           <Route path="/my" element={<MyActivityPage />} />
-          <Route path="/actions/new" element={<ComingSoonPage title="nav.actions" />} />
+          <Route path="/actions/new" element={<InitiativeNewPage />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<ComingSoonPage title="nav.admin" />} />
           </Route>

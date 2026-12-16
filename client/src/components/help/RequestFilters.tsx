@@ -1,5 +1,4 @@
-import { Search } from 'lucide-react'
-import { Input } from '@/components/ui/input'
+import { SearchField } from '@/components/common/SearchField'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useI18n } from '@/i18n'
@@ -19,24 +18,7 @@ export function RequestFilters({ search, onSearch, category, onCategory }: Reque
   const { t } = useI18n()
   return (
     <div role="search" className="mb-6 grid gap-4 sm:grid-cols-[1fr_15rem]">
-      <div className="space-y-2">
-        <Label htmlFor="search">{t('help.search')}</Label>
-        <div className="relative">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            id="search"
-            type="search"
-            maxLength={100}
-            className="pl-10"
-            placeholder={t('help.searchPlaceholder')}
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-          />
-        </div>
-      </div>
+      <SearchField value={search} onChange={onSearch} placeholder={t('help.searchPlaceholder')} />
       <div className="space-y-2">
         <Label htmlFor="category">{t('help.category')}</Label>
         <Select value={category} onValueChange={(value) => onCategory(value as CategoryFilter)}>

@@ -1,14 +1,16 @@
-import { Droplets, HandHeart, MessageCircleQuestion } from 'lucide-react'
+import { HandHeart, MessageCircleQuestion, TreeDeciduous } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { PageHeader } from '@/components/common/PageHeader'
+import { InitiativeCard } from '@/components/initiatives/InitiativeCard'
 import { RequestGrid } from '@/components/help/RequestCard'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useAuth } from '@/context/AuthContext'
 import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
@@ -66,9 +68,8 @@ export function MyActivityPage() {
             }
           />
         </TabsContent>
-        {/* Phase 9 fills this tab. */}
         <TabsContent value="actions" className="text-base">
-          <EmptyState icon={Droplets} title={t('common.comingSoonTitle')} text={t('common.comingSoonText')} />
+          <MyActions />
         </TabsContent>
       </Tabs>
     </PageShell>
@@ -81,4 +82,40 @@ function MyRequests({ scope, empty }: { scope: 'mine' | 'volunteering'; empty: R
   if (error) return <ErrorState error={error} onRetry={reload} />
   if (!data) return <LoadingState />
   return data.items.length > 0 ? <RequestGrid requests={data.items} /> : empty
+}
+
+// Actions that I organize or signed up for
+function MyActions() {
+  const { t } = useI18n()
+  const { user } = useAuth()
+  const { data, error, reload } = useFetch(() => api.initiatives.list({ scope: 'mine' }), [])
+  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (!data) return <LoadingState />
+  if (data.items.length === 0) {
+    return (
+      <EmptyState
+        icon={TreeDeciduous}
+        title={t('my.noActionsTitle')}
+        text={t('my.noActionsText')}
+        action={
+          <Button asChild>
+            <Link to="/actions">{t('my.seeActions')}</Link>
+          </Button>
+        }
+      />
+    )
+  }
+  return (
+    <ul className="grid gap-5 md:grid-cols-2">
+      {data.items.map((initiative) => (
+        <li key={initiative.id}>
+          <InitiativeCard
+            initiative={initiative}
+            heading="h2"
+            role={initiative.creator.id === user?.id ? 'organizer' : 'participant'}
+          />
+        </li>
+      ))}
+    </ul>
+  )
 }

@@ -13,7 +13,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 6: In-app contact: chat backend
 - [x] Phase 7: YouthHelp frontend
 - [x] Phase 8: Community Action backend
-- [ ] Phase 9: Community Action frontend
+- [x] Phase 9: Community Action frontend
 - [ ] Phase 10: Strategy Tracker backend
 - [ ] Phase 11: Strategy Tracker frontend
 - [ ] Phase 12: Impact stats, Impact page and Home page
@@ -211,3 +211,19 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 **Open questions (the plan doesn't say)**
 - An admin can approve an action whose date has already passed. It then goes straight to "Awaiting confirmation".
 - If the same person is in the attendance list twice, the last entry counts.
+
+## Phase 9: Community Action frontend
+
+**Key files**
+- `client/src/pages/`: `InitiativesPage`, `InitiativeNewPage`, `InitiativeDetailPage`, and the "My actions" tab in `MyActivityPage`
+- `client/src/components/initiatives/`: the components from A5, plus `InitiativeActions.tsx` (`TakePart`, `OrganizerActions`, `AdminActions`)
+- `client/src/components/common/SearchField.tsx`: taken out of `RequestFilters`. Use it with `useDebounced`.
+- `client/src/lib/format.ts`: `formatDateBlock`, `toDateTimeInput` and `fromDateTimeInput`
+
+**Notes for later phases**
+- Times typed into a `datetime-local` field always mean Sarajevo time. Use the two functions above, not `new Date(value)`.
+- `isUpcoming` and `isAwaiting` in `InitiativeCard.tsx` sort actions into groups. Phase 12 can use `InitiativeCard` for the next 3 actions on the home page.
+- `NoteDialog` now needs a `hint` that says who will read the note. The texts for actions are in `actions.*` (`rejectTitle`, `closeTitle`, `noteHint`...).
+- `--sandstone` is the color of the bridge and the date blocks: community actions.
+- Optional numbers are text fields. `type="number"` hides a wrong entry from us, and an empty capacity means "no limit".
+- `ComingSoonPage` is still used for `/strategy`, `/impact` and `/admin`.
