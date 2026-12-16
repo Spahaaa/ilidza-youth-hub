@@ -14,6 +14,7 @@ import { LoginPage } from '@/pages/LoginPage'
 import { MyActivityPage } from '@/pages/MyActivityPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegisterPage } from '@/pages/RegisterPage'
+import { StrategyPage } from '@/pages/StrategyPage'
 
 function App() {
   return (
@@ -24,7 +25,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/actions" element={<InitiativesPage />} />
         <Route path="/actions/:id" element={<InitiativeDetailPage />} />
-        <Route path="/strategy" element={<ComingSoonPage title="nav.strategy" />} />
+        <Route path="/strategy" element={<StrategyPage />} />
         <Route path="/impact" element={<ComingSoonPage title="nav.impact" />} />
 
         <Route element={<ProtectedRoute />}>

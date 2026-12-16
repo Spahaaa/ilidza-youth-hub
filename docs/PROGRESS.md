@@ -15,7 +15,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 8: Community Action backend
 - [x] Phase 9: Community Action frontend
 - [x] Phase 10: Strategy Tracker backend
-- [ ] Phase 11: Strategy Tracker frontend
+- [x] Phase 11: Strategy Tracker frontend
 - [ ] Phase 12: Impact stats, Impact page and Home page
 - [ ] Phase 13: Admin panel
 - [ ] Phase 14: UX polish pass
@@ -241,3 +241,17 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - Phase 11: search looks in the title and the description, as A9.1 says. The code ("2.3.1") and the institution aren't searched.
 - Phase 13 (`MeasureForm`): send `null` for an empty `verifiedAt`, not `''`. The honesty error comes back on the field `verifiedAt` as `requiredForStatus`, and only once all other fields are valid.
 - The list is sorted by code as text, so "1.10.1" would come before "1.2.1". The current codes have only single digits.
+
+## Phase 11: Strategy Tracker frontend
+
+**Key files**
+- `client/src/pages/StrategyPage.tsx`: header with `Summary`, filters, list, and `StatusGuide` ("How to read the statuses")
+- `client/src/components/strategy/`: `MeasureCard`, `MeasureFilters` (`MeasureForm` comes in Phase 13)
+- `client/src/lib/format.ts`: `formatShortDate` ("12 Nov 2026")
+
+**Notes for later phases**
+- The summary counts only the official measures by status. The samples have their own pill, so that an invented example never counts as "Implemented".
+- Phase 12: `strategy.byStatus` in `/api/stats` includes the samples (A9.4). The chart on the Impact page must say so or leave them out. The home page must use only measures with `isSample = false`.
+- The description opens with the browser's own `<details>`, so shadcn's `accordion` isn't needed.
+- Evidence notes are stored in English and stay English in BS mode, like all content (A11.5).
+- `ComingSoonPage` is still used for `/impact` and `/admin`.

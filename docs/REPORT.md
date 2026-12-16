@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–10 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–11 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -14,7 +14,7 @@ Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (
 |---|---|---|
 | **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
 | **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Done (Phases 8–9) |
-| **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | API done (Phase 10). The page comes in Phase 11 |
+| **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Done (Phases 10–11). Admins manage measures only through the API until Phase 13 |
 | **Impact** (`/impact`) | Live numbers from the database | Phase 12 |
 | **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Until then, an admin moderates each request and action on its own page |
 
@@ -398,7 +398,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 4. Amina: *Sign up*. The number of spots changes.
 5. Dino: *Mark as completed* and untick somebody. The page shows how many signed up and how many came.
 
-### Phase 10: Strategy Tracker, backend
+### Phase 10: Strategy Tracker, backend (`84a0bad`)
 
 **Built:** everybody can read and search the measures of the youth strategy. Admins can add, edit and delete them.
 
@@ -418,7 +418,34 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Test results:** `strategy.test.js`, 20 tests. All 182 tests pass. As in Phase 8, we broke seven rules on purpose, one at a time, and the tests noticed each one.
 
-**Demo:** there is no page yet. With the server running, open http://localhost:3001/api/strategy, or http://localhost:3001/api/strategy?status=not_verified to see the one measure that nobody has checked.
+**Demo:** use the page from Phase 11. To see the raw API, start the server and open http://localhost:3001/api/strategy, or http://localhost:3001/api/strategy?status=not_verified to see the one measure that nobody has checked.
+
+### Phase 11: Strategy Tracker, frontend
+
+**Built:** the public page with all measures, their sources, filters, and an explanation of the statuses.
+
+**How it works**
+- `StrategyPage.tsx` loads two lists: all measures for the numbers at the top, and the filtered ones for the cards. So the numbers stay the same while somebody filters.
+- `MeasureCard.tsx` shows the code, status, area, institution, the date of the check or "Not verified", the note with the page in the PDF, and the link to the source.
+- `StatusGuide` explains each status in one or two sentences. On wide screens it stays next to the list while scrolling. On phones a link at the top leads to it.
+
+**Key decisions**
+- **The numbers at the top count only official measures.** The only measures "In progress" and "Implemented" in our data are invented samples. If we counted them, the page would claim that something was implemented. The samples have their own number.
+- The quotes from the strategy are marked as Bosnian (`lang="bs"`), so a screen reader pronounces them correctly in English mode too.
+- The description opens with the browser's own `<details>` element. It works with the keyboard and needs no library.
+
+**Problems and fixes**
+- "Try again" after a failed load first brought back only the list and not the numbers. Now it loads both.
+
+**Test results**
+- `npm run build`: no errors. `npm test`: 182 of 182 passed (this phase changes only the client).
+- A temporary script checked the page in Edge as a visitor: filters, search without Bosnian letters, keyboard, links in a new tab, both languages, the error message, and widths of 320, 375, 768 and 1280 px. All passed. The stories of Phases 7 and 9 were played again and still work.
+
+**Demo**
+1. Open *Strategy* without logging in. Point out the numbers: 6 official measures, none of them "Implemented".
+2. Choose the status "Not verified": one measure, and the guide says why this is honest.
+3. Click *Source* and go to the page that the note names.
+4. Choose "Implemented": only a sample, clearly marked.
 
 ---
 
@@ -443,6 +470,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
 | No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
+| Samples aren't counted in the summary of the strategy (Phase 11) | An invented example must not look like progress | One number for everything |
 | The honesty rule is checked on the combined result of an edit (Phase 10) | A partial edit can't go around it | Checking only the fields that were sent |
 | New measures count as samples by default (Phase 10) | A forgotten field can't make invented data look official | Official by default |
 | Typed times mean Sarajevo time (Phase 9) | The site shows Sarajevo time everywhere | The time zone of the computer, which can be wrong |
@@ -471,7 +499,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
-**In the browser:** for Phases 7 and 9 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
+**In the browser:** for Phases 7, 9 and 11 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
 
 ---
 
@@ -522,6 +550,9 @@ Privacy. Only the organizer and the admin need the names. Everybody else sees th
 **Can an admin simply mark a measure as "Implemented"?**
 Only with the date on which it was checked, and every measure needs a source link. The server refuses anything else. It can't check whether the source really proves the claim: that is the admin's responsibility, and everybody can open the link.
 
+**Is anything from the strategy really implemented?**
+We don't claim that. Of the 6 official measures we track, 5 are "Planned" and 1 is "Not verified". The two with other statuses are invented samples and marked as such.
+
 **What if the organizer's computer is in another time zone?**
 It doesn't matter. The form says "Sarajevo time", and `fromDateTimeInput()` converts the typed time to UTC from there. We tested it with a browser set to New York.
 
@@ -552,7 +583,6 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phase 11: the page of the strategy tracker
 - Phase 12: impact numbers and the live parts of the home page
 - Phase 13: admin panel
 - Phases 14–15: polish, accessibility, security check and demo preparation

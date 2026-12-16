@@ -34,6 +34,13 @@ export function formatDate(lang: Lang, iso: string): string {
   return fillIn(lang, texts.dates.date, { day, month: texts.months.long[month - 1], year })
 }
 
+// "12 Nov 2026" / "12. nov 2026."
+export function formatShortDate(lang: Lang, iso: string): string {
+  const { day, month, year } = dateParts(iso)
+  const texts = dictionaries[lang]
+  return fillIn(lang, texts.dates.date, { day, month: texts.months.short[month - 1], year })
+}
+
 // "12 Nov 2026, 14:30" / "12. nov 2026. u 14:30"
 export function formatDateTime(lang: Lang, iso: string): string {
   const { day, month, year, time } = dateParts(iso)
