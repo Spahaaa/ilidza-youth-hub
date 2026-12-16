@@ -7,6 +7,7 @@ import { Creases } from '@/components/common/Paper'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { bigTitle } from '@/components/home/bigTitle'
 import { MyOverview } from '@/components/home/MyOverview'
+import { Harbour } from '@/components/home/Harbour'
 import { LiveNumbers } from '@/components/home/LiveNumbers'
 import { NextActions } from '@/components/home/NextActions'
 import { RightNow } from '@/components/home/RightNow'
@@ -49,11 +50,14 @@ export function HomePage() {
   const { data: initiatives } = useFetch(() => api.initiatives.list(), [])
   const nextActions = initiatives?.items.filter(isUpcoming).slice(0, 3) ?? [] // the server sends the nearest one first
 
+  // One boat for every request and every volunteer
+  const crew = { requests: stats?.help.total ?? 1, volunteers: stats?.help.activeVolunteers ?? 1 }
+
   if (loading) return null // only for a moment. Otherwise the page would jump for people who are logged in.
   return (
     <>
       {user && <MyOverview key={user.id} user={user} />}
-      <River>
+      <River crew={crew}>
         <Hero stats={stats ?? undefined} nextAction={nextActions[0]} isFirst={!user} />
 
         <section className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -61,7 +65,7 @@ export function HomePage() {
             <h2 className={bigTitle}>{t('home.journeyTitle')}</h2>
             <p className="mt-5 text-sm text-muted-foreground">{t('home.journeyNote')}</p>
           </div>
-          <ol className="mt-20 space-y-36 md:mt-32 md:space-y-56">
+          <ol className="mt-20 space-y-48 md:mt-32 md:space-y-56">
             {STOPS.map((stop, index) => (
               <Stop key={stop.status} {...stop} onLeft={index % 2 === 0} />
             ))}
@@ -202,7 +206,8 @@ function Promises() {
     <section className="relative mt-56 pb-28 text-white md:mt-80 md:pb-44">
       <div className="absolute inset-0 -z-20 bg-deep" />
       <span data-river="lake" className="absolute top-40 left-1/2 size-px" />
-      <div className="mx-auto max-w-6xl px-4 pt-44 sm:px-6 md:pt-52">
+      <Harbour />
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-[3fr_2fr] lg:items-end">
           <h2 className={cn(bigTitle, 'lg:text-8xl')}>{t('home.promisesTitle')}</h2>
           <p className="text-pretty text-white/85 sm:text-lg">{t('home.promisesText')}</p>

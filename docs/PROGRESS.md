@@ -351,6 +351,13 @@ The plan describes it in A11.6.
 - `RequestGrid` has the option `onBoard`: it shows the number of offers instead of the status.
 - The hero of an action takes the main buttons as `children`.
 
+## After Phase 16: the fleet and the riverbank
+
+- `Fleet.tsx`: all boats. `planFleet` decides who joins where, `PLACES` are their positions around the first boat, and `around()` in `riverGeometry.ts` spreads them around the goal.
+- `Riverbank.tsx`: reeds, stones, trees, swan and fish. They find free places by themselves: next to the water, never on anything in `KEEP_CLEAR` (`River.tsx`). Don't position them by hand.
+- `Harbour.tsx`: the goal on the lake. Markers for the river: `crowd` (the others join) and `goal` (the text they gather around).
+- Leave `space-y-48` between the sheets of the story on phones. With less, the boat covers text at 320 px.
+
 ## All phases are finished
 
 Open points that need a person:

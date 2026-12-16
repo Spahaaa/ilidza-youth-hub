@@ -67,6 +67,8 @@ export const en = {
     numbersTitle: 'And all the others?',
     numbersLink: 'See the impact',
     nextActions: 'Coming up next',
+    goalTitle: 'Many boats. One direction.',
+    goalText: 'An Ilidža where nobody has to figure everything out alone.',
     whyTitle: 'Why?',
     whySurvey: 'people aged 15–30 from Ilidža were surveyed, August–November 2024.',
     whyBusiness: "of young people would like to start their own business but aren't able to.",

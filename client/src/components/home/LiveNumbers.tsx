@@ -40,7 +40,7 @@ export function LiveNumbers({ stats }: { stats: Stats | undefined }) {
           <ArrowRight aria-hidden className="size-4 shrink-0" />
         </Link>
       </div>
-      <RiverSide />
+      <RiverSide start="crowd" />
     </section>
   )
 }

@@ -943,6 +943,8 @@ These points replace what the phases say about the same places:
 - **Home page after logging in:** it starts with a personal overview ("Hi, Amina."): what waits for you, most urgent first. The river comes below it. Visitors see only the river page.
 - **Most important button first:** on the page of an action, "Sign up" (or the organizer's buttons) is in the first block, above the bridge. On your own request, offers that wait for an answer come before the timeline. While a chat is open, it comes before the description.
 - **Labels that help to decide:** cards on the Help board show "No offers yet" or the number of offers instead of "Open". Cards of upcoming actions show the free spots instead of "Approved". "My activity" still shows the status.
+- **The boat ride:** one boat starts alone, the volunteer joins at "Matched", and after the story all the others join: one boat for each further request (white) and volunteer (amber) in the database, up to 8 boats in total. At the end they gather on the lake around one goal: "Many boats. One direction." This goal belongs to the people on the site. The municipality's promises stay a separate section below it, with clear distance, because volunteer work isn't the implementation of the strategy.
+- **Details on the riverbank** (reeds, stones, trees, a paper swan, fish) stay thin and quiet, and never touch a text.
 
 ---
 

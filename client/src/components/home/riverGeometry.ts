@@ -13,6 +13,26 @@ export interface Sample extends Point {
   travelled: number // distance from the spring
 }
 
+export interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+// Everything that the drawings on the home page need to know, measured from the layout
+export interface RiverShape {
+  width: number
+  height: number
+  spring: { x: number; y: number; radius: number }
+  samples: Sample[]
+  meetingY: number // from here on, the volunteer's boat sails along
+  crowdY: number // from here on, all the others join
+  lakeY: number // where the river reaches the lake
+  goal: Box & { x: number; y: number } // the text on the lake. The boats gather around it
+  keepClear: Box[] // texts and buttons, where no decoration may be
+}
+
 const STEPS_PER_BEND = 60
 
 // Smooth S-bends through all points. The river always flows straight down at each point,
@@ -88,8 +108,9 @@ export function currentLine(samples: Sample[], offset: number): string {
   )
 }
 
-// Where the river is at a given height on the page, and how much it leans there (in degrees)
-export function riverAt(samples: Sample[], y: number): Point & { tilt: number } {
+// Where the river is at a given height on the page, and how much it leans there (in degrees).
+// across: half of its width, measured horizontally. In a slanted part that is more than "half".
+export function riverAt(samples: Sample[], y: number) {
   let low = 0
   let high = samples.length - 1
   while (low < high) {
@@ -98,5 +119,33 @@ export function riverAt(samples: Sample[], y: number): Point & { tilt: number } 
     else high = middle
   }
   const sample = samples[low]
-  return { x: sample.x, y: sample.y, tilt: Math.max(-16, Math.min(16, sample.ny * 18)) }
+  return {
+    x: sample.x,
+    half: sample.half,
+    across: sample.half / Math.max(0.35, Math.abs(sample.nx)),
+    tilt: Math.max(-16, Math.min(16, sample.ny * 18)),
+  }
+}
+
+// Places for the boats around a text: evenly spread on a frame that is a bit bigger than the text.
+export function around(box: Box, count: number, pageWidth: number): Point[] {
+  const isNarrow = pageWidth < 640
+  const gapX = isNarrow ? 34 : 110
+  const gapY = isNarrow ? 62 : 96
+  const left = Math.max(40, box.left - gapX)
+  const right = Math.min(pageWidth - 40, box.right + gapX)
+  const top = box.top - gapY
+  const bottom = box.bottom + gapY
+  const width = right - left
+  const height = bottom - top
+  return Array.from({ length: count }, (_, index) => {
+    // Walk along the frame, clockwise, starting in the middle of the upper side.
+    let way = ((index / count) * 2 * (width + height) + width / 2) % (2 * (width + height))
+    if (way < width) return { x: left + way, y: top }
+    way -= width
+    if (way < height) return { x: right, y: top + way }
+    way -= height
+    if (way < width) return { x: right - way, y: bottom }
+    return { x: left, y: bottom - (way - width) }
+  })
 }

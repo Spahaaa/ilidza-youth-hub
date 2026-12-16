@@ -589,6 +589,27 @@ The first problem is the most important one: the project worked on our computer,
 
 **Problem and fix:** the boat was first drawn about 50 px too low, because a negative margin also moved its container. It is now centered without margins.
 
+### After Phase 16: a new order of the pages (`2b095e5`)
+
+**Why:** the most useful things were hidden. Nothing told Amina that somebody had offered help, and on the page of an action the big bridge pushed "Sign up" to the end of the screen.
+
+- After logging in, the home page starts with "Hi, Amina." and what waits for her (`MyOverview.tsx`).
+- "My activity" is in the main menu, with the number of offers that wait for an answer (`useWaitingOffers.ts`). It updates itself after every change.
+- The main buttons come first: offers before the timeline, "Sign up" above the bridge.
+- Cards say something useful: "No offers yet" or "12 spots left" instead of "Open" and "Approved".
+
+### After Phase 16: many boats, one goal
+
+**The idea:** one person asks, one person helps, and then many more join. So Amina's boat starts alone at a small spring. Lejla joins where the two are matched. After the story, one boat joins for every further request and volunteer in the database. At the end, all of them gather on the lake around one goal: "An Ilidža where nobody has to figure everything out alone."
+
+**How it works**
+- `Fleet.tsx` plans the boats and moves them. All of them follow the first one, so only one position has to be measured while scrolling.
+- `Riverbank.tsx` draws reeds, stones, trees, a paper swan and fish. It looks for free places along the water and avoids all texts, so it works for every screen size and both languages.
+
+**Honesty:** the goal on the lake belongs to the people on the site. The promises of the municipality come after it, with distance, because volunteer work doesn't fulfill the strategy.
+
+**Test results:** a script followed the boats in five screen sizes. They were always on the water, never covered a text and never left the screen. Scrolling stays at about 60 frames per second (measured on one computer). With "reduced motion" nothing moves by itself.
+
 ---
 
 ## 4. Decisions log
@@ -713,6 +734,9 @@ It doesn't matter. The form says "Sarajevo time", and `fromDateTimeInput()` conv
 
 **What if I want to run the project on my computer?**
 `npm install` and `npm run dev`. We tested this with a fresh copy, and found a real problem that way: see Phase 15.
+
+**What do the boats on the home page mean?**
+White boats are requests, amber boats are volunteers. Their number comes from the database, up to eight in total, so that the river stays calm.
 
 **What was hard?**
 The chat could skip a message when both people wrote at almost the same moment. The explanation and the fix are in the Phase 7 log, point 2.

@@ -1,9 +1,17 @@
+import type { CSSProperties } from 'react'
+
 // A folded paper boat: somebody's request on its way. The volunteer's boat is amber.
-export function PaperBoat({ amber = false, className = '' }: { amber?: boolean; className?: string }) {
+interface PaperBoatProps {
+  amber?: boolean
+  className?: string
+  style?: CSSProperties
+}
+
+export function PaperBoat({ amber = false, className = '', style }: PaperBoatProps) {
   const light = amber ? '#f2a93b' : '#ffffff'
   const shade = amber ? '#d98c1c' : '#dfe6e4'
   return (
-    <svg aria-hidden viewBox="0 0 120 92" className={className}>
+    <svg aria-hidden viewBox="0 0 120 92" className={className} style={style}>
       <path d="M14 76q46 14 92 0l-7 8q-39 9-78 0Z" fill="#0a4f47" opacity=".35" />
       <g stroke="#13233a" strokeWidth="3" strokeLinejoin="round">
         <path d="M60 6 88 50H32Z" fill={light} />

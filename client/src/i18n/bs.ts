@@ -68,6 +68,8 @@ export const bs: Translations = {
     numbersTitle: 'A svi ostali?',
     numbersLink: 'Pogledaj uticaj',
     nextActions: 'Uskoro',
+    goalTitle: 'Mnogo brodića. Jedan pravac.',
+    goalText: 'Ilidža u kojoj niko ne mora sve sam.',
     whyTitle: 'Zašto?',
     whySurvey: 'mladih od 15 do 30 godina s Ilidže učestvovalo je u anketi, august–novembar 2024.',
     whyBusiness: 'mladih bi željelo pokrenuti vlastiti biznis, ali nisu u mogućnosti.',

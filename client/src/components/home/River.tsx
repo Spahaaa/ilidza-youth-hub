@@ -1,26 +1,23 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { PaperBoat } from './PaperBoat'
-import { currentLine, riverAt, riverShape, sampleRiver } from './riverGeometry'
-import type { Sample } from './riverGeometry'
+import { Fleet } from './Fleet'
+import type { Crew } from './Fleet'
+import { Riverbank } from './Riverbank'
+import { currentLine, riverShape, sampleRiver } from './riverGeometry'
+import type { RiverShape, Sample } from './riverGeometry'
+
+// No reeds or trees on these
+const KEEP_CLEAR = 'h1, h2, h3, p, a, dl, li > div, section[aria-label]'
 
 const LINE_OFFSETS = [-0.82, -0.6, -0.36, -0.12, 0.14, 0.38, 0.62, 0.84]
 
-interface Shape {
-  width: number
-  height: number
-  spring: { x: number; y: number; radius: number }
-  samples: Sample[]
-  meetingY: number // from here on, the volunteer's boat sails along
-  lakeY: number // where the river reaches the lake
-}
-
 // Draws a river behind its children. It starts at the element marked data-river="spring" and
 // flows through every other data-river element, so the layout (CSS) decides where it bends.
-export function River({ children }: { children: ReactNode }) {
+// "meeting" and "crowd" are where other boats join, "goal" is where they all gather.
+export function River({ crew, children }: { crew: Crew; children: ReactNode }) {
   const container = useRef<HTMLDivElement>(null)
-  const [shape, setShape] = useState<Shape | null>(null)
+  const [shape, setShape] = useState<RiverShape | null>(null)
   const still = useReducedMotion()
 
   useEffect(() => {
@@ -29,27 +26,41 @@ export function River({ children }: { children: ReactNode }) {
 
     function measure() {
       const box = root!.getBoundingClientRect()
-      const markers = [...root!.querySelectorAll<HTMLElement>('[data-river]')]
-        .filter((element) => element.getClientRects().length > 0) // some are hidden on phones
-        .map((element) => {
-        const rect = element.getBoundingClientRect()
-        return {
-          kind: element.dataset.river,
-          size: rect.width,
-          x: rect.left - box.left + rect.width / 2,
-          y: rect.top - box.top + rect.height / 2,
-        }
-      })
-      const spring = markers.find((marker) => marker.kind === 'spring')
-      if (!spring || markers.length < 2) return
+      const boxesOf = (selector: string) =>
+        [...root!.querySelectorAll<HTMLElement>(selector)]
+          .filter((element) => element.getClientRects().length > 0) // some are hidden on phones
+          .map((element) => {
+            const rect = element.getBoundingClientRect()
+            const left = rect.left - box.left
+            const top = rect.top - box.top
+            return {
+              kind: element.dataset.river,
+              size: rect.width,
+              left,
+              right: left + rect.width,
+              top,
+              bottom: top + rect.height,
+              x: left + rect.width / 2,
+              y: top + rect.height / 2,
+            }
+          })
+      const all = boxesOf('[data-river]')
+      const find = (kind: string) => all.find((marker) => marker.kind === kind)
+      const markers = all.filter((marker) => marker.kind !== 'goal')
+      const spring = find('spring')
+      const goal = find('goal')
+      if (!spring || !goal || markers.length < 2) return
       const width = Math.max(76, Math.min(200, box.width * 0.15))
       setShape({
         width: box.width,
         height: box.height,
         spring: { x: spring.x, y: spring.y, radius: spring.size / 2 },
         samples: sampleRiver(markers, width, spring.size * 0.3),
-        meetingY: markers.find((marker) => marker.kind === 'meeting')?.y ?? Infinity,
-        lakeY: markers.find((marker) => marker.kind === 'lake')?.y ?? box.height,
+        meetingY: find('meeting')?.y ?? Infinity,
+        crowdY: find('crowd')?.y ?? Infinity,
+        lakeY: find('lake')?.y ?? box.height,
+        goal,
+        keepClear: boxesOf(KEEP_CLEAR),
       })
     }
 
@@ -116,7 +127,8 @@ export function River({ children }: { children: ReactNode }) {
             <circle cx={shape.spring.x} cy={shape.spring.y} r={shape.spring.radius} fill="#12a08a" />
           </motion.svg>
           <Glints samples={shape.samples} />
-          <Boats container={container} shape={shape} />
+          <Riverbank shape={shape} />
+          <Fleet container={container} shape={shape} crew={crew} />
         </>
       )}
       {children}
@@ -148,74 +160,5 @@ function Glints({ samples }: { samples: Sample[] }) {
         ))
       })}
     </div>
-  )
-}
-
-const BEHIND = 92 // the volunteer's boat sails this many pixels behind
-
-// The boats stay at 60% of the screen height, so they sail down the river as the reader scrolls.
-// The browser itself holds them there (position: sticky), so they never lag behind.
-// We only move them sideways, to the middle of the river.
-function Boats({ container, shape }: { container: React.RefObject<HTMLDivElement | null>; shape: Shape }) {
-  const still = useReducedMotion()
-  const [met, setMet] = useState(false)
-  const boat = useRef<HTMLDivElement>(null)
-  const friend = useRef<HTMLDivElement>(null)
-  const x = useMotionValue(shape.spring.x)
-  const friendX = useMotionValue(shape.spring.x)
-  const tilt = useMotionValue(0)
-  const smoothTilt = useSpring(tilt, { stiffness: 120, damping: 20 })
-
-  const first = shape.spring.y + shape.samples[0].half + 110
-  const last = Math.max(first, shape.lakeY - 190)
-
-  useEffect(() => {
-    function update() {
-      if (!container.current || !boat.current || !friend.current) return
-      const top = container.current.getBoundingClientRect().top
-      const y = boat.current.getBoundingClientRect().top - top
-      const here = riverAt(shape.samples, y)
-      x.set(here.x)
-      tilt.set(here.tilt)
-      friendX.set(riverAt(shape.samples, friend.current.getBoundingClientRect().top - top).x + 26)
-      setMet(y > shape.meetingY)
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [container, shape, x, friendX, tilt])
-
-  const rotate = still ? tilt : smoothTilt
-  // In front of the sheets of paper. The bridge has z-20, so the boats pass behind its stones.
-  const lane = 'pointer-events-none absolute left-0 z-10'
-  const centered = 'river-bob absolute max-w-none -translate-1/2' // its middle is exactly on the river
-  return (
-    <>
-      <div aria-hidden className={lane} style={{ top: first - BEHIND, height: last - first }}>
-        <div ref={friend} className="sticky h-0" style={{ top: `calc(60svh - ${BEHIND}px)` }}>
-          <motion.div style={{ x: friendX, rotate }} className="size-0">
-            <motion.div
-              className="size-0"
-              initial={false}
-              animate={{ opacity: met ? 1 : 0, scale: met ? 1 : 0.4 }}
-              transition={{ duration: still ? 0 : 0.5 }}
-            >
-              <PaperBoat amber className={`${centered} w-12 [animation-delay:-1.4s] md:w-24`} />
-            </motion.div>
-          </motion.div>
-        </div>
-      </div>
-      <div aria-hidden className={lane} style={{ top: first, height: last - first }}>
-        <div ref={boat} className="sticky top-[60svh] h-0">
-          <motion.div style={{ x, rotate }} className="size-0">
-            <PaperBoat className={`${centered} w-16 md:w-32`} />
-          </motion.div>
-        </div>
-      </div>
-    </>
   )
 }
