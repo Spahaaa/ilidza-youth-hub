@@ -16,7 +16,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 9: Community Action frontend
 - [x] Phase 10: Strategy Tracker backend
 - [x] Phase 11: Strategy Tracker frontend
-- [ ] Phase 12: Impact stats, Impact page and Home page
+- [x] Phase 12: Impact stats, Impact page and Home page
 - [ ] Phase 13: Admin panel
 - [ ] Phase 14: UX polish pass
 - [ ] Phase 15: Hardening, README and demo readiness
@@ -255,3 +255,22 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - The description opens with the browser's own `<details>`, so shadcn's `accordion` isn't needed.
 - Evidence notes are stored in English and stay English in BS mode, like all content (A11.5).
 - `ComingSoonPage` is still used for `/impact` and `/admin`.
+
+## Phase 12: Impact stats, Impact page and Home page
+
+**Key files**
+- `server/src/services/stats.js` (`getStats`), `server/src/routes/stats.js`, `server/tests/stats.test.js`
+- `client/src/pages/ImpactPage.tsx`, `client/src/components/impact/StatusChart.tsx`
+- `client/src/components/home/`: `LiveNumbers`, `NextActions`, `Why`, and `RiverSide`
+- `client/src/components/common/CountUp.tsx`
+- `client/src/lib/strategy.ts`: `officialOnly`, `countStatus`, `STRATEGY_URL`
+
+**Notes for later phases**
+- The strategy chart counts the official measures from `/api/strategy` and not `strategy.byStatus` from `/api/stats`, which includes the samples.
+- Home page: put `<RiverSide />` next to every tall block of text. It keeps the river on its side for the whole height. Leave at least `pt-60 md:pt-88` above a block, so the river can cross.
+- After changing the home page, check that no text is on the water at 320, 375, 768, 1024, 1280 and 1920 px, in both languages.
+- `ImpactPage` is loaded with `lazy()` in `App.tsx`, because Recharts is big. Other pages don't need it.
+- Recharts leaves out the label of a bar without any width, so `StatusChart` uses `minPointSize={1}`.
+- `StatCard` has a new option `highlight`.
+- The last sentence of `home.promisesText` changed from "These are the first six" to "Here are the first ones", because the list now comes from the database (at most 6).
+- `ComingSoonPage` is now used only for `/admin`. Delete it in Phase 13, together with `common.comingSoon*`.

@@ -1,6 +1,9 @@
+import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router'
+import { LoadingState } from '@/components/common/LoadingState'
 import { AdminRoute } from '@/components/layout/AdminRoute'
 import { Layout } from '@/components/layout/Layout'
+import { PageShell } from '@/components/layout/PageShell'
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { HelpBoardPage } from '@/pages/HelpBoardPage'
@@ -16,6 +19,9 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { StrategyPage } from '@/pages/StrategyPage'
 
+// The chart library is big, so the browser loads it only for the page that needs it.
+const ImpactPage = lazy(() => import('@/pages/ImpactPage').then((page) => ({ default: page.ImpactPage })))
+
 function App() {
   return (
     <Routes>
@@ -26,7 +32,20 @@ function App() {
         <Route path="/actions" element={<InitiativesPage />} />
         <Route path="/actions/:id" element={<InitiativeDetailPage />} />
         <Route path="/strategy" element={<StrategyPage />} />
-        <Route path="/impact" element={<ComingSoonPage title="nav.impact" />} />
+        <Route
+          path="/impact"
+          element={
+            <Suspense
+              fallback={
+                <PageShell>
+                  <LoadingState />
+                </PageShell>
+              }
+            >
+              <ImpactPage />
+            </Suspense>
+          }
+        />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/help" element={<HelpBoardPage />} />

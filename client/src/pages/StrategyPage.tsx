@@ -16,6 +16,7 @@ import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 import { STRATEGY_STATUSES, statusLabel } from '@/lib/labels'
+import { countStatus, officialOnly } from '@/lib/strategy'
 import type { StrategyMeasure } from '@/types'
 
 const NO_FILTER: MeasureFilter = { search: '', area: 'all', status: 'all' }
@@ -119,11 +120,11 @@ export function StrategyPage() {
 function Summary({ measures }: { measures: StrategyMeasure[] }) {
   const { t } = useI18n()
   const { formatNumber } = useFormat()
-  const official = measures.filter((measure) => !measure.isSample)
+  const official = officialOnly(measures)
   const pills = [
     ...STRATEGY_STATUSES.map((status) => ({
       label: t(statusLabel({ kind: 'strategy', status })),
-      count: official.filter((measure) => measure.status === status).length,
+      count: countStatus(official, status),
     })),
     { label: t('common.sampleData'), count: measures.length - official.length },
   ]

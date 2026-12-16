@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–11 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–12 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -15,7 +15,7 @@ Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (
 | **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
 | **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Done (Phases 8–9) |
 | **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Done (Phases 10–11). Admins manage measures only through the API until Phase 13 |
-| **Impact** (`/impact`) | Live numbers from the database | Phase 12 |
+| **Impact** (`/impact`) | Live numbers from the database | Done (Phase 12) |
 | **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Until then, an admin moderates each request and action on its own page |
 
 **Roles:** a *visitor* isn't logged in. A *user* can both ask for help and volunteer. An *admin* is a user with extra powers and is created only by the seed script, never by registration.
@@ -420,7 +420,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Demo:** use the page from Phase 11. To see the raw API, start the server and open http://localhost:3001/api/strategy, or http://localhost:3001/api/strategy?status=not_verified to see the one measure that nobody has checked.
 
-### Phase 11: Strategy Tracker, frontend
+### Phase 11: Strategy Tracker, frontend (`7dab6c9`)
 
 **Built:** the public page with all measures, their sources, filters, and an explanation of the statuses.
 
@@ -447,6 +447,38 @@ We repeated the same checks in the browser after the fixes, and played the whole
 3. Click *Source* and go to the page that the note names.
 4. Choose "Implemented": only a sample, clearly marked.
 
+### Phase 12: Impact statistics, Impact page and Home page
+
+**Built:** live statistics, a page that shows them, and the missing parts of the home page: the live numbers, the next three actions, "Why?" and the measures from the database.
+
+**How it works**
+- `getStats()` in `services/stats.js` counts everything in the database on every request. Nothing is stored, so the numbers can't be out of date.
+- `ImpactPage.tsx` shows five big numbers and two charts. `CountUp` counts from zero once. Later changes appear directly.
+- `StatusChart.tsx` draws horizontal bars with the name and the number next to each bar. Screen readers get the same data as a table.
+- On the home page the numbers follow the story of Amina's request: first one example, then all of them together.
+- `RiverSide` keeps the river next to a block of text for its whole height.
+
+**Key decisions**
+- **The strategy has its own section**, with a sentence saying that volunteer work isn't the implementation of the strategy. This is one of the honesty principles of the project.
+- **The strategy chart leaves out the two invented samples** and says so. `/api/stats` includes them, as the plan requires, so the page counts the official measures itself.
+- All bars have one color. They count the same thing, and the status is written next to each bar.
+- The chart library is loaded only with the Impact page, so the other pages stay smaller.
+
+**Problems and fixes**
+- The river ran under the new headings, because the new blocks are taller than the old ones. A script that looks for text on the water found it. `RiverSide` and more space between the blocks fixed it.
+- The chart left out the number 0. But "Implemented: 0" is exactly what people should see. Every bar now has at least one pixel.
+- A volunteer whose only match was cancelled keeps the accepted offer in the database. The query therefore also looks at the status of the request.
+
+**Test results**
+- `stats.test.js`, 8 tests. All 190 tests pass. Six rules broken on purpose were all noticed.
+- A temporary script in Edge completed a request in one window and checked that the numbers changed in the other one, without a reload. It checked the home page in six sizes from 320 to 1920 px for text on the water. All passed, and so did the stories of Phases 7, 9 and 11.
+
+**Demo**
+1. Open *Impact* in one window and remember the numbers.
+2. In another window, log in as Dino, open his math request and mark it as completed with 1.5 hours.
+3. Click back into the first window: 5 hours became 6.5, and one more request is completed.
+4. Scroll through the home page: the story, the same live numbers, the next action, "Why?" and the promises.
+
 ---
 
 ## 4. Decisions log
@@ -470,6 +502,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
 | No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
+| Statistics are calculated on every request (Phase 12) | Always right, and fast enough for this amount of data | Stored counters, which can become wrong |
 | Samples aren't counted in the summary of the strategy (Phase 11) | An invented example must not look like progress | One number for everything |
 | The honesty rule is checked on the combined result of an edit (Phase 10) | A partial edit can't go around it | Checking only the fields that were sent |
 | New measures count as samples by default (Phase 10) | A forgotten field can't make invented data look official | Official by default |
@@ -482,7 +515,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **182 of 182 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic:** `npm test` → **190 of 190 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -496,10 +529,11 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
 | `initiatives.test.js` | 40 | Visitors, order of the list, moderation, sign-ups, attendance |
 | `strategy.test.js` | 20 | Public reading, filters, admin changes, the honesty rule, safe links |
+| `stats.test.js` | 8 | The numbers of the demo data, what counts and what doesn't, no personal data |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
-**In the browser:** for Phases 7, 9 and 11 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
+**In the browser:** for Phases 7, 9, 11 and 12 and after the review, with temporary scripts in Edge (see the phase logs). There are no automatic browser tests in the repository yet. Phase 16 (optional) would add one.
 
 ---
 
@@ -550,6 +584,12 @@ Privacy. Only the organizer and the admin need the names. Everybody else sees th
 **Can an admin simply mark a measure as "Implemented"?**
 Only with the date on which it was checked, and every measure needs a source link. The server refuses anything else. It can't check whether the source really proves the claim: that is the admin's responsibility, and everybody can open the link.
 
+**Where do the numbers on the Impact page come from?**
+From SQL queries in `services/stats.js`, which run on every request. In the demo they count test data, and the page says so. `stats.test.js` compares them with the demo data from the plan.
+
+**What is the source of "385 people" and "56.4%"?**
+The official summary of the youth strategy, pages 2 and 4 of the PDF. The link is below the numbers.
+
 **Is anything from the strategy really implemented?**
 We don't claim that. Of the 6 official measures we track, 5 are "Planned" and 1 is "Not verified". The two with other statuses are invented samples and marked as such.
 
@@ -583,7 +623,6 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phase 12: impact numbers and the live parts of the home page
 - Phase 13: admin panel
 - Phases 14–15: polish, accessibility, security check and demo preparation
 - Phase 16 (optional): an automatic browser test of the demo story

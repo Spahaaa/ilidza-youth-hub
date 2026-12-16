@@ -5,14 +5,22 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Creases } from '@/components/common/Paper'
 import { StatusBadge } from '@/components/common/StatusBadge'
+import { bigTitle } from '@/components/home/bigTitle'
+import { LiveNumbers } from '@/components/home/LiveNumbers'
+import { NextActions } from '@/components/home/NextActions'
 import { River } from '@/components/home/River'
+import { RiverSide } from '@/components/home/RiverSide'
 import { StoneBridge } from '@/components/home/StoneBridge'
+import { Why } from '@/components/home/Why'
 import { Button } from '@/components/ui/button'
+import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
+import { api } from '@/lib/api'
 import { APP_NAME } from '@/lib/constants'
+import { STRATEGY_URL, officialOnly } from '@/lib/strategy'
 import { cn } from '@/lib/utils'
-import type { HelpStatus, StrategyStatus } from '@/types'
+import type { HelpStatus } from '@/types'
 
 const EASE = [0.2, 0.8, 0.25, 1] as const
 
@@ -24,20 +32,7 @@ const STOPS: { status: HelpStatus; time: TranslationKey; title: TranslationKey; 
   { status: 'completed', time: 'home.completedTime', title: 'home.completedTitle', text: 'home.completedText' },
 ]
 
-const STRATEGY_URL =
-  'https://opcinailidza.ba/dokumenti/76/sluzba-za-obrazovanje-kulturu-sport-i-informisanje/7843/sazetak-strategije-prema-mladima-opcine-ilidza.pdf'
-
-// Exact quotes from the official document. TODO (Phase 12): read them from /api/strategy instead.
-const PROMISES: { code: string; title: string; status: StrategyStatus }[] = [
-  { code: '1.2.1', title: 'Smanjiti finansijske barijere za nastavak obrazovanja i usavršavanja.', status: 'planned' },
-  { code: '1.3.1', title: 'Jačati podršku i povećati broj mladih koji pokreću vlastiti biznis.', status: 'planned' },
-  { code: '2.3.1', title: 'Uspostaviti bazu podataka o mladima u riziku i njihovim potrebama.', status: 'not_verified' },
-  { code: '2.5.1', title: 'Unaprijediti zdravstvenu pismenost i dostupnost usluga za mlade.', status: 'planned' },
-  { code: '3.1.2', title: 'Podržati razvoj i jačanje omladinskog sektora.', status: 'planned' },
-  { code: '3.1.4', title: 'Modernizacija postojećih sportskih i kulturnih objekata.', status: 'planned' },
-]
-
-const bigTitle = 'text-[min(2.5rem,10.5vw)] leading-[0.95] sm:text-5xl lg:text-7xl'
+const MAX_PROMISES = 6 // the rest is on the strategy page
 
 export function HomePage() {
   const { t } = useI18n()
@@ -61,24 +56,26 @@ export function HomePage() {
         </ol>
       </section>
 
+      <LiveNumbers />
+
       {/* The river runs down the left side here and then turns under the middle arch. */}
-      <section className="relative pt-40 md:pt-64">
+      <section className="relative pt-60 md:pt-88">
         <div className="mx-auto flex max-w-6xl items-center px-4 sm:px-6">
-          <span className="flex flex-1 justify-center">
-            <span data-river="bend" className="size-px" />
-          </span>
+          <RiverSide />
           <div className="w-[64%] shrink-0 md:w-[56%]">
             <h2 className={bigTitle}>{t('home.bridgeTitle')}</h2>
             <p className="mt-6 max-w-lg text-pretty text-muted-foreground sm:text-lg">{t('home.bridgeText')}</p>
             <Button asChild size="lg" variant="outline" className="mt-8 border-2 border-foreground">
               <Link to="/actions">{t('home.bridgeButton')}</Link>
             </Button>
+            <NextActions />
           </div>
         </div>
         <span data-river="bend" className="absolute bottom-16 left-1/2 size-px" />
-        <StoneBridge className="relative mt-32 block h-48 w-full sm:h-64 md:mt-44 lg:h-88" />
+        <StoneBridge className="relative mt-44 block h-48 w-full sm:h-64 md:mt-64 lg:h-88" />
       </section>
 
+      <Why />
       <Promises />
     </River>
   )
@@ -170,6 +167,8 @@ function Unfold({ className, children }: { className?: string; children: ReactNo
 // The river ends in a lake, and the page turns dark: what the municipality promised.
 function Promises() {
   const { t } = useI18n()
+  const { data } = useFetch(() => api.strategy.list(), [])
+  const promises = officialOnly(data?.items ?? []).slice(0, MAX_PROMISES)
   return (
     <section className="relative mt-56 pb-28 text-white md:mt-80 md:pb-44">
       <div className="absolute inset-0 -z-20 bg-deep" />
@@ -180,7 +179,7 @@ function Promises() {
           <p className="text-pretty text-white/85 sm:text-lg">{t('home.promisesText')}</p>
         </div>
         <ul className="mt-16 border-t border-white/25 md:mt-24">
-          {PROMISES.map(({ code, title, status }) => (
+          {promises.map(({ code, title, status }) => (
             <li
               key={code}
               className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-3 border-b border-white/25 py-6 md:grid-cols-[5rem_1fr_auto] md:py-8"
