@@ -14,7 +14,7 @@ Hand-over notes between phases. The specification is in [BUILD_PLAN.md](BUILD_PL
 - [x] Phase 7: YouthHelp frontend
 - [x] Phase 8: Community Action backend
 - [x] Phase 9: Community Action frontend
-- [ ] Phase 10: Strategy Tracker backend
+- [x] Phase 10: Strategy Tracker backend
 - [ ] Phase 11: Strategy Tracker frontend
 - [ ] Phase 12: Impact stats, Impact page and Home page
 - [ ] Phase 13: Admin panel
@@ -227,3 +227,17 @@ The team chose a new main design idea. A11.1 and the Home page part of Phase 12 
 - `--sandstone` is the color of the bridge and the date blocks: community actions.
 - Optional numbers are text fields. `type="number"` hides a wrong entry from us, and an empty capacity means "no limit".
 - `ComingSoonPage` is still used for `/strategy`, `/impact` and `/admin`.
+
+## Phase 10: Strategy Tracker backend
+
+**Key files**
+- `server/src/services/strategy.js`: `listMeasures`, `getMeasure`, `createMeasure`, `updateMeasure`, `deleteMeasure`, and `checkHonesty` (A8.4)
+- `server/src/routes/strategy.js` (public, read only), and the strategy actions in `server/src/routes/admin.js`
+- `server/src/lib/time.js`: `todayInSarajevo()`
+- `server/tests/strategy.test.js`
+
+**Notes for later phases**
+- `verifiedAt` is a plain date (`2026-12-15`), not a moment. `formatDate` works with it: midnight UTC is the same day in Sarajevo.
+- Phase 11: search looks in the title and the description, as A9.1 says. The code ("2.3.1") and the institution aren't searched.
+- Phase 13 (`MeasureForm`): send `null` for an empty `verifiedAt`, not `''`. The honesty error comes back on the field `verifiedAt` as `requiredForStatus`, and only once all other fields are valid.
+- The list is sorted by code as text, so "1.10.1" would come before "1.2.1". The current codes have only single digits.

@@ -116,3 +116,20 @@ function toParticipant(participant) {
     joinedAt: participant.joined_at,
   };
 }
+
+export function toStrategyMeasure(measure) {
+  return {
+    id: measure.id,
+    code: measure.code,
+    title: measure.title,
+    area: measure.area,
+    description: measure.description,
+    institution: measure.institution,
+    status: measure.status,
+    sourceUrl: measure.source_url,
+    evidenceNote: measure.evidence_note,
+    verifiedAt: measure.verified_at,
+    isSample: measure.is_sample === 1,
+    updatedAt: measure.updated_at,
+  };
+}

@@ -1,6 +1,6 @@
 # Ilidža Youth Hub: project report
 
-Status: Phases 0–9 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
+Status: Phases 0–10 of 16 are finished (16 December 2026). The specification is in [BUILD_PLAN.md](BUILD_PLAN.md), the short hand-over notes are in [PROGRESS.md](PROGRESS.md).
 
 **Contents:** [1. Project overview](#1-project-overview) · [2. Architecture](#2-architecture) · [3. Phase log](#3-phase-log) · [4. Decisions log](#4-decisions-log) · [5. Testing summary](#5-testing-summary) · [6. Defense Q&A](#6-defense-qa) · [7. Known limitations and future work](#7-known-limitations-and-future-work)
 
@@ -14,7 +14,7 @@ Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (
 |---|---|---|
 | **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
 | **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Done (Phases 8–9) |
-| **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Database and demo data only. Phases 10–11 |
+| **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | API done (Phase 10). The page comes in Phase 11 |
 | **Impact** (`/impact`) | Live numbers from the database | Phase 12 |
 | **Admin panel** (`/admin`) | Moderation and lists in one place | Phase 13. Until then, an admin moderates each request and action on its own page |
 
@@ -114,7 +114,7 @@ Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `
 
 ## 3. Phase log
 
-The entries for Phases 0–6 were written after Phase 7, from the code, the tests, PROGRESS.md and the git history. "Problems and fixes" lists only what those sources record. The test numbers are from the full run on 16 December 2026, after Phase 8.
+The entries for Phases 0–6 were written after Phase 7, from the code, the tests, PROGRESS.md and the git history. "Problems and fixes" lists only what those sources record. The numbers in each entry are the tests of that phase in the latest full run.
 
 ### Phase 0: Repository scaffold (`50cacc7`)
 
@@ -364,7 +364,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 **Demo:** use the pages from Phase 9. To see the raw API, start the server and open http://localhost:3001/api/initiatives in the browser: the CV workshop and the river clean-up are there. Then open http://localhost:3001/api/initiatives/3: the chess tournament is still pending, so a visitor gets 404.
 
-### Phase 9: Community Action, frontend
+### Phase 9: Community Action, frontend (`4fe1ccb`)
 
 **Built:** the list of actions, the form, the page of one action, and the tab "My actions". Visitors can look at everything public and are asked to log in when they want to take part.
 
@@ -398,6 +398,28 @@ We repeated the same checks in the browser after the fixes, and played the whole
 4. Amina: *Sign up*. The number of spots changes.
 5. Dino: *Mark as completed* and untick somebody. The page shows how many signed up and how many came.
 
+### Phase 10: Strategy Tracker, backend
+
+**Built:** everybody can read and search the measures of the youth strategy. Admins can add, edit and delete them.
+
+**How it works**
+- `listMeasures()` in `services/strategy.js` filters by area, status and text, and sorts by code. `routes/strategy.js` only reads. Every change goes through `routes/admin.js`, where the first line lets only admins in.
+- **The honesty rule** is in `checkHonesty()`: "In progress" and "Implemented" need the date on which somebody checked it.
+- An edit is first combined with what is already saved, and then checked. Otherwise an admin could send only `status: "implemented"`, and the missing date would go unnoticed.
+- `isWebLink` in `validation/schemas.js` accepts only `http://` and `https://` as a source.
+
+**Key decisions**
+- The database guarantees that each code exists only once (`UNIQUE`). The service only turns its error into 409 `CODE_TAKEN`. Looking first and saving afterwards would need two steps for the same result.
+- A new measure counts as a sample unless the admin says otherwise. Forgetting the field can't make an invented measure look official.
+
+**Problems and fixes**
+- "Not in the future" depends on the place. Between midnight and 1 or 2 a.m. in Sarajevo it is still yesterday in UTC, so the server would have refused today's date. `todayInSarajevo()` fixes that, and a test covers it.
+- A link such as `javascript:alert(1)` would run code when somebody clicks on "Source". It is refused, and so are `ftp:`, `data:` and links without `//`.
+
+**Test results:** `strategy.test.js`, 20 tests. All 182 tests pass. As in Phase 8, we broke seven rules on purpose, one at a time, and the tests noticed each one.
+
+**Demo:** there is no page yet. With the server running, open http://localhost:3001/api/strategy, or http://localhost:3001/api/strategy?status=not_verified to see the one measure that nobody has checked.
+
 ---
 
 ## 4. Decisions log
@@ -421,6 +443,8 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | Only GET moves the chat position (Phase 7) | No message can be skipped | "After the last message on the screen", which could lose one |
 | Text field with − and + for hours (Phase 7) | "1,5" can't become 15 | `<input type="number" step="0.5">` |
 | No `@` in names (review) | Names are public, emails never are | Only a hint next to the field |
+| The honesty rule is checked on the combined result of an edit (Phase 10) | A partial edit can't go around it | Checking only the fields that were sent |
+| New measures count as samples by default (Phase 10) | A forgotten field can't make invented data look official | Official by default |
 | Typed times mean Sarajevo time (Phase 9) | The site shows Sarajevo time everywhere | The time zone of the computer, which can be wrong |
 | Names of participants only for the creator and the admin (Phase 8) | Nobody else needs to know who goes where | A public list of participants |
 | Attendance can be "unknown" (Phase 8) | We don't claim that somebody was absent when nobody recorded it | Absent by default |
@@ -430,7 +454,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **162 of 162 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic:** `npm test` → **182 of 182 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -443,6 +467,7 @@ We repeated the same checks in the browser after the fixes, and played the whole
 | `offers.test.js` | 24 | Offer, withdraw, accept, decline, complete, and the full story |
 | `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
 | `initiatives.test.js` | 40 | Visitors, order of the list, moderation, sign-ups, attendance |
+| `strategy.test.js` | 20 | Public reading, filters, admin changes, the honesty rule, safe links |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
@@ -494,6 +519,9 @@ The server handles one request completely before the next one, because our datab
 **Why can't I see who else signed up?**
 Privacy. Only the organizer and the admin need the names. Everybody else sees the number.
 
+**Can an admin simply mark a measure as "Implemented"?**
+Only with the date on which it was checked, and every measure needs a source link. The server refuses anything else. It can't check whether the source really proves the claim: that is the admin's responsibility, and everybody can open the link.
+
 **What if the organizer's computer is in another time zone?**
 It doesn't matter. The form says "Sarajevo time", and `fromDateTimeInput()` converts the typed time to UTC from there. We tested it with a browser set to New York.
 
@@ -511,6 +539,7 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - There are no email or push notifications. People have to come back and look.
 - There is no password reset, and users can't delete their account.
 - The browser's own date picker uses the language of the browser, not our EN | BS switch. The plan accepts this.
+- The search in the strategy doesn't look at the code or the institution.
 - Admins can read private chats. That is intended for moderation, but users aren't told about it in the chat.
 - The API doesn't say whether a cancelled request was ever open (see Phase 7, point 4).
 - There are no automatic browser tests in the repository.
@@ -523,7 +552,7 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The Bosnian texts should be read by a native speaker before the presentation.
 
 **Still planned**
-- Phases 10–11: strategy tracker
+- Phase 11: the page of the strategy tracker
 - Phase 12: impact numbers and the live parts of the home page
 - Phase 13: admin panel
 - Phases 14–15: polish, accessibility, security check and demo preparation

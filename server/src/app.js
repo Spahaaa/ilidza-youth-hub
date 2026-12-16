@@ -7,6 +7,7 @@ import { authRoutes } from './routes/auth.js';
 import { helpRequestRoutes } from './routes/helpRequests.js';
 import { initiativeRoutes } from './routes/initiatives.js';
 import { offerRoutes } from './routes/offers.js';
+import { strategyRoutes } from './routes/strategy.js';
 
 // Builds the Express app without starting it, so tests can use it directly.
 export function createApp({ db, sessionSecret }) {
@@ -24,6 +25,7 @@ export function createApp({ db, sessionSecret }) {
   app.use('/api/help-requests', helpRequestRoutes(db));
   app.use('/api/offers', offerRoutes(db));
   app.use('/api/initiatives', initiativeRoutes(db));
+  app.use('/api/strategy', strategyRoutes(db));
   app.use('/api/admin', adminRoutes(db));
 
   // These two must stay last.

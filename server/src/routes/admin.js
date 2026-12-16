@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { toCurrentUser, toHelpRequestDetail, toInitiativeDetail } from '../lib/serializers.js';
+import {
+  toCurrentUser,
+  toHelpRequestDetail,
+  toInitiativeDetail,
+  toStrategyMeasure,
+} from '../lib/serializers.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { parseId, validate } from '../middleware/validate.js';
 import {
@@ -8,8 +13,13 @@ import {
   rejectHelpRequest,
 } from '../services/helpRequests.js';
 import { approveInitiative, closeInitiative, rejectInitiative } from '../services/initiatives.js';
+import { createMeasure, deleteMeasure, updateMeasure } from '../services/strategy.js';
 import { listUsers } from '../services/users.js';
-import { noteSchema } from '../validation/schemas.js';
+import {
+  noteSchema,
+  strategyMeasureSchema,
+  strategyMeasureUpdateSchema,
+} from '../validation/schemas.js';
 
 export function adminRoutes(db) {
   const router = Router();
@@ -52,6 +62,19 @@ export function adminRoutes(db) {
   router.post('/initiatives/:id/close', validate(noteSchema), (req, res) => {
     const closed = closeInitiative(db, req.user, req.params.id, req.valid.note);
     res.json(toInitiativeDetail(closed));
+  });
+
+  router.post('/strategy', validate(strategyMeasureSchema), (req, res) => {
+    res.status(201).json(toStrategyMeasure(createMeasure(db, req.valid)));
+  });
+
+  router.patch('/strategy/:id', validate(strategyMeasureUpdateSchema), (req, res) => {
+    res.json(toStrategyMeasure(updateMeasure(db, req.params.id, req.valid)));
+  });
+
+  router.delete('/strategy/:id', (req, res) => {
+    deleteMeasure(db, req.params.id);
+    res.status(204).end();
   });
 
   return router;

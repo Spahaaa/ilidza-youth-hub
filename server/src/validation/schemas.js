@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { nowIso } from '../lib/time.js';
+import { nowIso, todayInSarajevo } from '../lib/time.js';
 
 // Adds a length check that reports both limits, as A9.1 requires.
 function withLength(schema, min, max) {
@@ -109,4 +109,39 @@ export const initiativeQuerySchema = z.object({
 
 export const attendanceSchema = z.object({
   attendance: z.array(z.object({ userId: z.int().positive(), attended: z.boolean() })),
+});
+
+// --- Strategy measures ---
+
+const area = z.enum(['education', 'employment', 'health', 'culture_sport', 'participation', 'social']);
+const strategyStatus = z.enum(['not_verified', 'planned', 'in_progress', 'implemented']);
+
+// Only http and https. A link such as javascript:... would run code when somebody clicks it.
+const isWebLink = (link) => /^https?:\/\//i.test(link) && URL.canParse(link);
+
+// The optional fields have no default here, or every edit without them would reset them.
+// The honesty rule needs the whole measure, so it is in services/strategy.js.
+export const strategyMeasureSchema = z.object({
+  code: text(1, 20).refine((code) => /^[A-Z0-9.-]+$/.test(code), { params: { rule: 'invalid' } }),
+  title: text(5, 200),
+  area,
+  description: text(10, 3000),
+  institution: text(2, 300),
+  status: strategyStatus,
+  sourceUrl: text(1, 500).refine(isWebLink, { params: { rule: 'url' } }),
+  evidenceNote: text(0, 1000).nullable().optional(),
+  verifiedAt: z.iso
+    .date()
+    .refine((date) => date <= todayInSarajevo(), { params: { rule: 'notFuture' } })
+    .nullable()
+    .optional(),
+  isSample: z.boolean().optional(),
+});
+
+export const strategyMeasureUpdateSchema = strategyMeasureSchema.partial();
+
+export const strategyQuerySchema = z.object({
+  area: area.optional(),
+  status: strategyStatus.optional(),
+  q: searchTerm,
 });
