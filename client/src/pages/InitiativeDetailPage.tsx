@@ -60,7 +60,11 @@ function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetai
 
   return (
     <>
-      <Hero initiative={initiative} />
+      {/* The most important button is in the first block, above the bridge. */}
+      <Hero initiative={initiative}>
+        {!viewer.isCreator && isUpcoming(initiative) && <TakePart initiative={initiative} onChanged={onChanged} />}
+        {viewer.isCreator && isActive && <OrganizerActions initiative={initiative} onChanged={onChanged} />}
+      </Hero>
 
       {status === 'pending' && <p className="mt-5 text-lg text-pretty">{t('actions.pendingHint')}</p>}
       {isAwaiting(initiative) && <p className="mt-5 text-lg text-pretty">{t('actions.awaitingHint')}</p>}
@@ -86,8 +90,6 @@ function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetai
           {initiative.attendedCount !== null && (
             <Summary signedUp={initiative.participantCount} attended={initiative.attendedCount} />
           )}
-          {!viewer.isCreator && isUpcoming(initiative) && <TakePart initiative={initiative} onChanged={onChanged} />}
-          {viewer.isCreator && isActive && <OrganizerActions initiative={initiative} onChanged={onChanged} />}
           {viewer.isAdmin && isActive && <AdminActions initiative={initiative} onChanged={onChanged} />}
         </aside>
       </div>
@@ -96,7 +98,7 @@ function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetai
 }
 
 // The date in large type above the water, with the stone bridge: our picture for community actions
-function Hero({ initiative }: { initiative: InitiativeDetail }) {
+function Hero({ initiative, children }: { initiative: InitiativeDetail; children: ReactNode }) {
   const { t } = useI18n()
   const { formatDateBlock, formatDateTime } = useFormat()
   const { day, month, year, time } = formatDateBlock(initiative.eventDate)
@@ -110,7 +112,7 @@ function Hero({ initiative }: { initiative: InitiativeDetail }) {
 
   return (
     <header className="overflow-hidden rounded-2xl bg-deep text-white">
-      <div className="grid gap-8 p-6 sm:p-9 md:grid-cols-[auto_1fr] md:gap-12">
+      <div className="grid gap-8 p-6 sm:p-9 md:grid-cols-[auto_1fr] md:gap-10 lg:grid-cols-[auto_1fr_17rem]">
         <time dateTime={initiative.eventDate} className="flex items-end gap-4 md:block">
           <span className="sr-only">{formatDateTime(initiative.eventDate)}</span>
           <span aria-hidden className="block font-heading text-8xl leading-[0.8] font-bold tracking-tighter md:text-[9rem]">
@@ -123,7 +125,7 @@ function Hero({ initiative }: { initiative: InitiativeDetail }) {
         </time>
         <div className="min-w-0">
           <StatusBadge kind="initiative" status={initiative.status} />
-          <h1 className="mt-4 text-4xl leading-[1.02] wrap-anywhere md:text-5xl">{initiative.title}</h1>
+          <h1 className="mt-4 text-4xl leading-[1.02] wrap-anywhere lg:text-5xl">{initiative.title}</h1>
           <ul className="mt-6 space-y-2.5">
             <Fact icon={MapPin}>{initiative.location}</Fact>
             <Fact icon={UserRound}>
@@ -135,6 +137,7 @@ function Hero({ initiative }: { initiative: InitiativeDetail }) {
             </Fact>
           </ul>
         </div>
+        <div className="relative z-10 text-foreground empty:hidden md:col-span-2 lg:col-span-1">{children}</div>
       </div>
       <StoneBridge className="block h-20 w-full sm:-mt-8 sm:aspect-[1200/260] sm:h-auto" />
     </header>

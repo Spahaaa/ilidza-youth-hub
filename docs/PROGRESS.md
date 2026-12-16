@@ -342,6 +342,15 @@ Wish of the team: the start screen looked empty, and the boats lagged behind whi
 - `RightNow.tsx`: a sheet with live facts next to the title. White boats are open requests, amber boats are active volunteers, and the third part is the next action.
 - `HomePage` loads the statistics and actions once and passes them to `RightNow`, `LiveNumbers` and `NextActions`.
 
+## After Phase 16: new order of the pages
+
+The plan describes it in A11.6.
+
+- `MyOverview.tsx`: the personal overview on the home page
+- `useWaitingOffers.ts`: the number next to "My activity". `useMutation` sends the event `hub:changed` after every success, so the number is always up to date.
+- `RequestGrid` has the option `onBoard`: it shows the number of offers instead of the status.
+- The hero of an action takes the main buttons as `children`.
+
 ## All phases are finished
 
 Open points that need a person:

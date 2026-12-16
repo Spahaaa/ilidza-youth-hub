@@ -32,15 +32,17 @@ export function InitiativeCard({ initiative, heading: Heading = 'h3', role }: In
     >
       <DateBlock iso={initiative.eventDate} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap gap-2">
-          <StatusBadge kind="initiative" status={initiative.status} />
+        <div className="mb-3 flex flex-wrap gap-2 empty:hidden">
+          {/* In the public list, the heading above already says the status. The free spots say more. */}
+          {role && <StatusBadge kind="initiative" status={initiative.status} />}
+          {isUpcoming(initiative) && <Spots initiative={initiative} />}
           {role && (
             <Badge variant="outline" className="h-6 border-foreground/40 px-2.5">
               {t(role === 'organizer' ? 'actions.roleOrganizer' : 'actions.roleParticipant')}
             </Badge>
           )}
         </div>
-        <Heading className="mt-3 text-2xl leading-tight wrap-anywhere">
+        <Heading className="text-2xl leading-tight wrap-anywhere">
           <Link to={`/actions/${initiative.id}`} className="outline-none after:absolute after:inset-0">
             {initiative.title}
           </Link>
@@ -92,5 +94,22 @@ function SignedUp({ initiative: { participantCount: count, capacity } }: { initi
         </div>
       )}
     </div>
+  )
+}
+
+// "12 spots left". The last three stand out.
+function Spots({ initiative: { participantCount, capacity } }: { initiative: InitiativeListItem }) {
+  const { t } = useI18n()
+  if (capacity === null) return null
+  const left = Math.max(0, capacity - participantCount)
+  return (
+    <span
+      className={cn(
+        'inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium',
+        left === 0 ? 'bg-stone-200 text-stone-700' : left <= 3 ? 'bg-amber-100 text-amber-900' : 'bg-teal-100 text-teal-900',
+      )}
+    >
+      {left === 0 ? t('actions.full') : t('actions.spotsLeft', { count: left })}
+    </span>
   )
 }

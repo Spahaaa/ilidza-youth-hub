@@ -5,6 +5,9 @@ import { ApiError } from '@/lib/api'
 import type { FieldErrors } from '@/types'
 import { useFocusFirstError } from './useFocusFirstError'
 
+// Sent after every successful change, so that the number in the main menu is up to date.
+export const CHANGED_EVENT = 'hub:changed'
+
 // Runs an action that changes something on the server (submit, accept, cancel...).
 // It blocks double clicks, shows an error toast and collects the field errors for forms.
 // If onSuccess returns a promise (usually the reload), the button stays disabled until it is done.
@@ -26,7 +29,9 @@ export function useMutation<Args extends unknown[], Result>(
     setPending(true)
     setFields({})
     try {
-      await onSuccess?.(await action(...args))
+      const result = await action(...args)
+      window.dispatchEvent(new Event(CHANGED_EVENT))
+      await onSuccess?.(result)
     } catch (error) {
       if (error instanceof ApiError) setFields(error.fields)
       toast.error(<ErrorText error={error} />)

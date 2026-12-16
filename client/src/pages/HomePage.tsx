@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { Creases } from '@/components/common/Paper'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { bigTitle } from '@/components/home/bigTitle'
+import { MyOverview } from '@/components/home/MyOverview'
 import { LiveNumbers } from '@/components/home/LiveNumbers'
 import { NextActions } from '@/components/home/NextActions'
 import { RightNow } from '@/components/home/RightNow'
@@ -15,6 +16,7 @@ import { StoneBridge } from '@/components/home/StoneBridge'
 import { Why } from '@/components/home/Why'
 import { Button } from '@/components/ui/button'
 import { isUpcoming } from '@/components/initiatives/InitiativeCard'
+import { useAuth } from '@/context/AuthContext'
 import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
@@ -38,6 +40,7 @@ const MAX_PROMISES = 6 // the rest is on the strategy page
 
 export function HomePage() {
   const { t } = useI18n()
+  const { user, loading } = useAuth()
   useEffect(() => {
     document.title = APP_NAME
   }, [])
@@ -46,57 +49,68 @@ export function HomePage() {
   const { data: initiatives } = useFetch(() => api.initiatives.list(), [])
   const nextActions = initiatives?.items.filter(isUpcoming).slice(0, 3) ?? [] // the server sends the nearest one first
 
+  if (loading) return null // only for a moment. Otherwise the page would jump for people who are logged in.
   return (
-    <River>
-      <Hero stats={stats ?? undefined} nextAction={nextActions[0]} />
+    <>
+      {user && <MyOverview key={user.id} user={user} />}
+      <River>
+        <Hero stats={stats ?? undefined} nextAction={nextActions[0]} isFirst={!user} />
 
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-[62%] pt-16 md:max-w-[52%] md:pt-32">
-          <h2 className={bigTitle}>{t('home.journeyTitle')}</h2>
-          <p className="mt-5 text-sm text-muted-foreground">{t('home.journeyNote')}</p>
-        </div>
-        <ol className="mt-20 space-y-36 md:mt-32 md:space-y-56">
-          {STOPS.map((stop, index) => (
-            <Stop key={stop.status} {...stop} onLeft={index % 2 === 0} />
-          ))}
-        </ol>
-      </section>
-
-      <LiveNumbers stats={stats ?? undefined} />
-
-      {/* The river runs down the left side here and then turns under the middle arch. */}
-      <section className="relative pt-60 md:pt-88">
-        <div className="mx-auto flex max-w-6xl items-center px-4 sm:px-6">
-          <RiverSide />
-          <div className="w-[64%] shrink-0 md:w-[56%]">
-            <h2 className={bigTitle}>{t('home.bridgeTitle')}</h2>
-            <p className="mt-6 max-w-lg text-pretty text-muted-foreground sm:text-lg">{t('home.bridgeText')}</p>
-            <Button asChild size="lg" variant="outline" className="mt-8 border-2 border-foreground">
-              <Link to="/actions">{t('home.bridgeButton')}</Link>
-            </Button>
-            <NextActions actions={nextActions} />
+        <section className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-[62%] pt-16 md:max-w-[52%] md:pt-32">
+            <h2 className={bigTitle}>{t('home.journeyTitle')}</h2>
+            <p className="mt-5 text-sm text-muted-foreground">{t('home.journeyNote')}</p>
           </div>
-        </div>
-        <span data-river="bend" className="absolute bottom-16 left-1/2 size-px" />
-        <StoneBridge className="relative z-20 mt-44 block h-48 w-full sm:h-64 md:mt-64 lg:h-88" />
-      </section>
+          <ol className="mt-20 space-y-36 md:mt-32 md:space-y-56">
+            {STOPS.map((stop, index) => (
+              <Stop key={stop.status} {...stop} onLeft={index % 2 === 0} />
+            ))}
+          </ol>
+        </section>
 
-      <Why />
-      <Promises />
-    </River>
+        <LiveNumbers stats={stats ?? undefined} />
+
+        {/* The river runs down the left side here and then turns under the middle arch. */}
+        <section className="relative pt-60 md:pt-88">
+          <div className="mx-auto flex max-w-6xl items-center px-4 sm:px-6">
+            <RiverSide />
+            <div className="w-[64%] shrink-0 md:w-[56%]">
+              <h2 className={bigTitle}>{t('home.bridgeTitle')}</h2>
+              <p className="mt-6 max-w-lg text-pretty text-muted-foreground sm:text-lg">{t('home.bridgeText')}</p>
+              <Button asChild size="lg" variant="outline" className="mt-8 border-2 border-foreground">
+                <Link to="/actions">{t('home.bridgeButton')}</Link>
+              </Button>
+              <NextActions actions={nextActions} />
+            </div>
+          </div>
+          <span data-river="bend" className="absolute bottom-16 left-1/2 size-px" />
+          <StoneBridge className="relative z-20 mt-44 block h-48 w-full sm:h-64 md:mt-64 lg:h-88" />
+        </section>
+
+        <Why />
+        <Promises />
+      </River>
+    </>
   )
 }
 
-function Hero({ stats, nextAction }: { stats: Stats | undefined; nextAction: InitiativeListItem | undefined }) {
+interface HeroProps {
+  stats: Stats | undefined
+  nextAction: InitiativeListItem | undefined
+  isFirst: boolean // false when the personal overview is above it
+}
+
+function Hero({ stats, nextAction, isFirst }: HeroProps) {
   const { t } = useI18n()
+  const Title = isFirst ? 'h1' : 'h2'
   return (
     <section className="relative mx-auto flex min-h-[calc(100svh-5.75rem)] max-w-6xl flex-col justify-center px-4 py-10 sm:px-6 lg:py-7">
       <div className="relative">
-        <h1 className="-ml-[0.03em] max-w-[9ch] text-[min(16.5vw,20.5svh,13rem)] leading-[0.84] tracking-[-0.055em] text-wrap">
+        <Title className="-ml-[0.03em] max-w-[9ch] text-[min(16.5vw,20.5svh,13rem)] leading-[0.84] tracking-[-0.055em] text-wrap">
           {t('common.motto')}
           {/* The full stop of the sentence is the spring where the river starts. */}
           <span data-river="spring" className="ml-[0.06em] inline-block size-[0.17em] rounded-full" />
-        </h1>
+        </Title>
         {/* Next to the short first line on wide screens, below the buttons on small ones */}
         <RightNow
           stats={stats}

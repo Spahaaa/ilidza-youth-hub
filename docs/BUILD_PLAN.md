@@ -909,7 +909,7 @@ Inspired by Vrelo Bosne in Ilidža: clean water, green, fresh, warm and civic. N
 
 URLs are English and the same in both languages (the language is not part of the URL).
 
-**Navbar:** logo "Ilidža Youth Hub" plus links Help, Actions, Strategy, Impact. On the right: the **LanguageSwitcher** ("EN | BS"), then "Log in" and a "Sign up" button, or a user menu (name, My activity, Admin panel if admin, Log out). On mobile the switcher is inside the Sheet menu.
+**Navbar:** logo "Ilidža Youth Hub" plus links Help, Actions, Strategy, Impact. On the right: the **LanguageSwitcher** ("EN | BS"), then "Log in" and a "Sign up" button, or a user menu (name, Admin panel if admin, Log out). Logged-in users also have **My activity** in the main links, with the number of offers that wait for their answer. On mobile the switcher is inside the Sheet menu.
 **Footer:** short mission line, links, the source note "Context: KULT – Analysis of the position and needs of young people in Ilidža (2025)" (BS: "Kontekst: KULT – Analiza položaja i potreba mladih općine Ilidža (2025)"), and "CS412 project · IUS".
 
 ### A11.4 Frontend data rules
@@ -937,6 +937,12 @@ URLs are English and the same in both languages (the language is not part of the
 - **Known limit:** the browser's own date pickers (`<input type="datetime-local">`, `<input type="date">`) use the browser's language, not the EN / BS switch. We accept this and don't add a date picker library. Their labels, hints and errors are translated as usual.
 - **Server:** language-neutral error codes and field rules (A9.1). No language header is needed.
 - **Writing the Bosnian texts:** natural ijekavica, informal but respectful ("Zatraži pomoć", "Želim pomoći"). Where this file gives a Bosnian phrase, use it as written.
+
+### A11.6 Order of the pages (changed after Phase 16, with the team)
+These points replace what the phases say about the same places:
+- **Home page after logging in:** it starts with a personal overview ("Hi, Amina."): what waits for you, most urgent first. The river comes below it. Visitors see only the river page.
+- **Most important button first:** on the page of an action, "Sign up" (or the organizer's buttons) is in the first block, above the bridge. On your own request, offers that wait for an answer come before the timeline. While a chat is open, it comes before the description.
+- **Labels that help to decide:** cards on the Help board show "No offers yet" or the number of offers instead of "Open". Cards of upcoming actions show the free spots instead of "Approved". "My activity" still shows the status.
 
 ---
 

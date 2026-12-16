@@ -50,7 +50,7 @@ export function HelpBoardPage() {
               count: data.items.length,
             })}
           </p>
-          <RequestGrid requests={data.items} />
+          <RequestGrid requests={data.items} onBoard />
         </>
       )
     }

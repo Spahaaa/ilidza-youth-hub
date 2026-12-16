@@ -20,7 +20,7 @@ export function OfferList({ request, onChanged }: { request: HelpRequestDetail; 
           {t('offers.empty')}
         </p>
       ) : (
-        <ul className="mt-4 space-y-4">
+        <ul className={request.offers.length > 1 ? 'mt-4 grid gap-4 md:grid-cols-2' : 'mt-4'}>
           {request.offers.map((offer) => (
             <OfferItem
               key={offer.id}

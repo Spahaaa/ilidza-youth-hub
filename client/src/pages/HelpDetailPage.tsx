@@ -70,6 +70,9 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
   const { status, viewer } = request
   const hint = nextStep(request)
   const isActive = status === 'pending' || status === 'open' || status === 'matched'
+  const mustDecide = viewer.isOwner && status === 'open' && request.offers.some((offer) => offer.status === 'pending')
+  const seesOffers = (viewer.isOwner || viewer.isAdmin) && (status === 'open' || request.offers.length > 0)
+  const chat = <ChatBox key={request.id} request={request} onOutdated={onChanged} />
 
   return (
     <>
@@ -81,7 +84,7 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
             {t(categoryLabel(request.category))}
           </p>
         </div>
-        <h1 className="mt-4 max-w-4xl text-4xl leading-[1.02] wrap-anywhere md:text-6xl">{request.title}</h1>
+        <h1 className="mt-4 max-w-4xl text-4xl leading-[1.02] wrap-anywhere md:text-5xl">{request.title}</h1>
         <p className="mt-4 wrap-anywhere text-muted-foreground">
           {t('help.requester')}{' '}
           <span className="font-semibold text-foreground">{request.requester.displayName}</span>
@@ -91,9 +94,16 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
         </p>
       </header>
 
-      <div className="mt-8">
+      {/* Somebody waits for an answer, so this comes before everything else. */}
+      {mustDecide && (
+        <div className="mt-8">
+          <OfferList request={request} onChanged={onChanged} />
+        </div>
+      )}
+
+      <div className={mustDecide ? 'mt-12' : 'mt-8'}>
         <StatusTimeline request={request} />
-        {hint && <p className="mt-4 text-lg text-pretty">{t(hint)}</p>}
+        {hint && !mustDecide && <p className="mt-4 text-lg text-pretty">{t(hint)}</p>}
         {request.adminNote && (
           <div className="mt-5 rounded-2xl border border-accent bg-accent/10 p-5">
             <h2 className="text-base">{t('help.adminNote')}</h2>
@@ -104,14 +114,13 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
 
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-10">
+          {viewer.canWriteChat && chat}
           <Paper className="sm:p-9">
             <h2 className="sr-only">{t('help.description')}</h2>
             <p className="text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">{request.description}</p>
           </Paper>
-          {viewer.canReadChat && <ChatBox key={request.id} request={request} onOutdated={onChanged} />}
-          {(viewer.isOwner || viewer.isAdmin) && (status === 'open' || request.offers.length > 0) && (
-            <OfferList request={request} onChanged={onChanged} />
-          )}
+          {viewer.canReadChat && !viewer.canWriteChat && chat}
+          {seesOffers && !mustDecide && <OfferList request={request} onChanged={onChanged} />}
         </div>
 
         <aside className="space-y-5 empty:hidden">
