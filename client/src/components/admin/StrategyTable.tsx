@@ -16,11 +16,12 @@ import { useMutation } from '@/hooks/useMutation'
 import { Trans, useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 import { areaLabel } from '@/lib/labels'
+import { measureText } from '@/lib/measureText'
 import type { StrategyMeasure } from '@/types'
 import { AdminTable } from './AdminTable'
 
 export function StrategyTable({ onChanged }: { onChanged: () => Promise<void> }) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const { formatShortDate } = useFormat()
   const { data, error, reload } = useFetch(() => api.strategy.list(), [])
 
@@ -58,8 +59,8 @@ export function StrategyTable({ onChanged }: { onChanged: () => Promise<void> })
           <TableRow key={measure.id}>
             <TableCell className="font-mono font-semibold">{measure.code}</TableCell>
             <TableCell className="min-w-64 whitespace-normal wrap-anywhere">
-              <span lang={measure.isSample ? undefined : 'bs'} className="mr-2">
-                {measure.title}
+              <span lang={measureText(measure, measure.title, lang).lang} className="mr-2">
+                {measureText(measure, measure.title, lang).text}
               </span>
               {measure.isSample && <SampleBadge />}
             </TableCell>

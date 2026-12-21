@@ -643,6 +643,12 @@ The proposal says that an admin coordinates the match, but the student alone dec
 
 The database schema changed. A database from before needs `npm run db:reset`; the server says so when it starts.
 
+### After Phase 16: language popup and English measures
+
+- A button next to the menu changes the language. On the first visit it asks by itself.
+- In English, the official measures are now shown in our own translation, and the page says so. In Bosnian, it shows the exact quotes. The database keeps only the quotes, so the source stays unchanged.
+- The search on the strategy page finds words in both languages.
+
 ---
 
 ## 4. Decisions log

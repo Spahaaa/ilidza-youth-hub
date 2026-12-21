@@ -23,6 +23,7 @@ import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
 import { api } from '@/lib/api'
 import { APP_NAME } from '@/lib/constants'
+import { measureText } from '@/lib/measureText'
 import { STRATEGY_URL, officialOnly } from '@/lib/strategy'
 import { cn } from '@/lib/utils'
 import type { HelpStatus, InitiativeListItem, Stats } from '@/types'
@@ -209,9 +210,11 @@ function Unfold({ className, children }: { className?: string; children: ReactNo
 
 // The river ends in a lake, and the page turns dark: what the municipality promised.
 function Promises() {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const { data } = useFetch(() => api.strategy.list(), [])
-  const promises = officialOnly(data?.items ?? []).slice(0, MAX_PROMISES)
+  const promises = officialOnly(data?.items ?? [])
+    .slice(0, MAX_PROMISES)
+    .map((measure) => ({ ...measure, shown: measureText(measure, measure.title, lang) }))
   return (
     <section data-dark-water className="dark relative mt-56 pb-28 md:mt-80 md:pb-44">
       <div className="lake absolute inset-0 -z-20" />
@@ -223,14 +226,14 @@ function Promises() {
           <p className="text-pretty text-white/85 sm:text-lg">{t('home.promisesText')}</p>
         </div>
         <ul className="mt-16 border-t border-white/25 md:mt-24">
-          {promises.map(({ code, title, status }) => (
+          {promises.map(({ code, shown, status }) => (
             <li
               key={code}
               className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-3 border-b border-white/25 py-6 md:grid-cols-[5rem_1fr_auto] md:py-8"
             >
               <span className="text-sm text-white/70 tabular-nums">{code}</span>
-              <span lang="bs" className="font-heading text-xl leading-tight font-semibold tracking-tight text-pretty md:text-3xl">
-                {title}
+              <span lang={shown.lang} className="font-heading text-xl leading-tight font-semibold tracking-tight text-pretty md:text-3xl">
+                {shown.text}
               </span>
               <StatusBadge kind="strategy" status={status} className="col-start-2 justify-self-start md:col-start-3" />
             </li>

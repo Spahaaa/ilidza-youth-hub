@@ -9,7 +9,7 @@
 | **Strategy** | See what the municipality promised to young people, with a source for every claim |
 | **Impact** | See what it all adds up to, calculated live from the database |
 
-Nothing is public before an administrator approves it, and nobody sees your surname or email. The whole site is in English and Bosnian.
+Nothing is public before an administrator approves it, and nobody sees your surname or email. The whole site is in English and Bosnian: the button next to the menu changes the language.
 
 **Stack:** React, TypeScript, Vite and Tailwind CSS (client). Node.js, Express and SQLite (server).
 
@@ -56,7 +56,7 @@ Run these in the root folder:
 
 Run `npm run demo`. Open three browser profiles next to each other: **Amina** (student), **Emir** (volunteer) and **Admin**. Normal and private windows of the same browser work for two of them.
 
-1. **Visitor:** scroll through the home page. Switch EN → BS and back.
+1. **Visitor:** the site asks for the language, choose *English*. Scroll through the home page. The button next to the menu switches EN → BS and back.
 2. **Amina:** *Ask for help* → "Help preparing for a job interview". The status is *Pending*: nobody else can see it yet.
 3. **Admin:** menu → *Admin panel* → *Approve*.
 4. **Emir:** *Help* → open the new request → write a message → *I want to help*.

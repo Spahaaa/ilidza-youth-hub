@@ -227,7 +227,7 @@ function seedInitiatives(db, { amina, dino, emir, lejla, sara }) {
     title: 'Free CV workshop for young people',
     description:
       'A practical two-hour workshop where you write your own CV with the help of volunteers. Bring a laptop if you have one.',
-    location: 'Omladinski centar Ilidža',
+    location: 'Ilidža Youth Center',
     eventDate: eventAt(10, 16),
     capacity: 15,
     status: 'approved',

@@ -5,10 +5,11 @@ import { useScrolled } from '@/hooks/useScrolled'
 import { useWaitingOffers } from '@/hooks/useWaitingOffers'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
+import { LanguagePopup } from './LanguagePopup'
 import { Logo } from './Logo'
 import { MenuPanel } from './MenuPanel'
 
-// Only the logo and the menu button, floating over the page. Everything else is in the menu.
+// Only the logo, the language and the menu button, floating over the page. Everything else is in the menu.
 export function Navbar() {
   const { t } = useI18n()
   const waiting = useWaitingOffers()
@@ -39,6 +40,8 @@ export function Navbar() {
               </Button>
             )
           )}
+          {/* On phones there is no space for both. The menu has the languages too. */}
+          <LanguagePopup className={waiting > 0 ? 'max-sm:hidden' : undefined} />
           <MenuPanel waiting={waiting} />
         </div>
       </div>

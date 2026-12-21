@@ -380,6 +380,12 @@ This replaces "owner accepts → matched" in A8.1 of the plan.
 - The schema changed. Old databases need `npm run db:reset`.
 - Impact has four more numbers: requests, offers, approved actions and sign-ups.
 
+## After Phase 16: language popup and English measures
+
+- `components/layout/LanguagePopup.tsx`: the button next to the menu. It opens by itself on the first visit (`hub.langAsked` in localStorage). The default is English.
+- `lib/measureText.ts`: our English translation of the official measures. The database still holds only the exact Bosnian quotes. A new or edited official measure needs an entry there, or English visitors see the original.
+- The search on the strategy page now runs in the browser, in both languages. `q` in `/api/strategy` still works, but only on the original texts.
+
 ## All phases are finished
 
 Open points that need a person:

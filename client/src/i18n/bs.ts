@@ -19,6 +19,7 @@ export const bs: Translations = {
     openMenu: 'Otvori meni',
     menu: 'Meni',
     language: 'Jezik',
+    changeLanguage: 'Želite li promijeniti jezik?',
     skipToContent: 'Pređi na sadržaj',
     waiting_one: '{count} ponuda čeka',
     waiting_few: '{count} ponude čekaju',

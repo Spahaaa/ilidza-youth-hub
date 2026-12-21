@@ -4,14 +4,17 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { areaLabel } from '@/lib/labels'
+import { measureText } from '@/lib/measureText'
 import type { StrategyMeasure } from '@/types'
 
 // One measure with its source. "Show description" opens the rest (the browser's own <details>).
 export function MeasureCard({ measure }: { measure: StrategyMeasure }) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const { formatShortDate } = useFormat()
-  // Official measures are quoted in Bosnian in both languages, so screen readers should know.
-  const quoteLang = measure.isSample ? undefined : 'bs'
+  // The exact quote in Bosnian, our translation in English
+  const title = measureText(measure, measure.title, lang)
+  const institution = measureText(measure, measure.institution, lang)
+  const description = measureText(measure, measure.description, lang)
 
   return (
     <article className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
@@ -23,12 +26,12 @@ export function MeasureCard({ measure }: { measure: StrategyMeasure }) {
         </span>
         {measure.isSample && <SampleBadge />}
       </div>
-      <h3 lang={quoteLang} className="mt-4 text-xl leading-snug text-pretty wrap-anywhere sm:text-2xl">
-        {measure.title}
+      <h3 lang={title.lang} className="mt-4 text-xl leading-snug text-pretty wrap-anywhere sm:text-2xl">
+        {title.text}
       </h3>
-      <p lang={quoteLang} className="mt-3 flex gap-2 wrap-anywhere text-muted-foreground">
+      <p lang={institution.lang} className="mt-3 flex gap-2 wrap-anywhere text-muted-foreground">
         <Landmark aria-hidden className="mt-1 size-4 shrink-0" />
-        <span className="min-w-0">{measure.institution}</span>
+        <span className="min-w-0">{institution.text}</span>
       </p>
 
       <details className="group mt-4">
@@ -39,8 +42,8 @@ export function MeasureCard({ measure }: { measure: StrategyMeasure }) {
             className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <p lang={quoteLang} className="mt-1 mb-2 whitespace-pre-wrap wrap-anywhere">
-          {measure.description}
+        <p lang={description.lang} className="mt-1 mb-2 whitespace-pre-wrap wrap-anywhere">
+          {description.text}
         </p>
       </details>
 

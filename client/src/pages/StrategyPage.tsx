@@ -16,6 +16,7 @@ import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 import { STRATEGY_STATUSES, statusLabel } from '@/lib/labels'
+import { matchesSearch } from '@/lib/measureText'
 import { countStatus, officialOnly } from '@/lib/strategy'
 import type { StrategyMeasure } from '@/types'
 
@@ -31,12 +32,12 @@ export function StrategyPage() {
   // All measures for the summary, and the filtered ones for the list
   const all = useFetch(() => api.strategy.list(), [])
   const found = useFetch(async () => {
+    // The server knows only the Bosnian quotes, so we search here, in both languages.
     const { items } = await api.strategy.list({
-      q,
       area: area === 'all' ? undefined : area,
       status: status === 'all' ? undefined : status,
     })
-    return { items, isFiltered: q !== '' || area !== 'all' || status !== 'all' }
+    return { items: items.filter((measure) => matchesSearch(measure, q)), isFiltered: q !== '' || area !== 'all' || status !== 'all' }
   }, [q, area, status])
 
   function results() {
