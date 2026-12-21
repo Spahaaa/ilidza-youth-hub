@@ -3,6 +3,7 @@ import { Paper } from '@/components/common/Paper'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
+import { useDemoText } from '@/lib/demoText'
 import { categoryLabel } from '@/lib/labels'
 import { tones } from '@/lib/tones'
 import { cn } from '@/lib/utils'
@@ -29,6 +30,7 @@ export function RequestGrid({ requests, onBoard = false }: RequestGridProps) {
 // A request as a sheet of paper. The title's link covers the whole card, so a click anywhere opens it.
 export function RequestCard({ request, onBoard }: { request: HelpRequestListItem; onBoard: boolean }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatRelative } = useFormat()
   const { category, myOffer } = request
   return (
@@ -43,10 +45,10 @@ export function RequestCard({ request, onBoard }: { request: HelpRequestListItem
         </div>
         <h2 className="mt-6 text-2xl leading-tight wrap-anywhere">
           <Link to={`/help/${request.id}`} className="outline-none after:absolute after:-inset-5">
-            {request.title}
+            {d(request.title)}
           </Link>
         </h2>
-        <p className="mt-2 mb-6 line-clamp-2 wrap-anywhere text-muted-foreground">{request.description}</p>
+        <p className="mt-2 mb-6 line-clamp-2 wrap-anywhere text-muted-foreground">{d(request.description)}</p>
         <div className="mt-auto space-y-3 border-t border-foreground/15 pt-4 text-sm">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
             <p className="min-w-0 wrap-anywhere">

@@ -1,11 +1,13 @@
 import { Link } from 'react-router'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
+import { useDemoText } from '@/lib/demoText'
 import type { InitiativeListItem } from '@/types'
 
 // The next three actions. Shows nothing if there are none, or if they can't load.
 export function NextActions({ actions }: { actions: InitiativeListItem[] }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatDateTime } = useFormat()
   if (actions.length === 0) return null
   return (
@@ -19,9 +21,9 @@ export function NextActions({ actions }: { actions: InitiativeListItem[] }) {
               to={`/actions/${initiative.id}`}
               className="mt-0.5 block font-heading text-lg leading-tight font-bold tracking-tight wrap-anywhere underline-offset-4 hover:underline sm:text-2xl"
             >
-              {initiative.title}
+              {d(initiative.title)}
             </Link>
-            <p className="mt-1 text-sm wrap-anywhere">{initiative.location}</p>
+            <p className="mt-1 text-sm wrap-anywhere">{d(initiative.location)}</p>
           </li>
         ))}
       </ul>

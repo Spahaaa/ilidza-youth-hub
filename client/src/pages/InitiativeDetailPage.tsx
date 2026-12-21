@@ -15,10 +15,12 @@ import { useFetch } from '@/hooks/useFetch'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { ApiError, api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import type { InitiativeDetail } from '@/types'
 
 export function InitiativeDetailPage() {
   const { t } = useI18n()
+  const d = useDemoText()
   const id = Number(useParams().id)
   const { data: initiative, error, loading, reload } = useFetch(() => api.initiatives.get(id), [id])
 
@@ -33,7 +35,7 @@ export function InitiativeDetailPage() {
     )
   }
   return (
-    <PageShell title={initiative && !loading ? initiative.title : t('actions.title')}>
+    <PageShell title={initiative && !loading ? d(initiative.title) : t('actions.title')}>
       <Link
         to="/actions"
         className="mb-6 inline-flex h-10 items-center gap-2 font-medium text-primary underline-offset-4 hover:underline"
@@ -55,6 +57,7 @@ export function InitiativeDetailPage() {
 // The viewer flags come from the server and decide what each person sees.
 function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetail; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { status, viewer, adminNote } = initiative
   const isActive = status === 'pending' || status === 'approved'
 
@@ -71,7 +74,7 @@ function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetai
       {adminNote && (
         <div className="mt-5 rounded-2xl border border-accent bg-accent/10 p-5">
           <h2 className="text-base">{t('help.adminNote')}</h2>
-          <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{adminNote}</p>
+          <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{d(adminNote)}</p>
         </div>
       )}
 
@@ -79,7 +82,7 @@ function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetai
         <div className="min-w-0 space-y-10">
           <section>
             <h2 className="sr-only">{t('actions.description')}</h2>
-            <p className="text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">{initiative.description}</p>
+            <p className="text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">{d(initiative.description)}</p>
           </section>
           {(viewer.isCreator || viewer.isAdmin) && status !== 'pending' && status !== 'rejected' && (
             <ParticipantList initiative={initiative} />
@@ -100,6 +103,7 @@ function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetai
 // The date in large type above the water, with the stone bridge: our picture for community actions
 function Hero({ initiative, children }: { initiative: InitiativeDetail; children: ReactNode }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatDateBlock, formatDateTime } = useFormat()
   const { day, month, year, time } = formatDateBlock(initiative.eventDate)
   const { capacity, participantCount } = initiative
@@ -125,9 +129,9 @@ function Hero({ initiative, children }: { initiative: InitiativeDetail; children
         </time>
         <div className="min-w-0">
           <StatusBadge kind="initiative" status={initiative.status} />
-          <h1 className="mt-4 text-4xl leading-[1.02] wrap-anywhere lg:text-5xl">{initiative.title}</h1>
+          <h1 className="mt-4 text-4xl leading-[1.02] wrap-anywhere lg:text-5xl">{d(initiative.title)}</h1>
           <ul className="mt-6 space-y-2.5">
-            <Fact icon={MapPin}>{initiative.location}</Fact>
+            <Fact icon={MapPin}>{d(initiative.location)}</Fact>
             <Fact icon={UserRound}>
               {t('actions.organizer')} <span className="font-semibold">{initiative.creator.displayName}</span>
             </Fact>

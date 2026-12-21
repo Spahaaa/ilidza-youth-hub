@@ -4,6 +4,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
+import { useDemoText } from '@/lib/demoText'
 import { tones } from '@/lib/tones'
 import { cn } from '@/lib/utils'
 import type { InitiativeListItem } from '@/types'
@@ -23,6 +24,7 @@ interface InitiativeCardProps {
 // The title's link covers the whole card, so a click anywhere opens it.
 export function InitiativeCard({ initiative, heading: Heading = 'h3', role }: InitiativeCardProps) {
   const { t } = useI18n()
+  const d = useDemoText()
   const awaiting = isAwaiting(initiative)
   return (
     <article
@@ -45,12 +47,12 @@ export function InitiativeCard({ initiative, heading: Heading = 'h3', role }: In
         </div>
         <Heading className="text-2xl leading-tight wrap-anywhere">
           <Link to={`/actions/${initiative.id}`} className="outline-none after:absolute after:inset-0">
-            {initiative.title}
+            {d(initiative.title)}
           </Link>
         </Heading>
         <p className="mt-2 flex gap-1.5 wrap-anywhere text-muted-foreground">
           <MapPin aria-hidden className="mt-1 size-4 shrink-0" />
-          {initiative.location}
+          {d(initiative.location)}
         </p>
         {awaiting && <p className="mt-2 text-sm">{t('actions.awaitingHint')}</p>}
         <SignedUp initiative={initiative} />

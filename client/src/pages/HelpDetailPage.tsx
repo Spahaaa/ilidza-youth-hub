@@ -17,11 +17,13 @@ import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
 import { ApiError, api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import { categoryLabel } from '@/lib/labels'
 import type { HelpRequestDetail } from '@/types'
 
 export function HelpDetailPage() {
   const { t } = useI18n()
+  const d = useDemoText()
   const id = Number(useParams().id)
   const { data: request, error, loading, reload } = useFetch(() => api.help.get(id), [id])
 
@@ -36,7 +38,7 @@ export function HelpDetailPage() {
     )
   }
   return (
-    <PageShell title={request && !loading ? request.title : t('nav.help')}>
+    <PageShell title={request && !loading ? d(request.title) : t('nav.help')}>
       <Link
         to="/help"
         className="mb-6 inline-flex h-10 items-center gap-2 font-medium text-primary underline-offset-4 hover:underline"
@@ -68,6 +70,7 @@ function nextStep({ status, viewer, awaitsMatch }: HelpRequestDetail): Translati
 // The viewer flags come from the server and decide what each person sees.
 function RequestView({ request, onChanged }: { request: HelpRequestDetail; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatRelative } = useFormat()
   const { status, viewer } = request
   const hint = nextStep(request)
@@ -87,7 +90,7 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
             {t(categoryLabel(request.category))}
           </p>
         </div>
-        <h1 className="mt-4 max-w-4xl text-4xl leading-[1.02] wrap-anywhere md:text-5xl">{request.title}</h1>
+        <h1 className="mt-4 max-w-4xl text-4xl leading-[1.02] wrap-anywhere md:text-5xl">{d(request.title)}</h1>
         <p className="mt-4 wrap-anywhere text-muted-foreground">
           {t('help.requester')}{' '}
           <span className="font-semibold text-foreground">{request.requester.displayName}</span>
@@ -110,7 +113,7 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
         {request.adminNote && (
           <div className="mt-5 rounded-2xl border border-accent bg-accent/10 p-5">
             <h2 className="text-base">{t('help.adminNote')}</h2>
-            <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{request.adminNote}</p>
+            <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{d(request.adminNote)}</p>
           </div>
         )}
       </div>
@@ -120,7 +123,7 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
           {viewer.canWriteChat && chat}
           <Paper className="sm:p-9">
             <h2 className="sr-only">{t('help.description')}</h2>
-            <p className="text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">{request.description}</p>
+            <p className="text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">{d(request.description)}</p>
           </Paper>
           {viewer.canReadChat && !viewer.canWriteChat && chat}
           {seesOffers && !mustDecide && <OfferList request={request} onChanged={onChanged} />}

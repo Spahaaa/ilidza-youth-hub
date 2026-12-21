@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Creases } from '@/components/common/Paper'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
+import { useDemoText } from '@/lib/demoText'
 import { cn } from '@/lib/utils'
 import type { InitiativeListItem, Stats } from '@/types'
 import { PaperBoat } from './PaperBoat'
@@ -19,6 +20,7 @@ interface RightNowProps {
 // One white boat for every request that waits for help, one amber boat for every volunteer.
 export function RightNow({ stats, nextAction, className }: RightNowProps) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatShortDate } = useFormat()
   const open = stats?.help.open
   const volunteers = stats?.help.activeVolunteers
@@ -34,7 +36,7 @@ export function RightNow({ stats, nextAction, className }: RightNowProps) {
         </Fact>
         {nextAction ? (
           <Fact to={`/actions/${nextAction.id}`} picture={t('home.nextActions')} value={formatShortDate(nextAction.eventDate)} small>
-            {nextAction.title}
+            {d(nextAction.title)}
           </Fact>
         ) : (
           <Fact to="/actions" picture={t('home.nextActions')} value={t('actions.propose')} small>

@@ -9,6 +9,7 @@ import { useFormat } from '@/hooks/useFormat'
 import { useMutation } from '@/hooks/useMutation'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import { cn } from '@/lib/utils'
 import type { HelpRequestDetail, Message } from '@/types'
 
@@ -106,6 +107,7 @@ export function ChatBox({ request, onOutdated }: { request: HelpRequestDetail; o
 
 function MessageList({ messages, emptyText }: { messages: Message[]; emptyText: string }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatDateTime } = useFormat()
   const list = useRef<HTMLDivElement>(null)
   const isAtEnd = useRef(true)
@@ -142,7 +144,7 @@ function MessageList({ messages, emptyText }: { messages: Message[]; emptyText: 
                 : 'rounded-bl-sm bg-muted',
             )}
           >
-            {message.body}
+            {d(message.body)}
           </p>
           <p className="mt-1 text-xs wrap-anywhere text-muted-foreground">
             {message.sender.displayName} · {formatDateTime(message.createdAt)}

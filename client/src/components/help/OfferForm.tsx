@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useMutation } from '@/hooks/useMutation'
 import { Trans, useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import type { Offer } from '@/types'
 
 // "I want to help", with an optional message
@@ -59,6 +60,7 @@ export function OfferForm({ requestId, onChanged }: { requestId: number; onChang
 // The volunteer's own offer and what became of it
 export function MyOffer({ offer, onChanged }: { offer: Offer; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const withdraw = useMutation(
     api.offers.withdraw,
     () => {
@@ -75,7 +77,7 @@ export function MyOffer({ offer, onChanged }: { offer: Offer; onChanged: () => P
         <StatusBadge kind="offer" status={offer.status} />
       </div>
       <p className="max-h-60 overflow-y-auto whitespace-pre-wrap wrap-anywhere text-muted-foreground">
-        {offer.message || t('offers.noMessage')}
+        {d(offer.message) || t('offers.noMessage')}
       </p>
       {(offer.status === 'pending' || offer.status === 'chosen') && (
         <ConfirmDialog

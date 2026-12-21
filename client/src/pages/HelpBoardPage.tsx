@@ -14,22 +14,28 @@ import { useDebounced } from '@/hooks/useDebounced'
 import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { matchesDemoSearch } from '@/lib/demoText'
 
 const MAX_ITEMS = 100 // the server never sends more
 
 // The board: all open requests, for everybody who is logged in
 export function HelpBoardPage() {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<CategoryFilter>('all')
   const q = useDebounced(search.trim())
   const { data, error, reload } = useFetch(
     async () => {
-      const { items } = await api.help.list({ q, category: category === 'all' ? undefined : category })
+      const isLocal = lang === 'bs' // the server doesn't know the Bosnian demo texts
+      const { items: all } = await api.help.list({
+        q: isLocal ? '' : q,
+        category: category === 'all' ? undefined : category,
+      })
+      const items = isLocal ? all.filter((item) => matchesDemoSearch(item, q)) : all
       // Remember whether these results were filtered. The fields may already show something else.
       return { items, isFiltered: q !== '' || category !== 'all' }
     },
-    [q, category],
+    [q, category, lang],
   )
 
   const askButton = (

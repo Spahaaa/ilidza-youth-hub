@@ -8,6 +8,7 @@ import { useFetch } from '@/hooks/useFetch'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import { cn } from '@/lib/utils'
 import type { CurrentUser } from '@/types'
 
@@ -41,6 +42,7 @@ async function load(user: CurrentUser) {
 // The start of the home page for people who are logged in: what waits for them, most urgent first.
 export function MyOverview({ user }: { user: CurrentUser }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatDateTime } = useFormat()
   const { data, error, reload } = useFetch(() => load(user), [user.id])
 
@@ -58,30 +60,30 @@ export function MyOverview({ user }: { user: CurrentUser }) {
         .map((item) => ({
           to: request(item.id),
           what: t('overview.decide', { count: item.offerCount }),
-          title: item.title,
+          title: d(item.title),
           urgent: true,
         })),
       ...initiatives
         .filter((item) => isAwaiting(item) && item.creator.id === user.id)
-        .map((item) => ({ to: action(item.id), what: t('overview.confirm'), title: item.title, urgent: true })),
+        .map((item) => ({ to: action(item.id), what: t('overview.confirm'), title: d(item.title), urgent: true })),
       ...[...mine, ...helping]
         .filter((item) => item.status === 'matched')
-        .map((item) => ({ to: request(item.id), what: t('overview.chat'), title: item.title })),
+        .map((item) => ({ to: request(item.id), what: t('overview.chat'), title: d(item.title) })),
       ...initiatives
         .filter(isUpcoming)
-        .map((item) => ({ to: action(item.id), what: formatDateTime(item.eventDate), title: item.title })),
+        .map((item) => ({ to: action(item.id), what: formatDateTime(item.eventDate), title: d(item.title) })),
       ...mine
         .filter((item) => item.status === 'open' && item.offerCount === 0)
-        .map((item) => ({ to: request(item.id), what: t('help.noOffersYet'), title: item.title })),
+        .map((item) => ({ to: request(item.id), what: t('help.noOffersYet'), title: d(item.title) })),
       ...mine
         .filter((item) => item.status === 'open' && item.awaitsMatch)
-        .map((item) => ({ to: request(item.id), what: t('overview.matchInReview'), title: item.title })),
+        .map((item) => ({ to: request(item.id), what: t('overview.matchInReview'), title: d(item.title) })),
       ...mine
         .filter((item) => item.status === 'pending')
-        .map((item) => ({ to: request(item.id), what: t('overview.inReview'), title: item.title })),
+        .map((item) => ({ to: request(item.id), what: t('overview.inReview'), title: d(item.title) })),
       ...initiatives
         .filter((item) => item.status === 'pending')
-        .map((item) => ({ to: action(item.id), what: t('overview.inReview'), title: item.title })),
+        .map((item) => ({ to: action(item.id), what: t('overview.inReview'), title: d(item.title) })),
     ]
   }
 

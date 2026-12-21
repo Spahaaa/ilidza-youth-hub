@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { EmptyState } from '@/components/common/EmptyState'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
+import { useDemoText } from '@/lib/demoText'
 import { categoryLabel } from '@/lib/labels'
 import type { ChosenOffer, HelpRequestListItem, InitiativeListItem } from '@/types'
 import { MatchButtons } from './MatchButtons'
@@ -19,6 +20,7 @@ interface ModerationQueueProps {
 // Everything that waits for a decision, with the full text, so nobody has to open each page.
 export function ModerationQueue({ requests, initiatives, matches, onChanged }: ModerationQueueProps) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatDateTime } = useFormat()
   if (requests.length + initiatives.length + matches.length === 0) {
     return <EmptyState icon={CircleCheck} title={t('admin.queueEmptyTitle')} text={t('admin.queueEmptyText')} />
@@ -57,7 +59,7 @@ export function ModerationQueue({ requests, initiatives, matches, onChanged }: M
             person={initiative.creator.displayName}
             details={[
               formatDateTime(initiative.eventDate),
-              initiative.location,
+              d(initiative.location),
               initiative.capacity === null
                 ? t('actions.noLimit')
                 : t('admin.spots', { count: initiative.capacity }),
@@ -89,6 +91,7 @@ function Queue({ title, isEmpty, children }: { title: string; isEmpty: boolean; 
 // A volunteer whom somebody has chosen: who helps whom, and with what.
 function MatchItem({ match, onChanged }: { match: ChosenOffer; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatRelative } = useFormat()
   const { id, requestId, requestTitle, requester, volunteer, message, updatedAt } = match
   return (
@@ -101,14 +104,14 @@ function MatchItem({ match, onChanged }: { match: ChosenOffer; onChanged: () => 
       </p>
       <h3 className="mt-2 text-xl leading-snug wrap-anywhere">
         <Link to={`/help/${requestId}`} className="underline-offset-4 hover:underline">
-          {requestTitle}
+          {d(requestTitle)}
         </Link>
       </h3>
       <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-muted-foreground">
-        {message || t('offers.noMessage')}
+        {d(message) || t('offers.noMessage')}
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <MatchButtons offerId={id} about={requestTitle} onChanged={onChanged} />
+        <MatchButtons offerId={id} about={d(requestTitle)} onChanged={onChanged} />
       </div>
     </li>
   )
@@ -124,6 +127,7 @@ interface QueueItemProps {
 }
 
 function QueueItem({ kind, item, path, person, details, onChanged }: QueueItemProps) {
+  const d = useDemoText()
   const { formatRelative } = useFormat()
   const { id, title, description, createdAt } = item
   return (
@@ -134,14 +138,14 @@ function QueueItem({ kind, item, path, person, details, onChanged }: QueueItemPr
       </p>
       <h3 className="mt-2 text-xl leading-tight wrap-anywhere">
         <Link to={path} className="underline-offset-4 hover:underline">
-          {title}
+          {d(title)}
         </Link>
       </h3>
       <p className="mt-1 text-sm font-medium wrap-anywhere text-primary">{details.join(' · ')}</p>
-      <p className="mt-3 whitespace-pre-wrap wrap-anywhere">{description}</p>
+      <p className="mt-3 whitespace-pre-wrap wrap-anywhere">{d(description)}</p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <ApproveButton kind={kind} id={id} about={title} onChanged={onChanged} />
-        <RejectButton kind={kind} id={id} about={title} onChanged={onChanged} />
+        <ApproveButton kind={kind} id={id} about={d(title)} onChanged={onChanged} />
+        <RejectButton kind={kind} id={id} about={d(title)} onChanged={onChanged} />
       </div>
     </li>
   )

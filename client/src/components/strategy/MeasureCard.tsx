@@ -3,6 +3,7 @@ import { SampleBadge } from '@/components/common/SampleBadge'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
+import { useDemoText } from '@/lib/demoText'
 import { areaLabel } from '@/lib/labels'
 import { measureText } from '@/lib/measureText'
 import type { StrategyMeasure } from '@/types'
@@ -10,6 +11,7 @@ import type { StrategyMeasure } from '@/types'
 // One measure with its source. "Show description" opens the rest (the browser's own <details>).
 export function MeasureCard({ measure }: { measure: StrategyMeasure }) {
   const { lang, t } = useI18n()
+  const d = useDemoText()
   const { formatShortDate } = useFormat()
   // The exact quote in Bosnian, our translation in English
   const title = measureText(measure, measure.title, lang)
@@ -56,7 +58,7 @@ export function MeasureCard({ measure }: { measure: StrategyMeasure }) {
           </p>
           {measure.evidenceNote && (
             <p className="max-w-prose whitespace-pre-wrap wrap-anywhere text-muted-foreground">
-              {measure.evidenceNote}
+              {d(measure.evidenceNote)}
             </p>
           )}
         </div>

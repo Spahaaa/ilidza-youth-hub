@@ -6,6 +6,7 @@ import { useFormat } from '@/hooks/useFormat'
 import { useMutation } from '@/hooks/useMutation'
 import { Trans, useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import type { HelpRequestDetail, Offer } from '@/types'
 
 // All offers on a request. The owner chooses, and an admin confirms the match (MatchDecision).
@@ -47,6 +48,7 @@ interface OfferItemProps {
 
 function OfferItem({ offer, canAccept, canDecline, onChanged }: OfferItemProps) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatRelative } = useFormat()
   const name = offer.volunteer.displayName
 
@@ -82,7 +84,7 @@ function OfferItem({ offer, canAccept, canDecline, onChanged }: OfferItemProps) 
           offer.message ? 'mt-3 whitespace-pre-wrap wrap-anywhere' : 'mt-3 text-muted-foreground'
         }
       >
-        {offer.message || t('offers.noMessage')}
+        {d(offer.message) || t('offers.noMessage')}
       </p>
       {(canAccept || canDecline) && (
         <div className="mt-5 flex flex-wrap gap-3">

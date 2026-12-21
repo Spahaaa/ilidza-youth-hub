@@ -647,6 +647,7 @@ The database schema changed. A database from before needs `npm run db:reset`; th
 
 - A button next to the menu changes the language. On the first visit it asks by itself.
 - In English, the official measures are now shown in our own translation, and the page says so. In Bosnian, it shows the exact quotes. The database keeps only the quotes, so the source stays unchanged.
+- In Bosnian, the demo requests, offers, chats and actions are shown in Bosnian too. What real users write stays as they wrote it.
 - The search on the strategy page finds words in both languages.
 
 ---

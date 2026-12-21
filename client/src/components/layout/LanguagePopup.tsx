@@ -9,7 +9,7 @@ const ASKED_KEY = 'hub.langAsked'
 
 const languages: { lang: Lang; name: string }[] = [
   { lang: 'en', name: 'English' },
-  { lang: 'bs', name: 'Bosanski' },
+  { lang: 'bs', name: 'Bosnian' },
 ]
 
 function wasAsked(): boolean {
@@ -66,7 +66,7 @@ export function LanguagePopup({ className }: { className?: string }) {
             {languages.map(({ lang, name }) => (
               <Button
                 key={lang}
-                lang={lang}
+                lang="en"
                 variant={lang === current ? 'default' : 'outline'}
                 aria-pressed={lang === current}
                 className="flex-1"

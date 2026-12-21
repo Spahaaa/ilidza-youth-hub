@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 const languages: { lang: Lang; short: string; name: string }[] = [
   { lang: 'en', short: 'EN', name: 'English' },
-  { lang: 'bs', short: 'BS', name: 'Bosanski' },
+  { lang: 'bs', short: 'BS', name: 'Bosnian' },
 ]
 
 export function LanguageSwitcher() {
@@ -15,7 +15,7 @@ export function LanguageSwitcher() {
         <button
           key={lang}
           type="button"
-          lang={lang}
+          lang="en"
           title={name}
           aria-label={`${short}, ${name}`}
           aria-pressed={lang === current}

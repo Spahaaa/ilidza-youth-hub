@@ -6,6 +6,7 @@ import { useFetch } from '@/hooks/useFetch'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import { INITIATIVE_STATUSES, statusLabel } from '@/lib/labels'
 import type { InitiativeStatus } from '@/types'
 import { AdminTable, TitleCell } from './AdminTable'
@@ -15,6 +16,7 @@ const CAN_CLOSE: InitiativeStatus[] = ['pending', 'approved'] // the others are 
 
 export function InitiativesTable({ onChanged }: { onChanged: () => Promise<void> }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatDateTime, formatShortDate } = useFormat()
   const [status, setStatus] = useState<InitiativeStatus | 'all'>('all')
   const { data, error, reload } = useFetch(
@@ -61,7 +63,7 @@ export function InitiativesTable({ onChanged }: { onChanged: () => Promise<void>
       >
         {data?.items.map((initiative) => (
           <TableRow key={initiative.id}>
-            <TitleCell to={`/actions/${initiative.id}`}>{initiative.title}</TitleCell>
+            <TitleCell to={`/actions/${initiative.id}`}>{d(initiative.title)}</TitleCell>
             <TableCell className="max-w-48 whitespace-normal wrap-anywhere">{initiative.creator.displayName}</TableCell>
             <TableCell>{formatDateTime(initiative.eventDate)}</TableCell>
             <TableCell>
@@ -77,7 +79,7 @@ export function InitiativesTable({ onChanged }: { onChanged: () => Promise<void>
                 <CloseButton
                   kind="initiative"
                   id={initiative.id}
-                  about={initiative.title}
+                  about={d(initiative.title)}
                   label={t('common.close')}
                   onChanged={refresh}
                 />

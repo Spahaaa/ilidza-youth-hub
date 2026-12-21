@@ -1,5 +1,6 @@
 import type { Lang } from '@/i18n'
 import type { StrategyMeasure } from '@/types'
+import { demoText, normalize } from './demoText'
 
 // The official measures are stored as exact Bosnian quotes. This is our own English translation.
 // It is found by the exact quote, so when an administrator changes a text, the old translation
@@ -48,17 +49,13 @@ const ENGLISH: Record<string, string> = {
 // One text of a measure in the language of the site, and the language it really is in.
 // Screen readers need that language: a new measure may not have a translation yet.
 export function measureText(measure: StrategyMeasure, text: string, lang: Lang): { text: string; lang?: Lang } {
-  if (measure.isSample) return { text } // the invented examples are in English
+  if (measure.isSample) return { text: demoText(lang, text) }
   const english = lang === 'en' ? ENGLISH[text] : undefined
   return english ? { text: english, lang: 'en' } : { text, lang: 'bs' }
 }
 
-// Lowercase and without diacritics, like normalizeText on the server
-const normalize = (text: string) =>
-  text.toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/\p{Diacritic}/gu, '')
-
 // Searches the quote and its translation, so both "obrazovanje" and "education" find something.
 export function matchesSearch({ title, description }: StrategyMeasure, search: string): boolean {
-  const texts = [title, description, ENGLISH[title] ?? '', ENGLISH[description] ?? '']
+  const texts = [title, description, ENGLISH[title] ?? '', ENGLISH[description] ?? '', demoText('bs', title), demoText('bs', description)]
   return normalize(texts.join(' ')).includes(normalize(search))
 }

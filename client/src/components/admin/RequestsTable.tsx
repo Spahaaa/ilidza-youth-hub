@@ -6,6 +6,7 @@ import { useFetch } from '@/hooks/useFetch'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { useDemoText } from '@/lib/demoText'
 import { HELP_STATUSES, categoryLabel, statusLabel } from '@/lib/labels'
 import type { HelpStatus } from '@/types'
 import { AdminTable, TitleCell } from './AdminTable'
@@ -15,6 +16,7 @@ const CAN_CLOSE: HelpStatus[] = ['pending', 'open', 'matched'] // the others are
 
 export function RequestsTable({ onChanged }: { onChanged: () => Promise<void> }) {
   const { t } = useI18n()
+  const d = useDemoText()
   const { formatShortDate } = useFormat()
   const [status, setStatus] = useState<HelpStatus | 'all'>('all')
   const { data, error, reload } = useFetch(
@@ -61,7 +63,7 @@ export function RequestsTable({ onChanged }: { onChanged: () => Promise<void> })
       >
         {data?.items.map((request) => (
           <TableRow key={request.id}>
-            <TitleCell to={`/help/${request.id}`}>{request.title}</TitleCell>
+            <TitleCell to={`/help/${request.id}`}>{d(request.title)}</TitleCell>
             <TableCell className="max-w-48 whitespace-normal wrap-anywhere">{request.requester.displayName}</TableCell>
             <TableCell>{t(categoryLabel(request.category))}</TableCell>
             <TableCell>
@@ -74,7 +76,7 @@ export function RequestsTable({ onChanged }: { onChanged: () => Promise<void> })
                 <CloseButton
                   kind="request"
                   id={request.id}
-                  about={request.title}
+                  about={d(request.title)}
                   label={t('common.close')}
                   onChanged={refresh}
                 />

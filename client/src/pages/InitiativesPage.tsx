@@ -13,17 +13,20 @@ import { useDebounced } from '@/hooks/useDebounced'
 import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
+import { matchesDemoSearch } from '@/lib/demoText'
 import type { InitiativeListItem } from '@/types'
 
 // Public actions, also for visitors
 export function InitiativesPage() {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim())
   const { data, error, reload } = useFetch(async () => {
-    const { items } = await api.initiatives.list({ q })
+    const isLocal = lang === 'bs' // the server doesn't know the Bosnian demo texts
+    const { items: all } = await api.initiatives.list({ q: isLocal ? '' : q })
+    const items = isLocal ? all.filter((item) => matchesDemoSearch(item, q)) : all
     return { items, isFiltered: q !== '' } // the field may already show something else
-  }, [q])
+  }, [q, lang])
 
   // Visitors get to the form through the login page.
   const proposeButton = (

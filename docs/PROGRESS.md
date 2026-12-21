@@ -384,6 +384,7 @@ This replaces "owner accepts → matched" in A8.1 of the plan.
 
 - `components/layout/LanguagePopup.tsx`: the button next to the menu. It opens by itself on the first visit (`hub.langAsked` in localStorage). The default is English.
 - `lib/measureText.ts`: our English translation of the official measures. The database still holds only the exact Bosnian quotes. A new or edited official measure needs an entry there, or English visitors see the original.
+- `lib/demoText.ts`: the demo data in Bosnian. Show texts of requests, offers, chats and actions with `d(...)` from `useDemoText()`. If you change a text in `seed.js`, change it there too. Texts of real users are never translated.
 - The search on the strategy page now runs in the browser, in both languages. `q` in `/api/strategy` still works, but only on the original texts.
 
 ## All phases are finished
