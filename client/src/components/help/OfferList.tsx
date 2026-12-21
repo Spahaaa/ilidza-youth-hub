@@ -8,9 +8,10 @@ import { Trans, useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 import type { HelpRequestDetail, Offer } from '@/types'
 
-// All offers on a request. The owner decides, an admin can only look.
+// All offers on a request. The owner chooses, and an admin confirms the match (MatchDecision).
 export function OfferList({ request, onChanged }: { request: HelpRequestDetail; onChanged: () => Promise<void> }) {
   const { t } = useI18n()
+  const { awaitsMatch } = request
   const canDecide = request.viewer.isOwner && request.status === 'open'
   return (
     <section>
@@ -25,7 +26,9 @@ export function OfferList({ request, onChanged }: { request: HelpRequestDetail; 
             <OfferItem
               key={offer.id}
               offer={offer}
-              canDecide={canDecide && offer.status === 'pending'}
+              // One volunteer at a time: to choose somebody else, decline the chosen one first.
+              canAccept={canDecide && offer.status === 'pending' && !awaitsMatch}
+              canDecline={canDecide && (offer.status === 'pending' || offer.status === 'chosen')}
               onChanged={onChanged}
             />
           ))}
@@ -37,11 +40,12 @@ export function OfferList({ request, onChanged }: { request: HelpRequestDetail; 
 
 interface OfferItemProps {
   offer: Offer
-  canDecide: boolean
+  canAccept: boolean
+  canDecline: boolean
   onChanged: () => Promise<void>
 }
 
-function OfferItem({ offer, canDecide, onChanged }: OfferItemProps) {
+function OfferItem({ offer, canAccept, canDecline, onChanged }: OfferItemProps) {
   const { t } = useI18n()
   const { formatRelative } = useFormat()
   const name = offer.volunteer.displayName
@@ -80,36 +84,40 @@ function OfferItem({ offer, canDecide, onChanged }: OfferItemProps) {
       >
         {offer.message || t('offers.noMessage')}
       </p>
-      {canDecide && (
+      {(canAccept || canDecline) && (
         <div className="mt-5 flex flex-wrap gap-3">
-          <ConfirmDialog
-            trigger={
-              <SubmitButton type="button" pending={accept.pending} disabled={decline.pending}>
-                {t('offers.accept')}
-              </SubmitButton>
-            }
-            title={t('offers.acceptTitle', { name })}
-            description={t('offers.acceptText')}
-            confirmLabel={t('offers.accept')}
-            onConfirm={() => void accept.run(offer.id)}
-          />
-          <ConfirmDialog
-            trigger={
-              <SubmitButton
-                type="button"
-                variant="outline"
-                pending={decline.pending}
-                disabled={accept.pending}
-              >
-                {t('offers.decline')}
-              </SubmitButton>
-            }
-            title={t('offers.declineTitle', { name })}
-            description={t('offers.declineText')}
-            confirmLabel={t('offers.decline')}
-            destructive
-            onConfirm={() => void decline.run(offer.id)}
-          />
+          {canAccept && (
+            <ConfirmDialog
+              trigger={
+                <SubmitButton type="button" pending={accept.pending} disabled={decline.pending}>
+                  {t('offers.accept')}
+                </SubmitButton>
+              }
+              title={t('offers.acceptTitle', { name })}
+              description={t('offers.acceptText')}
+              confirmLabel={t('offers.accept')}
+              onConfirm={() => void accept.run(offer.id)}
+            />
+          )}
+          {canDecline && (
+            <ConfirmDialog
+              trigger={
+                <SubmitButton
+                  type="button"
+                  variant="outline"
+                  pending={decline.pending}
+                  disabled={accept.pending}
+                >
+                  {t('offers.decline')}
+                </SubmitButton>
+              }
+              title={t('offers.declineTitle', { name })}
+              description={t('offers.declineText')}
+              confirmLabel={t('offers.decline')}
+              destructive
+              onConfirm={() => void decline.run(offer.id)}
+            />
+          )}
         </div>
       )}
     </li>

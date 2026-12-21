@@ -2,11 +2,14 @@ import { forbidden, invalidTransition, notFound } from '../lib/errors.js';
 import { containsPattern } from '../lib/search.js';
 import { nowIso } from '../lib/time.js';
 
-// A request row plus the requester's name and the number of active offers.
+// A request row plus the requester's name, the number of active offers, and whether
+// the owner has chosen a volunteer whom an admin still has to confirm.
 const SELECT_REQUEST = `
   SELECT r.*, u.name AS requester_name,
     (SELECT COUNT(*) FROM volunteer_offers o
-     WHERE o.request_id = r.id AND o.status IN ('pending', 'accepted')) AS offer_count
+     WHERE o.request_id = r.id AND o.status IN ('pending', 'chosen', 'accepted')) AS offer_count,
+    EXISTS (SELECT 1 FROM volunteer_offers o
+     WHERE o.request_id = r.id AND o.status = 'chosen') AS awaits_match
   FROM help_requests r
   JOIN users u ON u.id = r.requester_id`;
 
@@ -207,9 +210,9 @@ function stopRequest(db, id, status, adminNote) {
   })();
 }
 
-// Also used when an offer is accepted: everybody else who was waiting gets declined.
+// Also used when a match is confirmed: everybody else who was waiting gets declined.
 export function declinePendingOffers(db, requestId) {
   db.prepare(
-    "UPDATE volunteer_offers SET status = 'declined', updated_at = ? WHERE request_id = ? AND status = 'pending'",
+    "UPDATE volunteer_offers SET status = 'declined', updated_at = ? WHERE request_id = ? AND status IN ('pending', 'chosen')",
   ).run(nowIso(), requestId);
 }

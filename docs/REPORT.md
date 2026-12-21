@@ -12,7 +12,7 @@ Ilidža Youth Hub is a web app for young people in the municipality of Ilidža (
 
 | Module | What happens | Status |
 |---|---|---|
-| **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
+| **YouthHelp** (`/help`) | Somebody asks for free help, an admin approves the request, volunteers offer, the requester picks one, an admin confirms the match, the two chat, and the requester confirms the hours | Done (Phases 4–7) |
 | **Community Action** (`/actions`) | Propose a local activity, sign up, record who came | Done (Phases 8–9) |
 | **Strategy Tracker** (`/strategy`) | Measures from the official youth strategy, each with a source and an honest status | Done (Phases 10–11, managing measures: Phase 13) |
 | **Impact** (`/impact`) | Live numbers from the database | Done (Phase 12) |
@@ -58,20 +58,22 @@ flowchart LR
 | Services | `server/src/services/` | All business rules and all SQL. They know nothing about HTTP and throw `AppError` |
 | Serializers | `server/src/lib/serializers.js` | The only place where database rows (`created_at`) become JSON (`createdAt`) |
 
-### Request flow: Amina accepts Emir's offer
+### Request flow: the admin confirms Amina's choice
+
+Amina has clicked *Accept* (`POST /api/offers/9/accept`), so Emir's offer is `chosen`. The request is still `open`.
 
 ```mermaid
 sequenceDiagram
-  participant A as Amina's browser
-  participant R as routes/offers.js
+  participant A as Admin's browser
+  participant R as routes/admin.js
   participant O as services/offers.js
   participant H as services/helpRequests.js
   participant D as SQLite
-  A->>R: POST /api/offers/9/accept + cookie hub.sid
-  Note over R: loadUser → requireAuth (401) → parseId (404)
-  R->>O: acceptOffer(db, user, 9)
-  O->>H: getHelpRequest(): may she see it? (404)
-  Note over O: owner? (403) · open and pending? (409)
+  A->>R: POST /api/admin/offers/9/approve + cookie hub.sid
+  Note over R: loadUser → requireAuth (401) → requireAdmin (403) → parseId (404)
+  R->>O: approveMatch(db, admin, 9)
+  O->>H: getHelpRequest(): does it exist? (404)
+  Note over O: request open and offer chosen? (409)
   O->>D: one transaction: offer → accepted,<br/>other offers → declined, request → matched
   O-->>R: request + viewer flags
   R-->>A: 200 HelpRequestDetail
@@ -87,7 +89,8 @@ stateDiagram-v2
   [*] --> pending: user asks
   pending --> open: admin approves
   pending --> rejected: admin rejects (note)
-  open --> matched: owner accepts an offer
+  open --> open: owner chooses a volunteer
+  open --> matched: admin confirms the choice
   matched --> completed: owner or admin confirms the hours
   pending --> cancelled: owner cancels / admin closes
   open --> cancelled: owner cancels / admin closes
@@ -108,7 +111,7 @@ stateDiagram-v2
 
 ### Database
 
-Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `volunteer_offers`, `messages`, `initiatives`, `initiative_participants` and `strategy_measures`. The matched volunteer isn't stored on the request: it is the offer with status `accepted`. The unique index `idx_one_accepted_offer` guarantees that there is at most one.
+Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `volunteer_offers`, `messages`, `initiatives`, `initiative_participants` and `strategy_measures`. The matched volunteer isn't stored on the request: it is the offer with status `accepted`. The unique index `idx_one_accepted_offer` guarantees that there is at most one chosen or accepted offer.
 
 ---
 
@@ -630,6 +633,16 @@ The first problem is the most important one: the project worked on our computer,
 
 **Test results:** the scripts from the earlier phases passed again with the new menu: the whole help story, actions, strategy, admin panel, keyboard and reduced motion. The title and the main button fit on the first screen in 9 window sizes and both languages. axe found no contrast problems. One link ("Selling used books" on "My activity") is 26 px high on phones, which is small but allowed (WCAG AA asks for 24 px).
 
+### After Phase 16: an admin confirms the match
+
+The proposal says that an admin coordinates the match, but the student alone decided. Now:
+- *Accept* gives the offer the new status `chosen`. The request stays open, and there is no chat yet.
+- The admin confirms or refuses it, in the queue of the admin panel or on the page of the request.
+- Until then, the student can decline the chosen volunteer, and the volunteer can withdraw.
+- Impact also shows all requests, offers, approved actions and sign-ups.
+
+The database schema changed. A database from before needs `npm run db:reset`; the server says so when it starts.
+
 ---
 
 ## 4. Decisions log
@@ -647,6 +660,7 @@ The first problem is the most important one: the project worked on our computer,
 | Our own i18n | Small, and TypeScript checks for missing texts | A library such as i18next |
 | `useFetch` and `useMutation` | About 100 lines that the team understands | TanStack Query, Redux |
 | Chat with polling every 5 s | Simple and good enough for the purpose | WebSockets / Socket.io |
+| The student chooses, an admin confirms the match | The student decides who helps, and the admin protects young users (as in the proposal) | Only the student decides, or only the admin |
 | Moderation before publishing | Protects young users and keeps out spam | Publish first, remove later |
 | A menu panel instead of a bar with links (redesign) | Calm pages, and one navigation for all screen sizes | Links that are always visible: faster to reach, but they need a bar |
 | The river as the design idea | Tells the story of one request with the same pictures everywhere | Standard template with icon cards |
@@ -669,17 +683,17 @@ The first problem is the most important one: the project worked on our computer,
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **207 of 207 passed** (Vitest + Supertest, 16 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic:** `npm test` → **215 of 215 passed** (Vitest + Supertest, 22 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
 
 | File | Tests | What it checks |
 |---|---|---|
 | `health.test.js` | 1 | The server answers |
-| `db.test.js` | 11 | Schema, demo data, one accepted offer per request, search letters |
+| `db.test.js` | 12 | Schema, demo data, one accepted offer per request, search letters |
 | `errors.test.js` | 5 | Error format, broken JSON, too large body, no details in 500 errors |
 | `resetDb.test.js` | 2 | `db:reset` works, and refuses while the database is in use |
 | `auth.test.js` | 18 | Register, login, logout, session, rate limit, admin only |
 | `helpRequests.test.js` | 41 | Who sees what, search, edit, cancel, moderation |
-| `offers.test.js` | 25 | Offer, withdraw, accept, decline, complete, and the full story |
+| `offers.test.js` | 32 | Offer, withdraw, choose, confirm, decline, complete, and the full story |
 | `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
 | `initiatives.test.js` | 40 | Visitors, order of the list, moderation, sign-ups, attendance |
 | `strategy.test.js` | 20 | Public reading, filters, admin changes, the honesty rule, safe links |
@@ -697,10 +711,13 @@ The first problem is the most important one: the project worked on our computer,
 ## 6. Defense Q&A
 
 **What happens when I click "Accept"?**
-The client sends `POST /api/offers/:id/accept`. The server checks the login, whether you may see the request, whether you own it, and whether it is still open. Then `acceptOffer()` changes the offer, the other offers and the request in one transaction. See the diagram in section 2.
+The client sends `POST /api/offers/:id/accept`. The server checks the login, whether you may see the request, whether you own it, and whether it is still open. Then `acceptOffer()` marks the offer as `chosen`. The request stays open until an admin confirms: `approveMatch()` changes the offer, the other offers and the request in one transaction. See the diagram in section 2.
+
+**Why does an admin confirm the match?**
+The proposal says that an admin coordinates it. The student still chooses who helps them, and the admin can stop a match that doesn't look safe. The private chat opens only after that.
 
 **What if two people click at the same time?**
-SQLite runs one write at a time, and our database library works synchronously, so the second request sees the result of the first and gets 409. In addition, the index `idx_one_accepted_offer` forbids a second accepted offer.
+SQLite runs one write at a time, and our database library works synchronously, so the second request sees the result of the first and gets 409. In addition, the index `idx_one_accepted_offer` forbids a second chosen or accepted offer.
 
 **Can I get more rights by changing the code in the browser?**
 No. The client only hides buttons. Every rule is checked again on the server.

@@ -62,6 +62,15 @@ test('from asking for help to the number on the Impact page', async ({ browser }
     await expect(amina.getByText('I can practise with you.')).toBeVisible()
     await amina.getByRole('button', { name: 'Accept' }).click()
     await amina.getByRole('alertdialog').getByRole('button', { name: 'Accept' }).click()
+    await expect(amina.getByText('You chose a volunteer.')).toBeVisible()
+    await expect(amina.getByRole('heading', { name: 'Chat with Emir K.' })).toHaveCount(0)
+  })
+
+  await test.step('the admin confirms the match', async () => {
+    await admin.goto('/admin')
+    await admin.getByRole('button', { name: `Confirm match: ${title}` }).click()
+    await expect(admin.getByText('The match is confirmed. They can now chat.')).toBeVisible()
+    await amina.reload()
     await expect(amina.getByRole('heading', { name: 'Chat with Emir K.' })).toBeVisible()
   })
 

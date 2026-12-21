@@ -61,6 +61,7 @@ describe('create', () => {
       adminNote: null,
       requester: { id: ownerUser.id, displayName: 'Amina H.' },
       offerCount: 0,
+      awaitsMatch: false,
       myOffer: null,
       matchedVolunteer: null,
       offers: [],

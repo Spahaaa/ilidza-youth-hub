@@ -37,7 +37,16 @@ export function toOffer(offer) {
   };
 }
 
-// Expects a request row joined with requester_name and offer_count.
+// A chosen offer, with the request it belongs to: what an admin needs to confirm the match.
+export function toChosenOffer(offer) {
+  return {
+    ...toOffer(offer),
+    requestTitle: offer.request_title,
+    requester: toUserSummary({ id: offer.requester_id, name: offer.requester_name }),
+  };
+}
+
+// Expects a request row joined with requester_name, offer_count and awaits_match.
 export function toHelpRequestListItem(request, myOffer = null) {
   return {
     id: request.id,
@@ -48,6 +57,7 @@ export function toHelpRequestListItem(request, myOffer = null) {
     createdAt: request.created_at,
     requester: toUserSummary({ id: request.requester_id, name: request.requester_name }),
     offerCount: request.offer_count,
+    awaitsMatch: request.awaits_match === 1,
     myOffer: myOffer && toOffer(myOffer),
   };
 }

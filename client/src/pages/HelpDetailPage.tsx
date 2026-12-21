@@ -56,8 +56,10 @@ export function HelpDetailPage() {
 }
 
 // One sentence about what happens next, for the people it concerns
-function nextStep({ status, viewer }: HelpRequestDetail): TranslationKey | null {
+function nextStep({ status, viewer, awaitsMatch }: HelpRequestDetail): TranslationKey | null {
   if (status === 'pending') return 'help.pendingHint'
+  if (status === 'open' && viewer.isOwner && awaitsMatch) return 'help.chosenHint'
+  if (status === 'open' && viewer.myOffer?.status === 'chosen') return 'help.chosenVolunteerHint'
   if (status === 'open' && viewer.isOwner) return 'help.openHint'
   if (status === 'matched' && viewer.canWriteChat) return 'help.matchedHint'
   return null
@@ -70,7 +72,8 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
   const { status, viewer } = request
   const hint = nextStep(request)
   const isActive = status === 'pending' || status === 'open' || status === 'matched'
-  const mustDecide = viewer.isOwner && status === 'open' && request.offers.some((offer) => offer.status === 'pending')
+  const mustDecide =
+    viewer.isOwner && status === 'open' && !request.awaitsMatch && request.offers.some((offer) => offer.status === 'pending')
   const seesOffers = (viewer.isOwner || viewer.isAdmin) && (status === 'open' || request.offers.length > 0)
   const chat = <ChatBox key={request.id} request={request} onOutdated={onChanged} />
 

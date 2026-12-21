@@ -57,6 +57,7 @@ describe('with the demo data', () => {
     await admin.post(`/api/admin/help-requests/${id}/approve`);
     const offer = (await emir.post(`/api/help-requests/${id}/offers`).send({})).body;
     await amina.post(`/api/offers/${offer.id}/accept`);
+    await admin.post(`/api/admin/offers/${offer.id}/approve`);
     await amina.post(`/api/help-requests/${id}/complete`).send({ hours: 2 });
 
     expect((await getStats(app)).help).toEqual({

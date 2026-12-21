@@ -32,14 +32,15 @@ CREATE TABLE IF NOT EXISTS volunteer_offers (
   volunteer_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   message       TEXT    NOT NULL DEFAULT '',
   status        TEXT    NOT NULL DEFAULT 'pending'
-                CHECK (status IN ('pending','accepted','declined','withdrawn')),
+                CHECK (status IN ('pending','chosen','accepted','declined','withdrawn')),
   created_at    TEXT    NOT NULL,
   updated_at    TEXT    NOT NULL,
   UNIQUE (request_id, volunteer_id)
 );
--- at most ONE accepted offer per request (enforced by the database)
+-- chosen: the owner picked it and an admin has to confirm. accepted: the admin confirmed.
+-- At most ONE chosen or accepted offer per request (enforced by the database)
 CREATE UNIQUE INDEX IF NOT EXISTS idx_one_accepted_offer
-  ON volunteer_offers(request_id) WHERE status = 'accepted';
+  ON volunteer_offers(request_id) WHERE status IN ('chosen','accepted');
 CREATE INDEX IF NOT EXISTS idx_offers_volunteer ON volunteer_offers(volunteer_id);
 
 CREATE TABLE IF NOT EXISTS messages (

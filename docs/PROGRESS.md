@@ -370,6 +370,16 @@ Wish of the team: a more premium look, with the structure of the GTA VI website 
 - On small screens the river has extra `bend` markers next to the first text and next to each sheet. Without them, water or boats get under the text.
 - Language, login and logout are only in the menu. Browser tests have to open it first ("Open menu").
 
+## After Phase 16: an admin confirms the match
+
+This replaces "owner accepts → matched" in A8.1 of the plan.
+
+- New offer status `chosen`: `acceptOffer` sets it, `approveMatch` turns it into `accepted` and the request into `matched`, `rejectMatch` declines it (`services/offers.js`).
+- `awaitsMatch` in the API says that a volunteer is chosen but not confirmed.
+- `components/admin/MatchButtons.tsx` is used in the queue and on the page of the request.
+- The schema changed. Old databases need `npm run db:reset`.
+- Impact has four more numbers: requests, offers, approved actions and sign-ups.
+
 ## All phases are finished
 
 Open points that need a person:

@@ -15,6 +15,15 @@ export function normalizeText(text) {
     .replace(/đ/g, 'dj');
 }
 
+// CREATE TABLE IF NOT EXISTS doesn't change old tables. Say so at the start,
+// or choosing a volunteer would fail later with an error that nobody understands.
+function checkIsUpToDate(db) {
+  const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'volunteer_offers'").get();
+  if (sql.includes("'chosen'")) return;
+  db.close();
+  throw new Error('The database is from an older version. Run "npm run db:reset" (this deletes its data).');
+}
+
 // Opens the database and creates any missing tables. Use ':memory:' for tests.
 export function openDb(dbPath) {
   const inMemory = dbPath === ':memory:';
@@ -25,5 +34,6 @@ export function openDb(dbPath) {
   db.pragma('foreign_keys = ON');
   db.function('normalize_text', { deterministic: true }, normalizeText);
   db.exec(schema);
+  checkIsUpToDate(db);
   return db;
 }

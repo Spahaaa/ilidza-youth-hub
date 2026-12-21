@@ -2,7 +2,7 @@
 
 export type Role = 'user' | 'admin'
 export type HelpStatus = 'pending' | 'open' | 'matched' | 'completed' | 'rejected' | 'cancelled'
-export type OfferStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn'
+export type OfferStatus = 'pending' | 'chosen' | 'accepted' | 'declined' | 'withdrawn'
 export type InitiativeStatus = 'pending' | 'approved' | 'completed' | 'rejected' | 'cancelled'
 export type StrategyStatus = 'not_verified' | 'planned' | 'in_progress' | 'implemented'
 export type Category = 'cv_career' | 'tutoring' | 'interview' | 'digital_skills' | 'other'
@@ -47,6 +47,12 @@ export interface Offer {
   updatedAt: string
 }
 
+// A volunteer whom the owner has chosen. An admin has to confirm the match.
+export interface ChosenOffer extends Offer {
+  requestTitle: string
+  requester: UserSummary
+}
+
 export interface HelpRequestListItem {
   id: number
   title: string
@@ -56,6 +62,7 @@ export interface HelpRequestListItem {
   createdAt: string
   requester: UserSummary
   offerCount: number
+  awaitsMatch: boolean // a volunteer is chosen, but not confirmed yet
   myOffer: Offer | null
 }
 

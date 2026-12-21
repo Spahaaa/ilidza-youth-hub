@@ -1,4 +1,14 @@
-import { CalendarCheck, Clock, HandHeart, HeartHandshake, UsersRound } from 'lucide-react'
+import {
+  CalendarCheck,
+  CalendarDays,
+  Clock,
+  HandHeart,
+  HeartHandshake,
+  MessageCircleQuestion,
+  MessagesSquare,
+  UserRoundPlus,
+  UsersRound,
+} from 'lucide-react'
 import { Link } from 'react-router'
 import { CountUp } from '@/components/common/CountUp'
 import { ErrorState } from '@/components/common/ErrorState'
@@ -74,6 +84,18 @@ function People({ stats: { help, initiatives } }: { stats: Stats }) {
           icon={UsersRound}
           value={<CountUp value={initiatives.attended} />}
           label={t('impact.attendance')}
+        />
+        <StatCard
+          icon={MessageCircleQuestion}
+          value={<CountUp value={help.total} />}
+          label={t('impact.requests')}
+        />
+        <StatCard icon={MessagesSquare} value={<CountUp value={help.offers} />} label={t('impact.offers')} />
+        <StatCard icon={CalendarDays} value={<CountUp value={initiatives.total} />} label={t('impact.actions')} />
+        <StatCard
+          icon={UserRoundPlus}
+          value={<CountUp value={initiatives.participants} />}
+          label={t('impact.signUps')}
         />
       </div>
       <div className="mt-5">

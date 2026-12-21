@@ -77,7 +77,7 @@ export function MyOffer({ offer, onChanged }: { offer: Offer; onChanged: () => P
       <p className="max-h-60 overflow-y-auto whitespace-pre-wrap wrap-anywhere text-muted-foreground">
         {offer.message || t('offers.noMessage')}
       </p>
-      {offer.status === 'pending' && (
+      {(offer.status === 'pending' || offer.status === 'chosen') && (
         <ConfirmDialog
           trigger={
             <SubmitButton type="button" variant="outline" className="w-full" pending={withdraw.pending}>

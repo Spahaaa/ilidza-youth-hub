@@ -27,9 +27,10 @@ const TABS = [
 // What is waiting, and the numbers on the tabs. The waiting items are loaded separately,
 // so they are never missing just because there are more than 100 newer ones.
 async function loadOverview() {
-  const [pendingRequests, pendingInitiatives, requests, initiatives, measures, users] = await Promise.all([
+  const [pendingRequests, pendingInitiatives, matches, requests, initiatives, measures, users] = await Promise.all([
     api.help.list({ scope: 'all', status: 'pending' }),
     api.initiatives.list({ scope: 'all', status: 'pending' }),
+    api.admin.matches(),
     api.help.list({ scope: 'all' }),
     api.initiatives.list({ scope: 'all' }),
     api.strategy.list(),
@@ -38,8 +39,9 @@ async function loadOverview() {
   return {
     requests: pendingRequests.items,
     initiatives: pendingInitiatives.items,
+    matches: matches.items,
     counts: {
-      pending: pendingRequests.items.length + pendingInitiatives.items.length,
+      pending: pendingRequests.items.length + pendingInitiatives.items.length + matches.items.length,
       requests: requests.items.length,
       actions: initiatives.items.length,
       strategy: measures.items.length,
@@ -74,7 +76,12 @@ export function AdminPage() {
           ) : !data ? (
             <LoadingState variant="detail" />
           ) : (
-            <ModerationQueue requests={data.requests} initiatives={data.initiatives} onChanged={reload} />
+            <ModerationQueue
+              requests={data.requests}
+              initiatives={data.initiatives}
+              matches={data.matches}
+              onChanged={reload}
+            />
           )}
         </TabsContent>
         <TabsContent value="requests">

@@ -1,5 +1,9 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import Database from 'better-sqlite3';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { normalizeText } from '../src/db/connection.js';
+import { normalizeText, openDb } from '../src/db/connection.js';
 import { nowIso } from '../src/lib/time.js';
 import { createUser, makeTestApp } from './helpers.js';
 
@@ -45,6 +49,14 @@ describe('schema', () => {
       'INSERT INTO messages (request_id, sender_id, body, created_at) VALUES (999, 999, ?, ?)',
     );
     expect(() => insert.run('Hello', nowIso())).toThrow(/FOREIGN KEY/);
+  });
+
+  test('explains what to do with a database from an older version', () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hub-')), 'old.db');
+    const old = new Database(file);
+    old.exec("CREATE TABLE volunteer_offers (id INTEGER, request_id INTEGER, volunteer_id INTEGER, status TEXT)");
+    old.close();
+    expect(() => openDb(file)).toThrow(/db:reset/);
   });
 
   test('allows only one accepted offer per request', () => {

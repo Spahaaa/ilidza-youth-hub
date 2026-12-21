@@ -22,18 +22,19 @@ interface Item {
 
 async function load(user: CurrentUser) {
   const isAdmin = user.role === 'admin'
-  const [mine, volunteering, initiatives, waitingRequests, waitingInitiatives] = await Promise.all([
+  const [mine, volunteering, initiatives, waitingRequests, waitingInitiatives, matches] = await Promise.all([
     api.help.list({ scope: 'mine' }),
     api.help.list({ scope: 'volunteering' }),
     api.initiatives.list({ scope: 'mine' }),
     isAdmin ? api.help.list({ scope: 'all', status: 'pending' }) : { items: [] },
     isAdmin ? api.initiatives.list({ scope: 'all', status: 'pending' }) : { items: [] },
+    isAdmin ? api.admin.matches() : { items: [] },
   ])
   return {
     mine: mine.items,
     helping: volunteering.items.filter((request) => request.myOffer?.status === 'accepted'),
     initiatives: initiatives.items,
-    toApprove: waitingRequests.items.length + waitingInitiatives.items.length,
+    toApprove: waitingRequests.items.length + waitingInitiatives.items.length + matches.items.length,
   }
 }
 
@@ -53,7 +54,7 @@ export function MyOverview({ user }: { user: CurrentUser }) {
         ? [{ to: '/admin', what: t('overview.approve'), title: t('overview.toApprove', { count: toApprove }), urgent: true }]
         : []),
       ...mine
-        .filter((item) => item.status === 'open' && item.offerCount > 0)
+        .filter((item) => item.status === 'open' && item.offerCount > 0 && !item.awaitsMatch)
         .map((item) => ({
           to: request(item.id),
           what: t('overview.decide', { count: item.offerCount }),
@@ -72,6 +73,9 @@ export function MyOverview({ user }: { user: CurrentUser }) {
       ...mine
         .filter((item) => item.status === 'open' && item.offerCount === 0)
         .map((item) => ({ to: request(item.id), what: t('help.noOffersYet'), title: item.title })),
+      ...mine
+        .filter((item) => item.status === 'open' && item.awaitsMatch)
+        .map((item) => ({ to: request(item.id), what: t('overview.matchInReview'), title: item.title })),
       ...mine
         .filter((item) => item.status === 'pending')
         .map((item) => ({ to: request(item.id), what: t('overview.inReview'), title: item.title })),

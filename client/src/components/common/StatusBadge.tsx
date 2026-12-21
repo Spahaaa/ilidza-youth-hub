@@ -11,6 +11,7 @@ const statusColor: Record<StatusProps['status'], keyof typeof tones> = {
   open: 'teal',
   approved: 'teal',
   matched: 'blue',
+  chosen: 'blue',
   accepted: 'green',
   completed: 'green',
   rejected: 'gray',

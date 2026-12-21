@@ -60,12 +60,13 @@ Run `npm run demo`. Open three browser profiles next to each other: **Amina** (s
 2. **Amina:** *Ask for help* → "Help preparing for a job interview". The status is *Pending*: nobody else can see it yet.
 3. **Admin:** menu → *Admin panel* → *Approve*.
 4. **Emir:** *Help* → open the new request → write a message → *I want to help*.
-5. **Amina:** click into the window, the offer is there → *Accept*. The chat opens, without any phone numbers or emails.
-6. Write a message in each direction. It arrives within about 5 seconds.
-7. **Amina:** *Mark as completed* → 1.5 hours.
-8. *Impact*: the numbers went up.
-9. *Actions*: sign up for the CV workshop as Amina. Then show the river clean-up with its attendance.
-10. *Strategy*: filter by "Not verified" and open a source. 6 measures are quoted from the official document, 2 are marked as invented samples.
+5. **Amina:** click into the window, the offer is there → *Accept*. The chat isn't open yet.
+6. **Admin:** *Admin panel* → *Confirm match*. The chat opens for Amina and Emir, without any phone numbers or emails.
+7. Write a message in each direction. It arrives within about 5 seconds.
+8. **Amina:** *Mark as completed* → 1.5 hours.
+9. *Impact*: the numbers went up.
+10. *Actions*: sign up for the CV workshop as Amina. Then show the river clean-up with its attendance.
+11. *Strategy*: filter by "Not verified" and open a source. 6 measures are quoted from the official document, 2 are marked as invented samples.
 
 New offers and status changes appear when you click into a window. Only the chat updates by itself.
 
@@ -106,7 +107,8 @@ All addresses start with `/api`. Errors always look like `{ "error": { "code", "
 | `POST /help-requests/:id/cancel` | owner | Cancel |
 | `POST /help-requests/:id/complete` | owner, admin | Confirm, with the hours |
 | `POST /help-requests/:id/offers` | logged in | Offer help |
-| `POST /offers/:id/accept`, `/decline` | owner of the request | Decide about an offer |
+| `POST /offers/:id/accept`, `/decline` | owner of the request | Choose a volunteer, or decline |
+| `GET /admin/matches`, `POST /admin/offers/:id/approve`, `/reject` | admin | Confirm or refuse a match |
 | `POST /offers/:id/withdraw` | the volunteer | Take the offer back |
 | `GET /help-requests/:id/messages?after=` | the two people, admin | Read the chat |
 | `POST /help-requests/:id/messages` | the two people | Write a message |

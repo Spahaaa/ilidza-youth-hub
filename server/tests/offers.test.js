@@ -25,6 +25,7 @@ const addRequest = (status = 'open') => createRequestRow(db, users.amina.id, { s
 const addOffer = (requestId, who, status) => createOfferRow(db, requestId, users[who].id, status);
 const offer = (who, requestId, body) => as[who].post(`${URL}/${requestId}/offers`).send(body);
 const decide = (who, offerId, action) => as[who].post(`/api/offers/${offerId}/${action}`);
+const review = (offerId, action, who = 'admin') => as[who].post(`/api/admin/offers/${offerId}/${action}`);
 const detail = async (who, requestId) => (await as[who].get(`${URL}/${requestId}`)).body;
 const complete = (who, requestId, hours) => as[who].post(`${URL}/${requestId}/complete`).send({ hours });
 const code = (res) => res.body.error?.code;
@@ -76,7 +77,7 @@ describe('offering help', () => {
     expect(code(res)).toBe('CANNOT_OFFER_OWN_REQUEST');
   });
 
-  test.each(['pending', 'accepted', 'declined'])('is not possible again after a %s offer', async (status) => {
+  test.each(['pending', 'chosen', 'accepted', 'declined'])('is not possible again after a %s offer', async (status) => {
     const id = addRequest();
     addOffer(id, 'emir', status);
     const res = await offer('emir', id, {});
@@ -117,12 +118,13 @@ describe('withdrawing', () => {
     expect(second.body).toMatchObject({ id: first.id, status: 'pending', message: 'Second message' });
   });
 
-  test('is only for the volunteer, and only while the offer is pending', async () => {
+  test('is only for the volunteer, and only until the match is confirmed', async () => {
     const id = addRequest();
     const offerId = addOffer(id, 'emir');
     expect((await decide('lejla', offerId, 'withdraw')).status).toBe(403);
     expect((await decide('amina', offerId, 'withdraw')).status).toBe(403);
     await decide('amina', offerId, 'accept');
+    await review(offerId, 'approve');
     expect((await decide('emir', offerId, 'withdraw')).status).toBe(409);
     expect((await decide('lejla', offerId, 'withdraw')).status).toBe(404); // not visible anymore
   });
@@ -151,13 +153,102 @@ describe('choosing a volunteer', () => {
     expect((await detail('amina', id)).offers.map((o) => o.id)).toEqual([emirs, lejlas]);
   });
 
-  test('accepting matches the request and declines the others', async () => {
+  test('accepting only chooses the volunteer: nothing is matched before an admin confirms', async () => {
+    const id = addRequest();
+    const emirs = addOffer(id, 'emir');
+    const lejlas = addOffer(id, 'lejla');
+    const res = await decide('amina', emirs, 'accept');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      status: 'open',
+      awaitsMatch: true,
+      matchedVolunteer: null,
+      offerCount: 2,
+      viewer: { canReadChat: false, canWriteChat: false },
+    });
+    expect((await as.emir.get(`${URL}/${id}/messages`)).status).toBe(403);
+    expect((await detail('lejla', id)).viewer.myOffer.status).toBe('pending');
+    // one at a time
+    expect((await decide('amina', emirs, 'accept')).status).toBe(409);
+    expect((await decide('amina', lejlas, 'accept')).status).toBe(409);
+  });
+
+  test('the owner can change their mind, and the chosen volunteer can withdraw', async () => {
+    const id = addRequest();
+    const emirs = addOffer(id, 'emir');
+    const lejlas = addOffer(id, 'lejla');
+    await decide('amina', emirs, 'accept');
+    expect((await decide('amina', emirs, 'decline')).body.status).toBe('declined');
+    expect((await decide('amina', lejlas, 'accept')).status).toBe(200);
+    expect((await decide('lejla', lejlas, 'withdraw')).body.status).toBe('withdrawn');
+    expect(await detail('amina', id)).toMatchObject({ status: 'open', awaitsMatch: false });
+    expect((await review(lejlas, 'approve')).status).toBe(409);
+  });
+
+  test('cancelling the request also declines the chosen volunteer', async () => {
+    const id = addRequest();
+    const emirs = addOffer(id, 'emir');
+    await decide('amina', emirs, 'accept');
+    const res = await as.amina.post(`${URL}/${id}/cancel`);
+    expect(res.body).toMatchObject({ status: 'cancelled', offers: [{ status: 'declined' }] });
+    expect((await review(emirs, 'approve')).status).toBe(409);
+  });
+});
+
+describe('confirming a match', () => {
+  test('only an admin can do it, and only for a chosen volunteer', async () => {
+    const offerId = addOffer(addRequest(), 'emir');
+    expect((await review(offerId, 'approve')).status).toBe(409);
+    expect((await review(offerId, 'reject')).status).toBe(409);
+    await decide('amina', offerId, 'accept');
+    for (const who of ['amina', 'emir', 'lejla']) {
+      expect((await review(offerId, 'approve', who)).status, who).toBe(403);
+      expect((await review(offerId, 'reject', who)).status, who).toBe(403);
+      expect((await as[who].get('/api/admin/matches')).status, who).toBe(403);
+    }
+    expect((await request(app).post(`/api/admin/offers/${offerId}/approve`)).status).toBe(401);
+    expect((await review(9999, 'approve')).status).toBe(404);
+  });
+
+  test('the admin sees who would help whom', async () => {
+    const id = addRequest();
+    const offerId = addOffer(id, 'emir');
+    addOffer(id, 'lejla');
+    await decide('amina', offerId, 'accept');
+    const { items } = (await as.admin.get('/api/admin/matches')).body;
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      id: offerId,
+      requestId: id,
+      status: 'chosen',
+      requestTitle: 'Help with math homework',
+      requester: { displayName: 'Amina H.' },
+      volunteer: { displayName: 'Emir K.' },
+    });
+    await review(offerId, 'approve');
+    expect((await as.admin.get('/api/admin/matches')).body.items).toEqual([]);
+  });
+
+  test('refusing keeps the request open for somebody else', async () => {
+    const id = addRequest();
+    const emirs = addOffer(id, 'emir');
+    const lejlas = addOffer(id, 'lejla');
+    await decide('amina', emirs, 'accept');
+    const res = await review(emirs, 'reject');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ status: 'open', awaitsMatch: false, matchedVolunteer: null });
+    await decide('amina', lejlas, 'accept');
+    expect((await review(lejlas, 'approve')).body.matchedVolunteer.displayName).toBe('Lejla M.');
+  });
+
+  test('confirming matches the request and declines the others', async () => {
     const id = addRequest();
     const emirs = addOffer(id, 'emir');
     const lejlas = addOffer(id, 'lejla');
     addOffer(id, 'sara', 'withdrawn');
 
-    const res = await decide('amina', emirs, 'accept');
+    await decide('amina', emirs, 'accept');
+    const res = await review(emirs, 'approve');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
       status: 'matched',
@@ -172,19 +263,19 @@ describe('choosing a volunteer', () => {
     expect(code(again)).toBe('INVALID_TRANSITION');
   });
 
-  test('if one step of accepting fails, nothing is saved', async () => {
+  test('if one step of confirming fails, nothing is saved', async () => {
     const id = addRequest();
-    const offerId = addOffer(id, 'emir');
+    const offerId = addOffer(id, 'emir', 'chosen');
     db.exec(`CREATE TEMP TRIGGER fail_match BEFORE UPDATE ON help_requests
              BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
     const log = console.error;
     console.error = () => {}; // the server logs the 500 on purpose
-    const res = await decide('amina', offerId, 'accept');
+    const res = await review(offerId, 'approve');
     console.error = log;
     db.exec('DROP TRIGGER fail_match');
 
     expect(res.status).toBe(500);
-    expect(await detail('amina', id)).toMatchObject({ status: 'open', offers: [{ status: 'pending' }] });
+    expect(await detail('amina', id)).toMatchObject({ status: 'open', offers: [{ status: 'chosen' }] });
   });
 
   test('only the owner can accept or decline', async () => {
@@ -260,7 +351,9 @@ describe('completing', () => {
 describe('cancelling a matched request', () => {
   test('keeps the accepted offer, and the volunteer can still open it', async () => {
     const id = addRequest();
-    await decide('amina', addOffer(id, 'emir'), 'accept');
+    const offerId = addOffer(id, 'emir');
+    await decide('amina', offerId, 'accept');
+    await review(offerId, 'approve');
     const res = await as.amina.post(`${URL}/${id}/cancel`);
     expect(res.body).toMatchObject({ status: 'cancelled', offers: [{ status: 'accepted' }] });
     expect(await detail('emir', id)).toMatchObject({ status: 'cancelled', viewer: { isMatchedVolunteer: true } });
@@ -300,6 +393,7 @@ test('the full story, using only the API', async () => {
   expect((await detail('amina', id)).offerCount).toBe(2);
 
   await decide('amina', emirs.id, 'accept');
+  await review(emirs.id, 'approve');
   expect((await detail('lejla', id)).viewer.myOffer.status).toBe('declined');
   expect((await as.sara.get(URL)).body.items).toEqual([]); // no longer on the board
 

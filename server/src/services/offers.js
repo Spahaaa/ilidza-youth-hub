@@ -7,6 +7,9 @@ const SELECT_OFFER = `
   FROM volunteer_offers o
   JOIN users u ON u.id = o.volunteer_id`;
 
+// Not decided yet: neither by the owner (pending) nor by an admin (chosen)
+const WAITING = ['pending', 'chosen'];
+
 function getOffer(db, id) {
   return db.prepare(`${SELECT_OFFER} WHERE o.id = ?`).get(id);
 }
@@ -57,7 +60,7 @@ export function createOffer(db, user, requestId, message) {
 export function withdrawOffer(db, user, offerId) {
   const { offer } = getOfferWithRequest(db, user, offerId);
   if (offer.volunteer_id !== user.id) throw forbidden();
-  if (offer.status !== 'pending') throw invalidTransition();
+  if (!WAITING.includes(offer.status)) throw invalidTransition();
 
   setOfferStatus(db, offerId, 'withdrawn');
   return getOffer(db, offerId);
@@ -65,18 +68,13 @@ export function withdrawOffer(db, user, offerId) {
 
 // --- Actions of the person who asked for help ---
 
-// Matches the request with this volunteer and declines everybody else who was waiting.
-// All in one transaction: the request can never end up matched without a volunteer.
+// Chooses this volunteer. The request stays open until an admin confirms the match.
 export function acceptOffer(db, user, offerId) {
-  const { request } = getOfferToDecide(db, user, offerId);
-  db.transaction(() => {
-    setOfferStatus(db, offerId, 'accepted');
-    declinePendingOffers(db, request.id);
-    db.prepare("UPDATE help_requests SET status = 'matched', updated_at = ? WHERE id = ?").run(
-      nowIso(),
-      request.id,
-    );
-  })();
+  const { offer, request } = getOfferToDecide(db, user, offerId);
+  // Only one at a time. To choose somebody else, the owner declines the first one.
+  if (offer.status !== 'pending' || request.awaits_match) throw invalidTransition();
+
+  setOfferStatus(db, offerId, 'chosen');
   return getHelpRequest(db, user, request.id);
 }
 
@@ -90,6 +88,52 @@ export function declineOffer(db, user, offerId) {
 function getOfferToDecide(db, user, offerId) {
   const { offer, request, viewer } = getOfferWithRequest(db, user, offerId);
   if (!viewer.isOwner) throw forbidden();
-  if (request.status !== 'open' || offer.status !== 'pending') throw invalidTransition();
+  if (request.status !== 'open' || !WAITING.includes(offer.status)) throw invalidTransition();
+  return { offer, request };
+}
+
+// --- Actions of the admin (the routes let only admins through) ---
+
+// The matches that wait for confirmation, the oldest first.
+export function listChosenOffers(db) {
+  return db
+    .prepare(
+      `SELECT o.*, u.name AS volunteer_name, r.title AS request_title,
+         r.requester_id, owner.name AS requester_name
+       FROM volunteer_offers o
+       JOIN users u ON u.id = o.volunteer_id
+       JOIN help_requests r ON r.id = o.request_id
+       JOIN users owner ON owner.id = r.requester_id
+       WHERE o.status = 'chosen' AND r.status = 'open'
+       ORDER BY o.updated_at, o.id`,
+    )
+    .all();
+}
+
+// Matches the request with the chosen volunteer and declines everybody else who was waiting.
+// All in one transaction: the request can never end up matched without a volunteer.
+export function approveMatch(db, admin, offerId) {
+  const { request } = getChosenOffer(db, admin, offerId);
+  db.transaction(() => {
+    setOfferStatus(db, offerId, 'accepted');
+    declinePendingOffers(db, request.id);
+    db.prepare("UPDATE help_requests SET status = 'matched', updated_at = ? WHERE id = ?").run(
+      nowIso(),
+      request.id,
+    );
+  })();
+  return getHelpRequest(db, admin, request.id);
+}
+
+// The request stays open, and the owner can choose somebody else.
+export function rejectMatch(db, admin, offerId) {
+  const { request } = getChosenOffer(db, admin, offerId);
+  setOfferStatus(db, offerId, 'declined');
+  return getHelpRequest(db, admin, request.id);
+}
+
+function getChosenOffer(db, admin, offerId) {
+  const { offer, request } = getOfferWithRequest(db, admin, offerId);
+  if (request.status !== 'open' || offer.status !== 'chosen') throw invalidTransition();
   return { offer, request };
 }

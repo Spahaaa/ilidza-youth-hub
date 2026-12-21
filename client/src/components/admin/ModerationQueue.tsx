@@ -5,24 +5,35 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { categoryLabel } from '@/lib/labels'
-import type { HelpRequestListItem, InitiativeListItem } from '@/types'
+import type { ChosenOffer, HelpRequestListItem, InitiativeListItem } from '@/types'
+import { MatchButtons } from './MatchButtons'
 import { ApproveButton, RejectButton } from './ModerationButtons'
 
 interface ModerationQueueProps {
   requests: HelpRequestListItem[]
   initiatives: InitiativeListItem[]
+  matches: ChosenOffer[]
   onChanged: () => Promise<void>
 }
 
 // Everything that waits for a decision, with the full text, so nobody has to open each page.
-export function ModerationQueue({ requests, initiatives, onChanged }: ModerationQueueProps) {
+export function ModerationQueue({ requests, initiatives, matches, onChanged }: ModerationQueueProps) {
   const { t } = useI18n()
   const { formatDateTime } = useFormat()
-  if (requests.length + initiatives.length === 0) {
+  if (requests.length + initiatives.length + matches.length === 0) {
     return <EmptyState icon={CircleCheck} title={t('admin.queueEmptyTitle')} text={t('admin.queueEmptyText')} />
   }
   return (
     <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-8">
+      {matches.length > 0 && (
+        <div className="lg:col-span-2">
+          <Queue title={t('admin.matches')} isEmpty={false}>
+            {matches.map((match) => (
+              <MatchItem key={match.id} match={match} onChanged={onChanged} />
+            ))}
+          </Queue>
+        </div>
+      )}
       <Queue title={t('admin.requests')} isEmpty={requests.length === 0}>
         {requests.map((request) => (
           <QueueItem
@@ -72,6 +83,34 @@ function Queue({ title, isEmpty, children }: { title: string; isEmpty: boolean; 
         <ul className="mt-4 space-y-4">{children}</ul>
       )}
     </section>
+  )
+}
+
+// A volunteer whom somebody has chosen: who helps whom, and with what.
+function MatchItem({ match, onChanged }: { match: ChosenOffer; onChanged: () => Promise<void> }) {
+  const { t } = useI18n()
+  const { formatRelative } = useFormat()
+  const { id, requestId, requestTitle, requester, volunteer, message, updatedAt } = match
+  return (
+    <li className="rounded-2xl border bg-card p-5 shadow-sm">
+      <p className="text-sm wrap-anywhere">
+        <span className="font-semibold">
+          {t('admin.matchPeople', { requester: requester.displayName, volunteer: volunteer.displayName })}
+        </span>
+        <span className="text-muted-foreground"> · {formatRelative(updatedAt)}</span>
+      </p>
+      <h3 className="mt-2 text-xl leading-snug wrap-anywhere">
+        <Link to={`/help/${requestId}`} className="underline-offset-4 hover:underline">
+          {requestTitle}
+        </Link>
+      </h3>
+      <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-muted-foreground">
+        {message || t('offers.noMessage')}
+      </p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <MatchButtons offerId={id} about={requestTitle} onChanged={onChanged} />
+      </div>
+    </li>
   )
 }
 

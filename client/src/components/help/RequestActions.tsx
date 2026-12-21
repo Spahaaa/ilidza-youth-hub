@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ApproveButton, CloseButton, RejectButton } from '@/components/admin/ModerationButtons'
+import { MatchButtons } from '@/components/admin/MatchButtons'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { SubmitButton } from '@/components/common/SubmitButton'
 import { Button } from '@/components/ui/button'
@@ -85,6 +86,7 @@ function EditDialog({ request, onChanged }: ActionsProps) {
 export function AdminActions({ request, onChanged }: ActionsProps) {
   const { t } = useI18n()
   const { id, status, viewer } = request
+  const chosen = status === 'open' ? request.offers.find((offer) => offer.status === 'chosen') : undefined
   return (
     <section className="grid gap-3 rounded-2xl bg-deep p-5 text-white shadow-sm **:data-[variant=outline]:text-foreground">
       <h2 className="text-lg">{t('admin.boxTitle')}</h2>
@@ -97,6 +99,16 @@ export function AdminActions({ request, onChanged }: ActionsProps) {
             className="bg-accent text-accent-foreground hover:bg-white"
           />
           <RejectButton kind="request" id={id} onChanged={onChanged} />
+        </>
+      )}
+      {chosen && (
+        <>
+          <p className="wrap-anywhere">{t('admin.matchText', { name: chosen.volunteer.displayName })}</p>
+          <MatchButtons
+            offerId={chosen.id}
+            onChanged={onChanged}
+            className="bg-accent text-accent-foreground hover:bg-white"
+          />
         </>
       )}
       {viewer.canComplete && !viewer.isOwner && <CompleteDialog requestId={id} onChanged={onChanged} />}

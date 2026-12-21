@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  toChosenOffer,
   toCurrentUser,
   toHelpRequestDetail,
   toInitiativeDetail,
@@ -13,6 +14,7 @@ import {
   rejectHelpRequest,
 } from '../services/helpRequests.js';
 import { approveInitiative, closeInitiative, rejectInitiative } from '../services/initiatives.js';
+import { approveMatch, listChosenOffers, rejectMatch } from '../services/offers.js';
 import { createMeasure, deleteMeasure, updateMeasure } from '../services/strategy.js';
 import { listUsers } from '../services/users.js';
 import {
@@ -48,6 +50,20 @@ export function adminRoutes(db) {
   router.post('/help-requests/:id/close', validate(noteSchema), (req, res) => {
     const closed = closeHelpRequest(db, req.user, req.params.id, req.valid.note);
     res.json(toHelpRequestDetail(closed));
+  });
+
+  // --- Matches: the owner has chosen a volunteer, and an admin confirms it ---
+
+  router.get('/matches', (req, res) => {
+    res.json({ items: listChosenOffers(db).map(toChosenOffer) });
+  });
+
+  router.post('/offers/:id/approve', (req, res) => {
+    res.json(toHelpRequestDetail(approveMatch(db, req.user, req.params.id)));
+  });
+
+  router.post('/offers/:id/reject', (req, res) => {
+    res.json(toHelpRequestDetail(rejectMatch(db, req.user, req.params.id)));
   });
 
   router.post('/initiatives/:id/approve', (req, res) => {

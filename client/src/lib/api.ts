@@ -1,6 +1,7 @@
 import type {
   AdminUser,
   AttendanceEntry,
+  ChosenOffer,
   CurrentUser,
   FieldErrors,
   HelpRequestDetail,
@@ -136,6 +137,11 @@ export const api = {
       request<HelpRequestDetail>('POST', `/admin/help-requests/${id}/reject`, { note }),
     closeHelp: (id: number, note: string) =>
       request<HelpRequestDetail>('POST', `/admin/help-requests/${id}/close`, { note }),
+    matches: () => request<Items<ChosenOffer>>('GET', '/admin/matches'),
+    approveMatch: (offerId: number) =>
+      request<HelpRequestDetail>('POST', `/admin/offers/${offerId}/approve`),
+    rejectMatch: (offerId: number) =>
+      request<HelpRequestDetail>('POST', `/admin/offers/${offerId}/reject`),
     approveInitiative: (id: number) =>
       request<InitiativeDetail>('POST', `/admin/initiatives/${id}/approve`),
     rejectInitiative: (id: number, note: string) =>

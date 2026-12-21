@@ -6,10 +6,11 @@ import { CHANGED_EVENT } from '@/hooks/useMutation'
 import { api } from '@/lib/api'
 import type { HelpRequestListItem } from '@/types'
 
-// Offers that wait for an answer. On an open request, every counted offer is still waiting.
+// Offers that wait for an answer. On an open request, every counted offer is still waiting,
+// unless the owner has already chosen somebody.
 export const countWaitingOffers = (myRequests: HelpRequestListItem[]) =>
   myRequests
-    .filter((request) => request.status === 'open')
+    .filter((request) => request.status === 'open' && !request.awaitsMatch)
     .reduce((sum, request) => sum + request.offerCount, 0)
 
 // The number in the main menu. It is loaded again on every page, after every change

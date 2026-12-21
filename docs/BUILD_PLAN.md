@@ -483,6 +483,8 @@ Every status change goes through a service function that (1) loads the row, (2) 
 
 ### A8.1 Help request
 
+> **Changed after Phase 16:** when the owner accepts, the offer becomes `chosen` and the request stays `open`. It becomes `matched` when an admin confirms (`POST /api/admin/offers/:id/approve`). See PROGRESS.md.
+
 ```
             admin approve            owner accepts an offer          owner/admin complete(hours)
  pending ─────────────────► open ─────────────────────────► matched ─────────────────────────► completed
