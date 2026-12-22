@@ -9,6 +9,7 @@ import { fieldErrorText } from '@/lib/errorText'
 import { CATEGORIES, categoryLabel } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 import type { HelpRequestDetail, HelpRequestInput } from '@/types'
+import { AnonymousField } from './AnonymousField'
 import { CategoryIcon } from './CategoryIcon'
 
 const MAX_DESCRIPTION = 2000
@@ -28,6 +29,7 @@ export function RequestForm({ initial, submitLabel, note, save, onSaved, onOutda
   const [title, setTitle] = useState(initial?.title ?? '')
   const [category, setCategory] = useState(initial?.category)
   const [description, setDescription] = useState(initial?.description ?? '')
+  const [isAnonymous, setIsAnonymous] = useState(initial?.isAnonymous ?? false)
   const submit = useMutation(save, onSaved, onOutdated)
   const { fields } = submit
   const length = description.trim().length
@@ -39,7 +41,7 @@ export function RequestForm({ initial, submitLabel, note, save, onSaved, onOutda
       onSubmit={(event) => {
         event.preventDefault()
         // Without a category the server answers "required", which appears under the cards.
-        void submit.run({ title, category, description } as HelpRequestInput)
+        void submit.run({ title, category, description, isAnonymous } as HelpRequestInput)
       }}
     >
       <fieldset aria-describedby={fields.category ? 'category-message' : undefined}>
@@ -102,6 +104,8 @@ export function RequestForm({ initial, submitLabel, note, save, onSaved, onOutda
           </>
         )}
       </FormField>
+
+      <AnonymousField checked={isAnonymous} onChange={setIsAnonymous} />
 
       <div className="flex flex-col gap-4 sm:flex-row-reverse sm:items-center sm:justify-between">
         <SubmitButton size="lg" pending={submit.pending}>

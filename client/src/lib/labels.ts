@@ -5,6 +5,8 @@ import type {
   HelpStatus,
   InitiativeStatus,
   OfferStatus,
+  OpportunityKind,
+  PostStatus,
   StrategyStatus,
 } from '@/types'
 
@@ -14,6 +16,7 @@ export type StatusProps =
   | { kind: 'help'; status: HelpStatus }
   | { kind: 'offer'; status: OfferStatus }
   | { kind: 'initiative'; status: InitiativeStatus }
+  | { kind: 'post'; status: PostStatus }
   | { kind: 'strategy'; status: StrategyStatus }
 
 export const CATEGORIES: Category[] = [
@@ -53,6 +56,9 @@ export const STRATEGY_STATUSES: StrategyStatus[] = [
   'implemented',
 ]
 
+export const OPPORTUNITY_KINDS: OpportunityKind[] = ['scholarship', 'internship', 'training', 'competition', 'other']
+
+export const opportunityLabel = (kind: OpportunityKind): TranslationKey => `opportunityKind.${kind}`
 export const categoryLabel = (category: Category): TranslationKey => `category.${category}`
 export const areaLabel = (area: Area): TranslationKey => `area.${area}`
 
@@ -64,6 +70,8 @@ export function statusLabel(props: StatusProps): TranslationKey {
       return `offerStatus.${props.status}`
     case 'initiative':
       return `initiativeStatus.${props.status}`
+    case 'post':
+      return `postStatus.${props.status}`
     case 'strategy':
       return `strategyStatus.${props.status}`
   }

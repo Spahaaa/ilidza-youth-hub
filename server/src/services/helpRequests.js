@@ -9,7 +9,9 @@ const SELECT_REQUEST = `
     (SELECT COUNT(*) FROM volunteer_offers o
      WHERE o.request_id = r.id AND o.status IN ('pending', 'chosen', 'accepted')) AS offer_count,
     EXISTS (SELECT 1 FROM volunteer_offers o
-     WHERE o.request_id = r.id AND o.status = 'chosen') AS awaits_match
+     WHERE o.request_id = r.id AND o.status = 'chosen') AS awaits_match,
+    (SELECT v.name FROM volunteer_offers o JOIN users v ON v.id = o.volunteer_id
+     WHERE o.request_id = r.id AND o.status = 'chosen') AS chosen_volunteer_name
   FROM help_requests r
   JOIN users u ON u.id = r.requester_id`;
 
@@ -26,6 +28,8 @@ export function listHelpRequests(db, user, { scope, status, category, q }) {
     conditions.push('r.requester_id = ?');
     params.push(user.id);
   } else if (scope === 'volunteering') {
+    // Somebody may have asked this volunteer directly. They see it only after an admin approved it.
+    conditions.push("r.status NOT IN ('pending', 'rejected')");
     conditions.push('r.id IN (SELECT request_id FROM volunteer_offers WHERE volunteer_id = ?)');
     params.push(user.id);
   } else if (scope === 'all') {
@@ -51,9 +55,19 @@ export function listHelpRequests(db, user, { scope, status, category, q }) {
 
   const myOffers = scope === 'volunteering' ? getOffersByVolunteer(db, user.id) : [];
   return requests.map((request) => ({
-    request,
+    request: hideRequester(request, user, myOffers.find((offer) => offer.request_id === request.id)),
     myOffer: myOffers.find((offer) => offer.request_id === request.id) ?? null,
   }));
+}
+
+// An anonymous request: only the owner, the matched volunteer and admins learn the name.
+function hideRequester(request, user, myOffer) {
+  const knowsName =
+    request.is_anonymous === 0 ||
+    request.requester_id === user.id ||
+    user.role === 'admin' ||
+    myOffer?.status === 'accepted';
+  return { ...request, hide_requester: !knowsName };
 }
 
 function getOffersByVolunteer(db, volunteerId) {
@@ -94,7 +108,8 @@ export function getHelpRequest(db, user, id) {
   const { status } = request;
   const isPartOfMatch = matchedOffer !== null && (isOwner || isMatchedVolunteer);
   return {
-    request,
+    request: hideRequester(request, user, myOffer),
+    thankYou: isOwner || isAdmin || isMatchedVolunteer ? request.thank_you : null,
     adminNote: isOwner || isAdmin ? request.admin_note : null,
     matchedOffer: isOwner || isAdmin || isMatchedVolunteer ? matchedOffer : null,
     offers: isOwner || isAdmin ? offers : [],
@@ -120,18 +135,18 @@ function isVisible(status, { isOwner, isAdmin, hasOffer }) {
 
 // --- Actions of the owner ---
 
-export function createHelpRequest(db, user, { title, category, description }) {
+export function createHelpRequest(db, user, { title, category, description, isAnonymous }) {
   const now = nowIso();
   const { lastInsertRowid } = db
     .prepare(
-      `INSERT INTO help_requests (requester_id, title, category, description, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'pending', ?, ?)`,
+      `INSERT INTO help_requests (requester_id, title, category, description, is_anonymous, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`,
     )
-    .run(user.id, title, category, description, now, now);
+    .run(user.id, title, category, description, isAnonymous ? 1 : 0, now, now);
   return getHelpRequest(db, user, lastInsertRowid);
 }
 
-// changes: any of title, category and description
+// changes: any of title, category, description and isAnonymous
 export function updateHelpRequest(db, user, id, changes) {
   const { request, viewer } = getHelpRequest(db, user, id);
   if (!viewer.isOwner) throw forbidden();
@@ -139,10 +154,14 @@ export function updateHelpRequest(db, user, id, changes) {
 
   if (Object.keys(changes).length === 0) return getHelpRequest(db, user, id);
 
-  const { title, category, description } = { ...request, ...changes };
+  const { title, category, description, isAnonymous } = {
+    ...request,
+    isAnonymous: request.is_anonymous === 1,
+    ...changes,
+  };
   db.prepare(
-    'UPDATE help_requests SET title = ?, category = ?, description = ?, updated_at = ? WHERE id = ?',
-  ).run(title, category, description, nowIso(), id);
+    'UPDATE help_requests SET title = ?, category = ?, description = ?, is_anonymous = ?, updated_at = ? WHERE id = ?',
+  ).run(title, category, description, isAnonymous ? 1 : 0, nowIso(), id);
   return getHelpRequest(db, user, id);
 }
 
@@ -155,16 +174,17 @@ export function cancelHelpRequest(db, user, id) {
   return getHelpRequest(db, user, id);
 }
 
-// The owner confirms that the help happened. An admin may do it for them.
-export function completeHelpRequest(db, user, id, hours) {
+// The owner confirms that the help happened. An admin may do it for them, but can't say thank you
+// in their name.
+export function completeHelpRequest(db, user, id, { hours, thankYou }) {
   const { request, viewer } = getHelpRequest(db, user, id);
   if (!viewer.isOwner && !viewer.isAdmin) throw forbidden();
   if (request.status !== 'matched') throw invalidTransition();
 
   const now = nowIso();
   db.prepare(
-    "UPDATE help_requests SET status = 'completed', hours = ?, completed_at = ?, updated_at = ? WHERE id = ?",
-  ).run(hours, now, now, id);
+    "UPDATE help_requests SET status = 'completed', hours = ?, thank_you = ?, completed_at = ?, updated_at = ? WHERE id = ?",
+  ).run(hours, viewer.isOwner ? thankYou || null : null, now, now, id);
   return getHelpRequest(db, user, id);
 }
 
@@ -174,9 +194,19 @@ export function approveHelpRequest(db, admin, id) {
   const { request } = getHelpRequest(db, admin, id);
   if (request.status !== 'pending') throw invalidTransition();
 
-  db.prepare(
-    "UPDATE help_requests SET status = 'open', admin_note = NULL, updated_at = ? WHERE id = ?",
-  ).run(nowIso(), id);
+  // Asked a volunteer directly (services/skills.js): the volunteer is already known, so one
+  // decision is enough. The request is matched immediately and never shown on the board.
+  const status = request.awaits_match ? 'matched' : 'open';
+  db.transaction(() => {
+    db.prepare(
+      "UPDATE volunteer_offers SET status = 'accepted', updated_at = ? WHERE request_id = ? AND status = 'chosen'",
+    ).run(nowIso(), id);
+    db.prepare('UPDATE help_requests SET status = ?, admin_note = NULL, updated_at = ? WHERE id = ?').run(
+      status,
+      nowIso(),
+      id,
+    );
+  })();
   return getHelpRequest(db, admin, id);
 }
 

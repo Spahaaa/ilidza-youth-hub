@@ -111,7 +111,7 @@ stateDiagram-v2
 
 ### Database
 
-Seven tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `volunteer_offers`, `messages`, `initiatives`, `initiative_participants` and `strategy_measures`. The matched volunteer isn't stored on the request: it is the offer with status `accepted`. The unique index `idx_one_accepted_offer` guarantees that there is at most one chosen or accepted offer.
+Twelve tables, defined in `server/src/db/schema.sql`: `users`, `help_requests`, `volunteer_offers`, `messages`, `initiatives`, `initiative_participants`, `strategy_measures`, `ideas`, `idea_supports`, `skill_offers`, `opportunities` and `reports`. The matched volunteer isn't stored on the request: it is the offer with status `accepted`. The unique index `idx_one_accepted_offer` guarantees that there is at most one chosen or accepted offer.
 
 ---
 
@@ -650,6 +650,17 @@ The database schema changed. A database from before needs `npm run db:reset`; th
 - In Bosnian, the demo requests, offers, chats and actions are shown in Bosnian too. What real users write stays as they wrote it.
 - The search on the strategy page finds words in both languages.
 
+### After Phase 16: more ways to help
+
+Before, the only way to get help was to post a request and wait. Now there is also:
+- **Help right now** (`/now`): guides, a CV template, and numbers from official sources, without an account.
+- **Volunteers** (`/volunteers`): volunteers say what they can help with, and students ask them directly. One approval by an admin opens the chat.
+- **Anonymous requests:** other users don't see the name. The matched volunteer and the admins do.
+- **Thank-you note and volunteer confirmation:** a page to print, with the confirmed hours.
+- **Ideas** (`/ideas`): others support them, and an idea can grow into a community action.
+- **Opportunities** (`/opportunities`): an admin adds them, and they disappear after the deadline. The demo entries are marked as samples.
+- **Reports:** for requests, chats, actions, volunteers and ideas. They arrive in the admin panel.
+
 ---
 
 ## 4. Decisions log
@@ -690,7 +701,7 @@ The database schema changed. A database from before needs `npm run db:reset`; th
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **215 of 215 passed** (Vitest + Supertest, 22 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic:** `npm test` → **236 of 236 passed** (Vitest + Supertest, 22 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -705,6 +716,7 @@ The database schema changed. A database from before needs `npm run db:reset`; th
 | `initiatives.test.js` | 40 | Visitors, order of the list, moderation, sign-ups, attendance |
 | `strategy.test.js` | 20 | Public reading, filters, admin changes, the honesty rule, safe links |
 | `stats.test.js` | 8 | The numbers of the demo data, what counts and what doesn't, no personal data |
+| `community.test.js` | 21 | Anonymous requests, thank-you notes, confirmation, volunteers, ideas, reports, opportunities |
 | `security.test.js` | 14 | SQL injection, cookie, security headers, no secrets in any answer, no details in errors |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
@@ -740,6 +752,12 @@ All values go into SQL through `?` placeholders. React shows text as text, and w
 
 **Why 404 and not 403 for somebody else's pending request?**
 403 would confirm that the request exists.
+
+**How does an anonymous request stay anonymous?**
+The server doesn't send the name at all: `requester` is `null` for everybody except the owner, the matched volunteer and admins. `hideRequester()` decides that in one place, and a test checks that the name isn't anywhere in the answer.
+
+**Isn't this an information portal again?**
+No. The guides and numbers help when nobody can answer immediately. Everything else ends in an action: somebody asks, helps, supports or organizes.
 
 **Who can read the chat?**
 The two matched people and the admin. The admin can't write unless they are one of the two.

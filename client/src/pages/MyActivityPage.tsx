@@ -1,4 +1,4 @@
-import { HandHeart, MessageCircleQuestion, TreeDeciduous } from 'lucide-react'
+import { Award, HandHeart, MessageCircleQuestion, TreeDeciduous } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -20,7 +20,17 @@ export function MyActivityPage() {
   const tab = 'sm:px-5 sm:text-base'
   return (
     <PageShell title={t('nav.myActivity')}>
-      <PageHeader title={t('nav.myActivity')} />
+      <PageHeader
+        title={t('nav.myActivity')}
+        action={
+          <Button asChild size="lg" variant="outline">
+            <Link to="/my/confirmation">
+              <Award aria-hidden />
+              {t('confirmation.title')}
+            </Link>
+          </Button>
+        }
+      />
       <Tabs defaultValue="requests" className="gap-6">
         <TabsList className="w-full group-data-horizontal/tabs:h-12 sm:w-fit">
           <TabsTrigger value="requests" className={tab}>

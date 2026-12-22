@@ -1,4 +1,4 @@
-import { HandHeart, SearchX } from 'lucide-react'
+import { ArrowRight, HandHeart, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -88,8 +88,32 @@ export function HelpBoardPage() {
   return (
     <PageShell title={t('nav.help')}>
       <PageHeader title={t('nav.help')} subtitle={t('help.subtitle')} action={askButton} />
+      <ul className="mb-8 grid gap-4 sm:grid-cols-2">
+        <li>
+          <Shortcut to="/volunteers" title={t('help.toVolunteers')} text={t('help.toVolunteersText')} />
+        </li>
+        <li>
+          <Shortcut to="/now" title={t('help.toNow')} text={t('help.toNowText')} />
+        </li>
+      </ul>
       <RequestFilters search={search} onSearch={setSearch} category={category} onCategory={setCategory} />
       {results()}
     </PageShell>
+  )
+}
+
+// Two ways to get help without waiting for somebody to answer a request
+function Shortcut({ to, title, text }: { to: string; title: string; text: string }) {
+  return (
+    <Link
+      to={to}
+      className="group flex h-full items-center justify-between gap-4 rounded-2xl border bg-card p-5 shadow-sm outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <span>
+        <span className="block font-heading text-lg leading-tight font-bold">{title}</span>
+        <span className="mt-1 block text-sm text-pretty text-muted-foreground">{text}</span>
+      </span>
+      <ArrowRight aria-hidden className="size-5 shrink-0 text-primary" />
+    </Link>
   )
 }

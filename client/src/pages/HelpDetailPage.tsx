@@ -4,6 +4,7 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { MessagePage } from '@/components/common/MessagePage'
 import { Paper } from '@/components/common/Paper'
+import { ReportButton } from '@/components/common/ReportButton'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { CategoryIcon } from '@/components/help/CategoryIcon'
 import { ChatBox } from '@/components/help/ChatBox'
@@ -58,8 +59,8 @@ export function HelpDetailPage() {
 }
 
 // One sentence about what happens next, for the people it concerns
-function nextStep({ status, viewer, awaitsMatch }: HelpRequestDetail): TranslationKey | null {
-  if (status === 'pending') return 'help.pendingHint'
+function nextStep({ status, viewer, awaitsMatch, askedVolunteer }: HelpRequestDetail): TranslationKey | null {
+  if (status === 'pending') return askedVolunteer ? 'help.askedHint' : 'help.pendingHint'
   if (status === 'open' && viewer.isOwner && awaitsMatch) return 'help.chosenHint'
   if (status === 'open' && viewer.myOffer?.status === 'chosen') return 'help.chosenVolunteerHint'
   if (status === 'open' && viewer.isOwner) return 'help.openHint'
@@ -93,7 +94,8 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
         <h1 className="mt-4 max-w-4xl text-4xl leading-[1.02] wrap-anywhere md:text-5xl">{d(request.title)}</h1>
         <p className="mt-4 wrap-anywhere text-muted-foreground">
           {t('help.requester')}{' '}
-          <span className="font-semibold text-foreground">{request.requester.displayName}</span>
+          <span className="font-semibold text-foreground">{request.requester?.displayName ?? t('help.someone')}</span>
+          {request.isAnonymous && request.requester && ` (${t('help.isAnonymous')})`}
           {' · '}
           {t('help.sentOn', { date: formatRelative(request.createdAt) })}
           {request.completedAt && ` · ${t('help.completedOn', { date: formatRelative(request.completedAt) })}`}
@@ -130,11 +132,18 @@ function RequestView({ request, onChanged }: { request: HelpRequestDetail; onCha
         </div>
 
         <aside className="space-y-5 empty:hidden">
+          {request.thankYou && (
+            <blockquote className="rounded-2xl border border-accent bg-accent/10 p-5">
+              <p className="font-semibold">{t('help.thankYouTitle')}</p>
+              <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{d(request.thankYou)}</p>
+            </blockquote>
+          )}
           {request.hours !== null && <HoursGiven request={request} hours={request.hours} />}
           {viewer.isOwner && isActive && <OwnerActions request={request} onChanged={onChanged} />}
           {viewer.myOffer && <MyOffer offer={viewer.myOffer} onChanged={onChanged} />}
           {viewer.canOffer && <OfferForm requestId={request.id} onChanged={onChanged} />}
           {viewer.isAdmin && isActive && <AdminActions request={request} onChanged={onChanged} />}
+          {!viewer.isOwner && !viewer.isAdmin && <ReportButton kind="request" id={request.id} />}
         </aside>
       </div>
     </>

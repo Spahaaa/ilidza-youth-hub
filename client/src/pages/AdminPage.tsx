@@ -1,6 +1,8 @@
 import { useSearchParams } from 'react-router'
 import { InitiativesTable } from '@/components/admin/InitiativesTable'
 import { ModerationQueue } from '@/components/admin/ModerationQueue'
+import { OpportunitiesTable } from '@/components/admin/OpportunitiesTable'
+import { ReportsTable } from '@/components/admin/ReportsTable'
 import { RequestsTable } from '@/components/admin/RequestsTable'
 import { StrategyTable } from '@/components/admin/StrategyTable'
 import { UsersTable } from '@/components/admin/UsersTable'
@@ -18,19 +20,37 @@ const MAX_ITEMS = 100 // the server never sends more
 
 const TABS = [
   { value: 'pending', label: 'admin.pending' },
+  { value: 'reports', label: 'admin.reports' },
   { value: 'requests', label: 'admin.requests' },
   { value: 'actions', label: 'admin.initiatives' },
   { value: 'strategy', label: 'admin.strategy' },
+  { value: 'opportunities', label: 'nav.opportunities' },
   { value: 'users', label: 'admin.users' },
 ] as const
 
 // What is waiting, and the numbers on the tabs. The waiting items are loaded separately,
 // so they are never missing just because there are more than 100 newer ones.
 async function loadOverview() {
-  const [pendingRequests, pendingInitiatives, matches, requests, initiatives, measures, users] = await Promise.all([
+  const [
+    pendingRequests,
+    pendingInitiatives,
+    matches,
+    skills,
+    ideas,
+    reports,
+    opportunities,
+    requests,
+    initiatives,
+    measures,
+    users,
+  ] = await Promise.all([
     api.help.list({ scope: 'all', status: 'pending' }),
     api.initiatives.list({ scope: 'all', status: 'pending' }),
     api.admin.matches(),
+    api.skills.list('pending'),
+    api.ideas.list('pending'),
+    api.admin.reports(),
+    api.admin.opportunities(),
     api.help.list({ scope: 'all' }),
     api.initiatives.list({ scope: 'all' }),
     api.strategy.list(),
@@ -40,8 +60,15 @@ async function loadOverview() {
     requests: pendingRequests.items,
     initiatives: pendingInitiatives.items,
     matches: matches.items,
+    skills: skills.items,
+    ideas: ideas.items,
     counts: {
-      pending: pendingRequests.items.length + pendingInitiatives.items.length + matches.items.length,
+      pending: [pendingRequests, pendingInitiatives, matches, skills, ideas].reduce(
+        (sum, { items }) => sum + items.length,
+        0,
+      ),
+      reports: reports.items.filter((report) => report.status === 'open').length,
+      opportunities: opportunities.items.length,
       requests: requests.items.length,
       actions: initiatives.items.length,
       strategy: measures.items.length,
@@ -65,7 +92,7 @@ export function AdminPage() {
           {TABS.map(({ value, label }) => (
             <TabsTrigger key={value} value={value} className="h-10 flex-none px-3 sm:px-4">
               {t(label)}
-              {data && <Count value={data.counts[value]} highlight={value === 'pending'} />}
+              {data && <Count value={data.counts[value]} highlight={value === 'pending' || value === 'reports'} />}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -80,9 +107,14 @@ export function AdminPage() {
               requests={data.requests}
               initiatives={data.initiatives}
               matches={data.matches}
+              skills={data.skills}
+              ideas={data.ideas}
               onChanged={reload}
             />
           )}
+        </TabsContent>
+        <TabsContent value="reports">
+          <ReportsTable onChanged={reload} />
         </TabsContent>
         <TabsContent value="requests">
           <RequestsTable onChanged={reload} />
@@ -92,6 +124,9 @@ export function AdminPage() {
         </TabsContent>
         <TabsContent value="strategy">
           <StrategyTable onChanged={reload} />
+        </TabsContent>
+        <TabsContent value="opportunities">
+          <OpportunitiesTable onChanged={reload} />
         </TabsContent>
         <TabsContent value="users">
           <UsersTable />

@@ -33,6 +33,32 @@ const kinds = {
       noteHint: 'actions.noteHint',
     },
   },
+  skill: {
+    approve: (id: number) => api.admin.approvePost('skills', id),
+    reject: (id: number, note: string) => api.admin.rejectPost('skills', id, note),
+    close: (id: number, note: string) => api.admin.closePost('skills', id, note),
+    texts: {
+      approved: 'posts.approved',
+      rejectTitle: 'posts.rejectTitle',
+      rejected: 'posts.rejected',
+      closeTitle: 'posts.takeDownTitle',
+      closed: 'posts.takenDown',
+      noteHint: 'posts.noteHint',
+    },
+  },
+  idea: {
+    approve: (id: number) => api.admin.approvePost('ideas', id),
+    reject: (id: number, note: string) => api.admin.rejectPost('ideas', id, note),
+    close: (id: number, note: string) => api.admin.closePost('ideas', id, note),
+    texts: {
+      approved: 'posts.approved',
+      rejectTitle: 'posts.rejectTitle',
+      rejected: 'posts.rejected',
+      closeTitle: 'posts.takeDownTitle',
+      closed: 'posts.takenDown',
+      noteHint: 'posts.noteHint',
+    },
+  },
 } as const
 
 interface ModerationButtonProps {

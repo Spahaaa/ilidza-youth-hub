@@ -49,8 +49,7 @@ export function helpRequestRoutes(db) {
   });
 
   router.post('/:id/complete', validate(completeSchema), (req, res) => {
-    const { hours } = req.valid;
-    res.json(toHelpRequestDetail(helpRequests.completeHelpRequest(db, req.user, req.params.id, hours)));
+    res.json(toHelpRequestDetail(helpRequests.completeHelpRequest(db, req.user, req.params.id, req.valid)));
   });
 
   router.post('/:id/offers', validate(offerSchema), (req, res) => {

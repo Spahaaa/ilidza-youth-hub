@@ -23,19 +23,26 @@ interface Item {
 
 async function load(user: CurrentUser) {
   const isAdmin = user.role === 'admin'
-  const [mine, volunteering, initiatives, waitingRequests, waitingInitiatives, matches] = await Promise.all([
+  const [mine, volunteering, initiatives, waitingRequests, waitingInitiatives, matches, skills, ideas, reports] = await Promise.all([
     api.help.list({ scope: 'mine' }),
     api.help.list({ scope: 'volunteering' }),
     api.initiatives.list({ scope: 'mine' }),
     isAdmin ? api.help.list({ scope: 'all', status: 'pending' }) : { items: [] },
     isAdmin ? api.initiatives.list({ scope: 'all', status: 'pending' }) : { items: [] },
     isAdmin ? api.admin.matches() : { items: [] },
+    isAdmin ? api.skills.list('pending') : { items: [] },
+    isAdmin ? api.ideas.list('pending') : { items: [] },
+    isAdmin ? api.admin.reports() : { items: [] },
   ])
   return {
     mine: mine.items,
     helping: volunteering.items.filter((request) => request.myOffer?.status === 'accepted'),
     initiatives: initiatives.items,
-    toApprove: waitingRequests.items.length + waitingInitiatives.items.length + matches.items.length,
+    toApprove: [waitingRequests, waitingInitiatives, matches, skills, ideas].reduce(
+      (sum, { items }) => sum + items.length,
+      0,
+    ),
+    openReports: reports.items.filter((report) => report.status === 'open').length,
   }
 }
 
@@ -48,10 +55,18 @@ export function MyOverview({ user }: { user: CurrentUser }) {
 
   function items(): Item[] {
     if (!data) return []
-    const { mine, helping, initiatives, toApprove } = data
+    const { mine, helping, initiatives, toApprove, openReports } = data
     const request = (id: number) => `/help/${id}`
     const action = (id: number) => `/actions/${id}`
     return [
+      ...(openReports > 0
+        ? [{
+            to: '/admin?tab=reports',
+            what: t('admin.reports'),
+            title: t('overview.openReports', { count: openReports }),
+            urgent: true,
+          }]
+        : []),
       ...(toApprove > 0
         ? [{ to: '/admin', what: t('overview.approve'), title: t('overview.toApprove', { count: toApprove }), urgent: true }]
         : []),

@@ -28,16 +28,21 @@ describe('schema', () => {
     ({ db } = makeTestApp());
   });
 
-  test('creates all 7 tables', () => {
+  test('creates all 12 tables', () => {
     const tables = db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
       .all()
       .map((table) => table.name);
     expect(tables).toEqual([
       'help_requests',
+      'idea_supports',
+      'ideas',
       'initiative_participants',
       'initiatives',
       'messages',
+      'opportunities',
+      'reports',
+      'skill_offers',
       'strategy_measures',
       'users',
       'volunteer_offers',
@@ -54,7 +59,7 @@ describe('schema', () => {
   test('explains what to do with a database from an older version', () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hub-')), 'old.db');
     const old = new Database(file);
-    old.exec("CREATE TABLE volunteer_offers (id INTEGER, request_id INTEGER, volunteer_id INTEGER, status TEXT)");
+    old.exec("CREATE TABLE help_requests (id INTEGER, status TEXT)");
     old.close();
     expect(() => openDb(file)).toThrow(/db:reset/);
   });

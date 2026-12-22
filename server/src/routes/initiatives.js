@@ -5,8 +5,8 @@ import { parseId, validate } from '../middleware/validate.js';
 import * as initiatives from '../services/initiatives.js';
 import {
   attendanceSchema,
+  initiativeCreateSchema,
   initiativeQuerySchema,
-  initiativeSchema,
   initiativeUpdateSchema,
 } from '../validation/schemas.js';
 
@@ -24,7 +24,7 @@ export function initiativeRoutes(db) {
     res.json(toInitiativeDetail(initiatives.getInitiative(db, req.user, req.params.id)));
   });
 
-  router.post('/', requireAuth, validate(initiativeSchema), (req, res) => {
+  router.post('/', requireAuth, validate(initiativeCreateSchema), (req, res) => {
     const created = initiatives.createInitiative(db, req.user, req.valid);
     res.status(201).json(toInitiativeDetail(created));
   });

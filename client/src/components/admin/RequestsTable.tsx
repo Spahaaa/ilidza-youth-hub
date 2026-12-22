@@ -64,7 +64,7 @@ export function RequestsTable({ onChanged }: { onChanged: () => Promise<void> })
         {data?.items.map((request) => (
           <TableRow key={request.id}>
             <TitleCell to={`/help/${request.id}`}>{d(request.title)}</TitleCell>
-            <TableCell className="max-w-48 whitespace-normal wrap-anywhere">{request.requester.displayName}</TableCell>
+            <TableCell className="max-w-48 whitespace-normal wrap-anywhere">{request.requester?.displayName}</TableCell>
             <TableCell>{t(categoryLabel(request.category))}</TableCell>
             <TableCell>
               <StatusBadge kind="help" status={request.status} />

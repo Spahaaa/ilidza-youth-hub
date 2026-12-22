@@ -9,7 +9,7 @@ import { fromDateTimeInput, toDateTimeInput } from '@/lib/format'
 import type { InitiativeDetail, InitiativeInput } from '@/types'
 
 interface InitiativeFormProps {
-  initial?: InitiativeInput // filled in when editing
+  initial?: Partial<InitiativeInput> // filled in when editing, or when it grew out of an idea
   submitLabel: string
   note?: string // shown next to the button
   save: (input: InitiativeInput) => Promise<InitiativeDetail>
@@ -24,7 +24,7 @@ export function InitiativeForm({ initial, submitLabel, note, save, onSaved, onOu
     title: initial?.title ?? '',
     description: initial?.description ?? '',
     location: initial?.location ?? '',
-    eventDate: initial ? toDateTimeInput(initial.eventDate) : '',
+    eventDate: initial?.eventDate ? toDateTimeInput(initial.eventDate) : '',
     capacity: initial?.capacity?.toString() ?? '',
   })
   const submit = useMutation(save, onSaved, onOutdated)

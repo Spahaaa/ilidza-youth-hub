@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, LifeBuoy } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
@@ -141,7 +141,14 @@ function Hero({ stats, nextAction, isFirst }: HeroProps) {
             <Link to="/help">{t('home.offerHelp')}</Link>
           </Button>
         </div>
-        <p className="mt-7 flex items-center gap-2 text-sm text-muted-foreground">
+        <Link
+          to="/now"
+          className="mt-5 inline-flex min-h-10 items-center gap-2 font-semibold text-primary underline underline-offset-4"
+        >
+          <LifeBuoy aria-hidden className="size-5 shrink-0" />
+          {t('home.now')}
+        </Link>
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
           <ArrowDown aria-hidden className="size-4 shrink-0" />
           {t('home.scrollHint')}
         </p>

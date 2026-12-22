@@ -40,6 +40,8 @@ export const helpRequestSchema = z.object({
   title: text(5, 120),
   category,
   description: text(20, 2000),
+  // No default here, or every edit without it would show the name again.
+  isAnonymous: z.boolean().optional(),
 });
 
 export const helpRequestUpdateSchema = helpRequestSchema.partial();
@@ -63,6 +65,7 @@ export const completeSchema = z.object({
     .refine((hours) => Number.isInteger(hours * 2), {
       params: { rule: 'step', params: { step: 0.5 } },
     }),
+  thankYou: text(0, 300).optional(),
 });
 
 // The admin's explanation when rejecting or closing something
@@ -107,6 +110,8 @@ export const initiativeSchema = z.object({
 });
 
 export const initiativeUpdateSchema = initiativeSchema.partial();
+// The idea behind an action can only be given when it is proposed.
+export const initiativeCreateSchema = initiativeSchema.extend({ ideaId: z.int().positive().optional() });
 
 export const initiativeQuerySchema = z.object({
   scope: z.enum(['public', 'mine', 'all']).default('public'),
@@ -116,6 +121,29 @@ export const initiativeQuerySchema = z.object({
 
 export const attendanceSchema = z.object({
   attendance: z.array(z.object({ userId: z.int().positive(), attended: z.boolean() })),
+});
+
+// --- Skill offers, ideas, reports ---
+
+export const skillSchema = z.object({
+  title: text(5, 120),
+  category,
+  description: text(20, 1000),
+  availability: text(2, 120),
+});
+
+export const skillQuerySchema = z.object({
+  scope: z.enum(['public', 'mine', 'pending']).default('public'),
+});
+
+export const ideaSchema = z.object({ title: text(5, 120), description: text(20, 1000) });
+
+export const ideaQuerySchema = skillQuerySchema;
+
+export const reportSchema = z.object({
+  kind: z.enum(['request', 'chat', 'initiative', 'skill', 'idea']),
+  targetId: z.int().positive(),
+  reason: text(5, 500),
 });
 
 // --- Strategy measures ---
@@ -151,4 +179,16 @@ export const strategyQuerySchema = z.object({
   area: area.optional(),
   status: strategyStatus.optional(),
   q: searchTerm,
+});
+
+// --- Opportunities ---
+
+export const opportunitySchema = z.object({
+  title: text(5, 160),
+  kind: z.enum(['scholarship', 'internship', 'training', 'competition', 'other']),
+  organizer: text(2, 160),
+  description: text(10, 1000),
+  deadline: z.iso.date().nullable(),
+  sourceUrl: text(1, 500).refine(isWebLink, { params: { rule: 'url' } }),
+  isSample: z.boolean(),
 });

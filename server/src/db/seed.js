@@ -29,6 +29,9 @@ export function seed(db) {
     const users = seedUsers(db);
     seedHelpRequests(db, users);
     seedInitiatives(db, users);
+    seedIdeas(db, users);
+    seedSkills(db, users);
+    seedOpportunities(db);
     seedStrategy(db);
   })();
 }
@@ -53,14 +56,16 @@ function seedUsers(db) {
 function seedHelpRequests(db, { amina, dino, emir, lejla, sara }) {
   const insertRequest = db.prepare(`
     INSERT INTO help_requests
-      (requester_id, title, category, description, status, admin_note, hours, created_at, updated_at, completed_at)
+      (requester_id, title, category, description, status, admin_note, hours, thank_you, is_anonymous, created_at, updated_at, completed_at)
     VALUES
-      (@requesterId, @title, @category, @description, @status, @adminNote, @hours, @createdAt, @updatedAt, @completedAt)
+      (@requesterId, @title, @category, @description, @status, @adminNote, @hours, @thankYou, @isAnonymous, @createdAt, @updatedAt, @completedAt)
   `);
   const addRequest = (request) =>
     insertRequest.run({
       adminNote: null,
       hours: null,
+      thankYou: null,
+      isAnonymous: 0,
       completedAt: null,
       updatedAt: request.createdAt,
       ...request,
@@ -131,6 +136,7 @@ function seedHelpRequests(db, { amina, dino, emir, lejla, sara }) {
       'I have my first job interview soon and I would like to practise common questions with someone who has been through it.',
     status: 'completed',
     hours: 2,
+    thankYou: 'Thank you, Lejla! I was much calmer, and I got the job.',
     createdAt: daysFromNow(-20),
     updatedAt: daysFromNow(-15),
     completedAt: daysFromNow(-15),
@@ -153,6 +159,7 @@ function seedHelpRequests(db, { amina, dino, emir, lejla, sara }) {
       'I would like to practise speaking English before my exam. My grammar is fine, but I get nervous when I have to talk.',
     status: 'completed',
     hours: 3,
+    thankYou: 'Thank you for your patience. I passed the exam!',
     createdAt: daysFromNow(-30),
     updatedAt: daysFromNow(-22),
     completedAt: daysFromNow(-22),
@@ -177,9 +184,10 @@ function seedHelpRequests(db, { amina, dino, emir, lejla, sara }) {
     createdAt: daysFromNow(-0.5),
   });
 
-  // 6. Open, no offers yet
+  // 6. Open, no offers yet, and anonymous
   addRequest({
     requesterId: sara,
+    isAnonymous: 1,
     title: 'Advice on university enrollment',
     category: 'other',
     description:
@@ -279,6 +287,110 @@ function seedInitiatives(db, { amina, dino, emir, lejla, sara }) {
     adminNote: 'A safety plan is missing.',
     createdAt: daysFromNow(-8),
     updatedAt: daysFromNow(-7),
+  });
+}
+
+function seedIdeas(db, { amina, dino, emir, lejla, sara }) {
+  const insert = db.prepare(
+    `INSERT INTO ideas (user_id, title, description, status, created_at, updated_at)
+     VALUES (@userId, @title, @description, @status, @createdAt, @createdAt)`,
+  );
+  const support = db.prepare('INSERT INTO idea_supports (idea_id, user_id, created_at) VALUES (?, ?, ?)');
+  const addIdea = (idea, supporters = []) => {
+    const { lastInsertRowid } = insert.run(idea);
+    for (const userId of supporters) support.run(lastInsertRowid, userId, daysFromNow(-1));
+  };
+
+  addIdea(
+    {
+      userId: sara,
+      title: 'A quiet place to study in the evening',
+      description: 'During exams there is nowhere to study after the library closes. One open room would be enough.',
+      status: 'approved',
+      createdAt: daysFromNow(-9),
+    },
+    [amina, dino, emir, lejla],
+  );
+  addIdea(
+    {
+      userId: dino,
+      title: 'Repair the nets on the basketball court',
+      description: 'The nets on the court have been torn for months. We could buy new ones and put them up together.',
+      status: 'approved',
+      createdAt: daysFromNow(-5),
+    },
+    [emir, sara],
+  );
+  addIdea({
+    userId: amina,
+    title: 'A shelf for exchanging school books',
+    description: 'A shelf where you leave the books you no longer need and take the ones you do.',
+    status: 'pending',
+    createdAt: daysFromNow(-0.3),
+  });
+}
+
+function seedSkills(db, { emir, lejla, sara }) {
+  const insert = db.prepare(
+    `INSERT INTO skill_offers (user_id, title, category, description, availability, status, created_at, updated_at)
+     VALUES (@userId, @title, @category, @description, @availability, @status, @createdAt, @createdAt)`,
+  );
+  insert.run({
+    userId: emir,
+    title: 'Maths for high school and entrance exams',
+    category: 'tutoring',
+    description: 'I study engineering. I can explain functions, equations and trigonometry, step by step.',
+    availability: 'Weekends, online or at the library',
+    status: 'approved',
+    createdAt: daysFromNow(-8),
+  });
+  insert.run({
+    userId: lejla,
+    title: 'I will read your CV and tell you what to improve',
+    category: 'cv_career',
+    description: 'Send me your draft in the chat and I will write down what is good and what I would change.',
+    availability: 'Weekdays after 6 p.m.',
+    status: 'approved',
+    createdAt: daysFromNow(-6),
+  });
+  insert.run({
+    userId: sara,
+    title: 'First steps in Excel and Word',
+    category: 'digital_skills',
+    description: 'I can show you tables, simple formulas and how to format a seminar paper.',
+    availability: 'Wednesdays, online',
+    status: 'pending',
+    createdAt: daysFromNow(-0.2),
+  });
+}
+
+// Invented examples. Real ones have a real source and are added in the admin panel.
+function seedOpportunities(db) {
+  const insert = db.prepare(
+    `INSERT INTO opportunities
+       (title, kind, organizer, description, deadline, source_url, is_sample, created_at, updated_at)
+     VALUES (@title, @kind, 'Sample organization (invented)', @description, @deadline, @sourceUrl, 1, @now, @now)`,
+  );
+  const day = (days) => daysFromNow(days).slice(0, 10);
+  const add = (opportunity) =>
+    insert.run({ ...opportunity, sourceUrl: 'https://example.org/sample-opportunity', now: daysFromNow(0) });
+  add({
+    title: 'Sample: scholarship for first-year students',
+    kind: 'scholarship',
+    description: 'Invented example. A real entry says who can apply and which documents are needed.',
+    deadline: day(25),
+  });
+  add({
+    title: 'Sample: paid summer internship in IT',
+    kind: 'internship',
+    description: 'Invented example. A real entry says how long the internship is and what you learn.',
+    deadline: day(60),
+  });
+  add({
+    title: 'Sample: free online course in project writing',
+    kind: 'training',
+    description: 'Invented example. This one has no deadline, so it stays on the page.',
+    deadline: null,
   });
 }
 

@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { MessagePage } from '@/components/common/MessagePage'
+import { ReportButton } from '@/components/common/ReportButton'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { StoneBridge } from '@/components/home/StoneBridge'
 import { AdminActions, OrganizerActions, TakePart } from '@/components/initiatives/InitiativeActions'
@@ -94,6 +95,7 @@ function InitiativeView({ initiative, onChanged }: { initiative: InitiativeDetai
             <Summary signedUp={initiative.participantCount} attended={initiative.attendedCount} />
           )}
           {viewer.isAdmin && isActive && <AdminActions initiative={initiative} onChanged={onChanged} />}
+          {!viewer.isCreator && !viewer.isAdmin && <ReportButton kind="initiative" id={initiative.id} />}
         </aside>
       </div>
     </>

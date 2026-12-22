@@ -2,6 +2,7 @@ import { LockKeyhole, SendHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ErrorState } from '@/components/common/ErrorState'
 import { FormField } from '@/components/common/FormField'
+import { ReportButton } from '@/components/common/ReportButton'
 import { SubmitButton } from '@/components/common/SubmitButton'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
@@ -70,6 +71,11 @@ export function ChatBox({ request, onOutdated }: { request: HelpRequestDetail; o
           <LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0" />
           {t('chat.privacy')}
         </p>
+        {partner && (
+          <div className="mt-2 -ml-3">
+            <ReportButton kind="chat" id={request.id} />
+          </div>
+        )}
       </header>
 
       {messages ? (

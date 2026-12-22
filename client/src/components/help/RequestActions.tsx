@@ -34,7 +34,7 @@ export function OwnerActions({ request, onChanged }: ActionsProps) {
   return (
     <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-sm">
       <h2 className="text-lg">{t('help.ownerTitle')}</h2>
-      {viewer.canComplete && <CompleteDialog requestId={request.id} onChanged={onChanged} />}
+      {viewer.canComplete && <CompleteDialog requestId={request.id} canThank onChanged={onChanged} />}
       {viewer.canEdit && <EditDialog request={request} onChanged={onChanged} />}
       {viewer.canCancel && (
         <ConfirmDialog

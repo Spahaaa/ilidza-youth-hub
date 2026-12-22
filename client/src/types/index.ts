@@ -5,6 +5,9 @@ export type HelpStatus = 'pending' | 'open' | 'matched' | 'completed' | 'rejecte
 export type OfferStatus = 'pending' | 'chosen' | 'accepted' | 'declined' | 'withdrawn'
 export type InitiativeStatus = 'pending' | 'approved' | 'completed' | 'rejected' | 'cancelled'
 export type StrategyStatus = 'not_verified' | 'planned' | 'in_progress' | 'implemented'
+export type PostStatus = 'pending' | 'approved' | 'rejected' | 'closed'
+export type OpportunityKind = 'scholarship' | 'internship' | 'training' | 'competition' | 'other'
+export type ReportKind = 'request' | 'chat' | 'initiative' | 'skill' | 'idea'
 export type Category = 'cv_career' | 'tutoring' | 'interview' | 'digital_skills' | 'other'
 export type Area =
   | 'education'
@@ -60,7 +63,9 @@ export interface HelpRequestListItem {
   status: HelpStatus
   description: string
   createdAt: string
-  requester: UserSummary
+  requester: UserSummary | null // null: somebody anonymous
+  isAnonymous: boolean
+  askedVolunteer: string | null // on a new request: whom the owner asked directly
   offerCount: number
   awaitsMatch: boolean // a volunteer is chosen, but not confirmed yet
   myOffer: Offer | null
@@ -70,6 +75,7 @@ export interface HelpRequestDetail extends HelpRequestListItem {
   updatedAt: string
   completedAt: string | null
   hours: number | null
+  thankYou: string | null
   adminNote: string | null
   matchedVolunteer: UserSummary | null
   offers: Offer[]
@@ -135,6 +141,66 @@ export interface InitiativeDetail extends InitiativeListItem {
   }
 }
 
+// --- Skill offers and ideas ---
+
+export interface Post {
+  id: number
+  title: string
+  description: string
+  status: PostStatus
+  user: UserSummary
+  createdAt: string
+  isMine: boolean
+  adminNote: string | null
+}
+
+export interface SkillOffer extends Post {
+  category: Category
+  availability: string
+}
+
+export interface Idea extends Post {
+  supportCount: number
+  isSupported: boolean
+  initiativeId: number | null
+}
+
+export type PostScope = 'public' | 'mine' | 'pending'
+
+// --- Opportunities, reports, confirmation ---
+
+export interface OpportunityInput {
+  title: string
+  kind: OpportunityKind
+  organizer: string
+  description: string
+  deadline: string | null
+  sourceUrl: string
+  isSample: boolean
+}
+
+export interface Opportunity extends OpportunityInput {
+  id: number
+}
+
+export interface Report {
+  id: number
+  kind: ReportKind
+  targetId: number
+  targetTitle: string | null
+  reason: string
+  status: 'open' | 'resolved'
+  reporter: UserSummary
+  createdAt: string
+}
+
+export interface Volunteering {
+  name: string
+  totalHours: number
+  help: { category: Category; hours: number; completedAt: string; thankYou: string | null }[]
+  actions: { title: string; eventDate: string; isOrganizer: boolean }[]
+}
+
 // --- Strategy ---
 
 export interface StrategyMeasure {
@@ -196,6 +262,21 @@ export interface HelpRequestInput {
   title: string
   category: Category
   description: string
+  isAnonymous?: boolean
+}
+
+export type AskInput = Omit<HelpRequestInput, 'category'>
+
+export interface SkillInput {
+  title: string
+  category: Category
+  description: string
+  availability: string
+}
+
+export interface IdeaInput {
+  title: string
+  description: string
 }
 
 export interface HelpRequestQuery {
@@ -211,6 +292,7 @@ export interface InitiativeInput {
   location: string
   eventDate: string
   capacity: number | null
+  ideaId?: number
 }
 
 export interface InitiativeQuery {

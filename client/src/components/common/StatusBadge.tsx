@@ -16,6 +16,7 @@ const statusColor: Record<StatusProps['status'], keyof typeof tones> = {
   completed: 'green',
   rejected: 'gray',
   cancelled: 'gray',
+  closed: 'gray',
   declined: 'gray',
   withdrawn: 'gray',
   // strategy

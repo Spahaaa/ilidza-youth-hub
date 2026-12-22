@@ -25,6 +25,14 @@ export const mainLinks: MenuLink[] = [
   { to: '/impact', label: 'nav.impact' },
 ]
 
+// Smaller, below the main links
+export const moreLinks: MenuLink[] = [
+  { to: '/now', label: 'nav.now' },
+  { to: '/volunteers', label: 'nav.volunteers' },
+  { to: '/ideas', label: 'nav.ideas' },
+  { to: '/opportunities', label: 'nav.opportunities' },
+]
+
 // The menu slides in from the right, with large words. The rest of the page blurs behind it.
 export function MenuPanel({ waiting }: { waiting: number }) {
   const { t } = useI18n()
@@ -88,7 +96,7 @@ export function MenuPanel({ waiting }: { waiting: number }) {
                   onClick={close}
                   className={({ isActive }) =>
                     cn(
-                      'display flex w-fit items-start gap-3 py-[0.8svh] text-[min(13.5vw,7.2svh,4.25rem)] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/60',
+                      'display flex w-fit items-start gap-3 py-[0.6svh] text-[min(13.5vw,6.2svh,4.25rem)] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/60',
                       isActive ? 'text-accent' : 'text-foreground/75 hover:text-primary',
                     )
                   }
@@ -100,6 +108,24 @@ export function MenuPanel({ waiting }: { waiting: number }) {
                       <span className="sr-only normal-case">{t('nav.waiting', { count: waiting })}</span>
                     </span>
                   )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-6 grid grid-cols-2 gap-x-6 border-t border-foreground/20 pt-4">
+            {moreLinks.map(({ to, label }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  onClick={close}
+                  className={({ isActive }) =>
+                    cn(
+                      'inline-flex min-h-11 items-center text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/60',
+                      isActive ? 'text-accent' : 'text-foreground/85 hover:text-primary',
+                    )
+                  }
+                >
+                  {t(label)}
                 </NavLink>
               </li>
             ))}

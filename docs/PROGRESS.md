@@ -387,6 +387,19 @@ This replaces "owner accepts → matched" in A8.1 of the plan.
 - `lib/demoText.ts`: the demo data in Bosnian. Show texts of requests, offers, chats and actions with `d(...)` from `useDemoText()`. If you change a text in `seed.js`, change it there too. Texts of real users are never translated.
 - The search on the strategy page now runs in the browser, in both languages. `q` in `/api/strategy` still works, but only on the original texts.
 
+## After Phase 16: more ways to help
+
+- `services/posts.js`: the shared path of skill offers and ideas (pending, approved, rejected, closed). `services/skills.js` and `ideas.js` add what is different.
+- **Asking directly:** `askVolunteer` creates a normal request with an offer that is already `chosen`. `approveHelpRequest` sees that and goes straight to `matched`. The volunteer learns about it only then.
+- **Anonymous:** `hideRequester` in `services/helpRequests.js` is the one place that decides who learns the name. The API sends `requester: null` to the others.
+- **Thank-you note:** `help_requests.thank_you`, written only by the owner, together with the hours.
+- `services/volunteering.js` and `ConfirmationPage.tsx`: no names of the people who were helped. The print styles are at the end of `index.css`.
+- `services/reports.js`: you can report only what you can see.
+- `lib/contacts.ts`: every number has its source and the day it was checked (`CONTACTS_CHECKED`). Check them again before a real launch.
+- `lib/guides.ts`: the guides. The CV templates are in `client/public/`.
+- The schema changed. Old databases need `npm run db:reset`.
+- Not done: a volunteer who was asked directly can't refuse. They can say so in the chat, and the student cancels the request.
+
 ## All phases are finished
 
 Open points that need a person:

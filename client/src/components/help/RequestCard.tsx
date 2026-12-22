@@ -52,7 +52,7 @@ export function RequestCard({ request, onBoard }: { request: HelpRequestListItem
         <div className="mt-auto space-y-3 border-t border-foreground/15 pt-4 text-sm">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
             <p className="min-w-0 wrap-anywhere">
-              <span className="font-semibold">{request.requester.displayName}</span>
+              <span className="font-semibold">{request.requester?.displayName ?? t('help.someone')}</span>
               <span className="text-muted-foreground"> · {formatRelative(request.createdAt)}</span>
             </p>
             {!onBoard && request.status === 'open' && <OfferCount count={request.offerCount} isMine={!myOffer} />}

@@ -16,10 +16,10 @@ export function normalizeText(text) {
 }
 
 // CREATE TABLE IF NOT EXISTS doesn't change old tables. Say so at the start,
-// or choosing a volunteer would fail later with an error that nobody understands.
+// or asking for help would fail later with an error that nobody understands.
 function checkIsUpToDate(db) {
-  const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'volunteer_offers'").get();
-  if (sql.includes("'chosen'")) return;
+  const table = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'help_requests'").get();
+  if (!table || table.sql.includes('is_anonymous')) return; // no table: a new database
   db.close();
   throw new Error('The database is from an older version. Run "npm run db:reset" (this deletes its data).');
 }
@@ -33,7 +33,7 @@ export function openDb(dbPath) {
   if (!inMemory) db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.function('normalize_text', { deterministic: true }, normalizeText);
-  db.exec(schema);
   checkIsUpToDate(db);
+  db.exec(schema);
   return db;
 }

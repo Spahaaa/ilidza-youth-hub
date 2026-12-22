@@ -78,6 +78,55 @@ const BOSNIAN: Record<string, string> = {
     'Noćno trčanje kroz Ilidžu za sve koji vole trčati, uz muziku duž staze.',
   'A safety plan is missing.':
     'Nedostaje plan sigurnosti.',
+  // Thank-you notes, ideas, volunteers and opportunities
+  'Thank you, Lejla! I was much calmer, and I got the job.':
+    'Hvala, Lejla! Bila sam puno mirnija i dobila sam posao.',
+  'Thank you for your patience. I passed the exam!':
+    'Hvala na strpljenju. Položila sam ispit!',
+  'A quiet place to study in the evening':
+    'Mirno mjesto za učenje navečer',
+  'During exams there is nowhere to study after the library closes. One open room would be enough.':
+    'U vrijeme ispita nema se gdje učiti kad se biblioteka zatvori. Dovoljna bi bila jedna otvorena prostorija.',
+  'Repair the nets on the basketball court':
+    'Popraviti mrežice na košarkaškom igralištu',
+  'The nets on the court have been torn for months. We could buy new ones and put them up together.':
+    'Mrežice na igralištu su mjesecima poderane. Mogli bismo kupiti nove i zajedno ih postaviti.',
+  'A shelf for exchanging school books':
+    'Polica za razmjenu školskih knjiga',
+  'A shelf where you leave the books you no longer need and take the ones you do.':
+    'Polica na kojoj ostavite knjige koje vam više ne trebaju i uzmete one koje vam trebaju.',
+  'Maths for high school and entrance exams':
+    'Matematika za srednju školu i prijemne ispite',
+  'I study engineering. I can explain functions, equations and trigonometry, step by step.':
+    'Studiram tehnički fakultet. Mogu korak po korak objasniti funkcije, jednačine i trigonometriju.',
+  'Weekends, online or at the library':
+    'Vikendom, online ili u biblioteci',
+  'I will read your CV and tell you what to improve':
+    'Pročitat ću tvoj CV i reći šta da popraviš',
+  'Send me your draft in the chat and I will write down what is good and what I would change.':
+    'Pošalji mi nacrt u razgovoru, a ja ću napisati šta je dobro i šta bih promijenila.',
+  'Weekdays after 6 p.m.':
+    'Radnim danima poslije 18 sati',
+  'First steps in Excel and Word':
+    'Prvi koraci u Excelu i Wordu',
+  'I can show you tables, simple formulas and how to format a seminar paper.':
+    'Mogu ti pokazati tabele, jednostavne formule i kako urediti seminarski rad.',
+  'Wednesdays, online':
+    'Srijedom, online',
+  'Sample organization (invented)':
+    'Primjer organizacije (izmišljena)',
+  'Sample: scholarship for first-year students':
+    'Primjer: stipendija za studente prve godine',
+  'Invented example. A real entry says who can apply and which documents are needed.':
+    'Izmišljeni primjer. Kod stvarnog unosa piše ko se može prijaviti i koji su dokumenti potrebni.',
+  'Sample: paid summer internship in IT':
+    'Primjer: plaćena ljetna praksa u IT-u',
+  'Invented example. A real entry says how long the internship is and what you learn.':
+    'Izmišljeni primjer. Kod stvarnog unosa piše koliko praksa traje i šta se uči.',
+  'Sample: free online course in project writing':
+    'Primjer: besplatan online kurs pisanja projekata',
+  'Invented example. This one has no deadline, so it stays on the page.':
+    'Izmišljeni primjer. Ovaj nema rok, pa ostaje na stranici.',
   // Strategy: the invented samples and the evidence notes
   'Sample: internship program for young people in public institutions':
     'Primjer: program praksi za mlade u javnim institucijama',

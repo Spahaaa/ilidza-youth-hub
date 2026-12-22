@@ -4,6 +4,8 @@ import {
   toCurrentUser,
   toHelpRequestDetail,
   toInitiativeDetail,
+  toOpportunity,
+  toReport,
   toStrategyMeasure,
 } from '../lib/serializers.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
@@ -15,10 +17,19 @@ import {
 } from '../services/helpRequests.js';
 import { approveInitiative, closeInitiative, rejectInitiative } from '../services/initiatives.js';
 import { approveMatch, listChosenOffers, rejectMatch } from '../services/offers.js';
+import {
+  createOpportunity,
+  deleteOpportunity,
+  listOpportunities,
+  updateOpportunity,
+} from '../services/opportunities.js';
+import { approvePost, closePost, rejectPost } from '../services/posts.js';
+import { listReports, resolveReport } from '../services/reports.js';
 import { createMeasure, deleteMeasure, updateMeasure } from '../services/strategy.js';
 import { listUsers } from '../services/users.js';
 import {
   noteSchema,
+  opportunitySchema,
   strategyMeasureSchema,
   strategyMeasureUpdateSchema,
 } from '../validation/schemas.js';
@@ -78,6 +89,49 @@ export function adminRoutes(db) {
   router.post('/initiatives/:id/close', validate(noteSchema), (req, res) => {
     const closed = closeInitiative(db, req.user, req.params.id, req.valid.note);
     res.json(toInitiativeDetail(closed));
+  });
+
+  // Skill offers and ideas work the same way.
+  for (const [path, table] of [['skills', 'skill_offers'], ['ideas', 'ideas']]) {
+    router.post(`/${path}/:id/approve`, (req, res) => {
+      approvePost(db, table, req.params.id);
+      res.json({ ok: true });
+    });
+    router.post(`/${path}/:id/reject`, validate(noteSchema), (req, res) => {
+      rejectPost(db, table, req.params.id, req.valid.note);
+      res.json({ ok: true });
+    });
+    router.post(`/${path}/:id/close`, validate(noteSchema), (req, res) => {
+      closePost(db, table, req.params.id, req.valid.note);
+      res.json({ ok: true });
+    });
+  }
+
+  router.get('/reports', (req, res) => {
+    res.json({ items: listReports(db).map(toReport) });
+  });
+
+  router.post('/reports/:id/resolve', (req, res) => {
+    resolveReport(db, req.params.id);
+    res.json({ ok: true });
+  });
+
+  // Also the ones whose deadline is over
+  router.get('/opportunities', (req, res) => {
+    res.json({ items: listOpportunities(db, { includeExpired: true }).map(toOpportunity) });
+  });
+
+  router.post('/opportunities', validate(opportunitySchema), (req, res) => {
+    res.status(201).json(toOpportunity(createOpportunity(db, req.valid)));
+  });
+
+  router.put('/opportunities/:id', validate(opportunitySchema), (req, res) => {
+    res.json(toOpportunity(updateOpportunity(db, req.params.id, req.valid)));
+  });
+
+  router.delete('/opportunities/:id', (req, res) => {
+    deleteOpportunity(db, req.params.id);
+    res.status(204).end();
   });
 
   router.post('/strategy', validate(strategyMeasureSchema), (req, res) => {

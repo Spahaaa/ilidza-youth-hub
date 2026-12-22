@@ -6,8 +6,14 @@
 |---|---|
 | **Help** | Ask for free help, or offer it. You agree on the rest in a private chat |
 | **Actions** | Propose something for the neighbourhood, or sign up |
+| **Help right now** | Guides, a CV template and important numbers. No account needed |
+| **Volunteers** | See who can help with what, and ask them directly |
+| **Ideas** | Say what is missing in Ilidža, support an idea, turn it into an action |
+| **Opportunities** | Scholarships, internships and training, until the deadline |
 | **Strategy** | See what the municipality promised to young people, with a source for every claim |
 | **Impact** | See what it all adds up to, calculated live from the database |
+
+You can ask anonymously, thank your volunteer, and report anything that isn't okay. Volunteers can print a confirmation of their hours.
 
 Nothing is public before an administrator approves it, and nobody sees your surname or email. The whole site is in English and Bosnian: the button next to the menu changes the language.
 
@@ -68,6 +74,8 @@ Run `npm run demo`. Open three browser profiles next to each other: **Amina** (s
 10. *Actions*: sign up for the CV workshop as Amina. Then show the river clean-up with its attendance.
 11. *Strategy*: filter by "Not verified" and open a source. 6 measures are quoted from the official document, 2 are marked as invented samples.
 
+**If there is more time:** *Help right now* → open a guide. *Volunteers* → ask Emir directly and anonymously; one approval by the admin opens the chat. *My activity* as Emir → *Volunteer confirmation*. *Ideas* → support one, then *Turn it into an action*.
+
 New offers and status changes appear when you click into a window. Only the chat updates by itself.
 
 ## Project structure
@@ -118,6 +126,12 @@ All addresses start with `/api`. Errors always look like `{ "error": { "code", "
 | `POST /initiatives/:id/join`, `/leave` | logged in | Sign up, leave |
 | `POST /initiatives/:id/complete` | creator, admin | Confirm, with the attendance |
 | `GET /strategy?area=&status=&q=`, `GET /strategy/:id` | everybody | Strategy measures |
+| `GET /skills?scope=`, `POST /skills`, `POST /skills/:id/ask`, `/close` | everybody reads, logged in writes | What volunteers offer. `ask` creates a request for that person |
+| `GET /ideas?scope=`, `POST /ideas`, `POST` and `DELETE /ideas/:id/support`, `POST /ideas/:id/close` | everybody reads, logged in writes | Ideas and their supporters |
+| `GET /opportunities` | everybody | Open opportunities |
+| `GET /volunteering` | logged in | My confirmed hours, for the confirmation |
+| `POST /reports` | logged in | Report something you can see |
+| `/admin/skills`, `/admin/ideas`, `/admin/reports`, `/admin/opportunities` | admin | Approve, reject, take down, resolve, edit |
 | `GET /stats` | everybody | Numbers for the Impact page |
 | `GET /admin/users` | admin | All users |
 | `POST /admin/help-requests/:id/approve`, `/reject`, `/close` | admin | Moderate requests |

@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS help_requests (
                 CHECK (status IN ('pending','open','matched','completed','rejected','cancelled')),
   admin_note    TEXT,
   hours         REAL    CHECK (hours IS NULL OR (hours > 0 AND hours <= 100)),
+  thank_you     TEXT,   -- from the owner to the volunteer, when the help is completed
+  is_anonymous  INTEGER NOT NULL DEFAULT 0 CHECK (is_anonymous IN (0,1)),
   created_at    TEXT    NOT NULL,
   updated_at    TEXT    NOT NULL,
   completed_at  TEXT
@@ -52,8 +54,70 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS idx_messages_request ON messages(request_id, id);
 
+-- Ideas and problems in the neighbourhood. Others can support them.
+CREATE TABLE IF NOT EXISTS ideas (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title         TEXT    NOT NULL,
+  description   TEXT    NOT NULL,
+  status        TEXT    NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending','approved','rejected','closed')),
+  admin_note    TEXT,
+  created_at    TEXT    NOT NULL,
+  updated_at    TEXT    NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS idea_supports (
+  idea_id       INTEGER NOT NULL REFERENCES ideas(id) ON DELETE CASCADE,
+  user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at    TEXT    NOT NULL,
+  PRIMARY KEY (idea_id, user_id)
+);
+
+-- "I can help with...": what volunteers offer before anybody asks
+CREATE TABLE IF NOT EXISTS skill_offers (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title         TEXT    NOT NULL,
+  category      TEXT    NOT NULL CHECK (category IN ('cv_career','tutoring','interview','digital_skills','other')),
+  description   TEXT    NOT NULL,
+  availability  TEXT    NOT NULL,
+  status        TEXT    NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending','approved','rejected','closed')),
+  admin_note    TEXT,
+  created_at    TEXT    NOT NULL,
+  updated_at    TEXT    NOT NULL
+);
+
+-- Scholarships, internships... added by an admin
+CREATE TABLE IF NOT EXISTS opportunities (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  title         TEXT    NOT NULL,
+  kind          TEXT    NOT NULL CHECK (kind IN ('scholarship','internship','training','competition','other')),
+  organizer     TEXT    NOT NULL,
+  description   TEXT    NOT NULL,
+  deadline      TEXT,   -- 2027-01-31, the last day. NULL: open all the time
+  source_url    TEXT    NOT NULL,
+  is_sample     INTEGER NOT NULL DEFAULT 1 CHECK (is_sample IN (0,1)),
+  created_at    TEXT    NOT NULL,
+  updated_at    TEXT    NOT NULL
+);
+
+-- target_id points to a table that depends on kind, so it can't be a foreign key.
+CREATE TABLE IF NOT EXISTS reports (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  reporter_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind          TEXT    NOT NULL CHECK (kind IN ('request','chat','initiative','skill','idea')),
+  target_id     INTEGER NOT NULL,
+  reason        TEXT    NOT NULL,
+  status        TEXT    NOT NULL DEFAULT 'open' CHECK (status IN ('open','resolved')),
+  created_at    TEXT    NOT NULL,
+  resolved_at   TEXT
+);
+
 CREATE TABLE IF NOT EXISTS initiatives (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  idea_id       INTEGER REFERENCES ideas(id) ON DELETE SET NULL, -- the idea it grew out of
   creator_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   title         TEXT    NOT NULL,
   description   TEXT    NOT NULL,

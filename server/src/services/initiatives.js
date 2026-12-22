@@ -115,15 +115,18 @@ function isFull({ capacity, participant_count }) {
 
 // --- Actions of the creator ---
 
-export function createInitiative(db, user, { title, description, location, eventDate, capacity }) {
+export function createInitiative(db, user, { title, description, location, eventDate, capacity, ideaId }) {
+  // Only public ideas can become an action.
+  const idea = ideaId && db.prepare("SELECT id FROM ideas WHERE id = ? AND status = 'approved'").get(ideaId);
+  if (ideaId && !idea) throw notFound();
   const now = nowIso();
   const { lastInsertRowid } = db
     .prepare(
       `INSERT INTO initiatives
-         (creator_id, title, description, location, event_date, capacity, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+         (creator_id, idea_id, title, description, location, event_date, capacity, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
     )
-    .run(user.id, title, description, location, eventDate, capacity ?? null, now, now);
+    .run(user.id, ideaId ?? null, title, description, location, eventDate, capacity ?? null, now, now);
   return getInitiative(db, user, lastInsertRowid);
 }
 

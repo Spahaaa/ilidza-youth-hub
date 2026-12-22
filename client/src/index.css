@@ -217,3 +217,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Printing (the volunteer confirmation): only the content, without the frame of the site */
+@media print {
+  header,
+  footer,
+  [role='region'],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}

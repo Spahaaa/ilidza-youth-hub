@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useI18n } from '@/i18n'
 import { APP_NAME } from '@/lib/constants'
-import { mainLinks } from './MenuPanel'
+import { mainLinks, moreLinks } from './MenuPanel'
 import { WaterLines } from './WaterLines'
 
 export function Footer() {
@@ -21,8 +21,8 @@ export function Footer() {
           </div>
           <nav aria-label={t('footer.explore')}>
             <p className="mb-2 font-heading font-bold">{t('footer.explore')}</p>
-            <ul>
-              {mainLinks.map(({ to, label }) => (
+            <ul className="grid grid-cols-2 gap-x-4 md:grid-cols-1 lg:grid-cols-2">
+              {[...mainLinks, ...moreLinks].map(({ to, label }) => (
                 <li key={to}>
                   <Link to={to} className="inline-block py-2 text-white/85 underline-offset-4 hover:text-white hover:underline">
                     {t(label)}
