@@ -39,6 +39,8 @@ export function adminRoutes(db) {
   router.use(requireAuth, requireAdmin); // protects every route below
   router.param('id', parseId);
 
+  // --- Users ---
+
   router.get('/users', (req, res) => {
     const items = listUsers(db).map((user) => ({
       ...toCurrentUser(user),
@@ -48,6 +50,8 @@ export function adminRoutes(db) {
     }));
     res.json({ items });
   });
+
+  // --- Help requests ---
 
   router.post('/help-requests/:id/approve', (req, res) => {
     res.json(toHelpRequestDetail(approveHelpRequest(db, req.user, req.params.id)));
@@ -77,6 +81,8 @@ export function adminRoutes(db) {
     res.json(toHelpRequestDetail(rejectMatch(db, req.user, req.params.id)));
   });
 
+  // --- Initiatives ---
+
   router.post('/initiatives/:id/approve', (req, res) => {
     res.json(toInitiativeDetail(approveInitiative(db, req.user, req.params.id)));
   });
@@ -91,21 +97,41 @@ export function adminRoutes(db) {
     res.json(toInitiativeDetail(closed));
   });
 
-  // Skill offers and ideas work the same way.
-  for (const [path, table] of [['skills', 'skill_offers'], ['ideas', 'ideas']]) {
-    router.post(`/${path}/:id/approve`, (req, res) => {
-      approvePost(db, table, req.params.id);
-      res.json({ ok: true });
-    });
-    router.post(`/${path}/:id/reject`, validate(noteSchema), (req, res) => {
-      rejectPost(db, table, req.params.id, req.valid.note);
-      res.json({ ok: true });
-    });
-    router.post(`/${path}/:id/close`, validate(noteSchema), (req, res) => {
-      closePost(db, table, req.params.id, req.valid.note);
-      res.json({ ok: true });
-    });
-  }
+  // --- Skill offers ---
+
+  router.post('/skills/:id/approve', (req, res) => {
+    approvePost(db, 'skill_offers', req.params.id);
+    res.json({ ok: true });
+  });
+
+  router.post('/skills/:id/reject', validate(noteSchema), (req, res) => {
+    rejectPost(db, 'skill_offers', req.params.id, req.valid.note);
+    res.json({ ok: true });
+  });
+
+  router.post('/skills/:id/close', validate(noteSchema), (req, res) => {
+    closePost(db, 'skill_offers', req.params.id, req.valid.note);
+    res.json({ ok: true });
+  });
+
+  // --- Ideas ---
+
+  router.post('/ideas/:id/approve', (req, res) => {
+    approvePost(db, 'ideas', req.params.id);
+    res.json({ ok: true });
+  });
+
+  router.post('/ideas/:id/reject', validate(noteSchema), (req, res) => {
+    rejectPost(db, 'ideas', req.params.id, req.valid.note);
+    res.json({ ok: true });
+  });
+
+  router.post('/ideas/:id/close', validate(noteSchema), (req, res) => {
+    closePost(db, 'ideas', req.params.id, req.valid.note);
+    res.json({ ok: true });
+  });
+
+  // --- Reports ---
 
   router.get('/reports', (req, res) => {
     res.json({ items: listReports(db).map(toReport) });
@@ -115,6 +141,8 @@ export function adminRoutes(db) {
     resolveReport(db, req.params.id);
     res.json({ ok: true });
   });
+
+  // --- Opportunities ---
 
   // Also the ones whose deadline is over
   router.get('/opportunities', (req, res) => {
@@ -133,6 +161,8 @@ export function adminRoutes(db) {
     deleteOpportunity(db, req.params.id);
     res.status(204).end();
   });
+
+  // --- Strategy measures ---
 
   router.post('/strategy', validate(strategyMeasureSchema), (req, res) => {
     res.status(201).json(toStrategyMeasure(createMeasure(db, req.valid)));

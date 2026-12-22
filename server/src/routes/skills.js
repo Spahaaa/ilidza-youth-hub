@@ -1,7 +1,6 @@
 import { Router } from 'express';
-import { forbidden, unauthenticated } from '../lib/errors.js';
 import { toHelpRequestDetail, toSkillOffer } from '../lib/serializers.js';
-import { requireAuth } from '../middleware/auth.js';
+import { checkScope, requireAuth } from '../middleware/auth.js';
 import { parseId, validate } from '../middleware/validate.js';
 import { closeOwnPost } from '../services/posts.js';
 import { askVolunteer, createSkill, listSkills } from '../services/skills.js';
@@ -33,12 +32,4 @@ export function skillRoutes(db) {
   });
 
   return router;
-}
-
-// scope=mine needs a login, scope=pending an admin
-export function checkScope(req, res, next) {
-  const { scope } = req.valid;
-  if (scope !== 'public' && !req.user) throw unauthenticated();
-  if (scope === 'pending' && req.user.role !== 'admin') throw forbidden();
-  next();
 }

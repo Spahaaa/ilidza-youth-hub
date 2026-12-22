@@ -22,7 +22,7 @@ function eventAt(days, hourUtc) {
   return date.toISOString();
 }
 
-// Fills an empty database with the demo data from the build plan (A10).
+// Fills an empty database with the demo data from the build plan.
 // Everything runs in one transaction: either all of it is saved or nothing.
 export function seed(db) {
   db.transaction(() => {

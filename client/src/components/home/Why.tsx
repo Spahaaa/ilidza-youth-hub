@@ -2,7 +2,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { STRATEGY_URL } from '@/lib/strategy'
-import { RiverSide } from './RiverSide'
+import { RiverSide } from './river/RiverSide'
 import { bigTitle } from './bigTitle'
 
 // From the official summary of the youth strategy: page 2 and page 4 of the PDF.

@@ -1,7 +1,6 @@
-import { CalendarClock, HandHeart } from 'lucide-react'
+import { HandHeart } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { toast } from 'sonner'
+import { Link } from 'react-router'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
 import { FilterSelect } from '@/components/common/FilterSelect'
@@ -9,22 +8,17 @@ import { FormDialog } from '@/components/common/FormDialog'
 import { LoadingState } from '@/components/common/LoadingState'
 import { MyPosts } from '@/components/common/MyPosts'
 import { PageHeader } from '@/components/common/PageHeader'
-import { ReportButton } from '@/components/common/ReportButton'
-import { SubmitButton } from '@/components/common/SubmitButton'
-import { TextField } from '@/components/common/TextFields'
-import { AnonymousField } from '@/components/help/AnonymousField'
-import { CategoryIcon } from '@/components/help/CategoryIcon'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
 import { useFetch } from '@/hooks/useFetch'
-import { useMutation } from '@/hooks/useMutation'
-import { Trans, useI18n } from '@/i18n'
+import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
-import { useDemoText } from '@/lib/demoText'
 import { CATEGORIES, categoryLabel } from '@/lib/labels'
 import { loginPath } from '@/lib/loginPath'
-import type { Category, SkillOffer } from '@/types'
+import type { Category } from '@/types'
+import { SkillCard } from '@/components/volunteers/SkillCard'
+import { SkillForm } from '@/components/volunteers/SkillForm'
 
 // "I can help with...": volunteers who can be asked directly. Public.
 export function VolunteersPage() {
@@ -90,134 +84,5 @@ export function VolunteersPage() {
         </>
       )}
     </PageShell>
-  )
-}
-
-function SkillCard({ skill }: { skill: SkillOffer }) {
-  const { t } = useI18n()
-  const d = useDemoText()
-  const { user } = useAuth()
-  const name = skill.user.displayName
-  return (
-    <article className="flex h-full flex-col rounded-2xl border bg-card p-5 shadow-sm">
-      <p className="flex items-center gap-2 text-sm font-medium text-primary">
-        <CategoryIcon category={skill.category} className="size-5" />
-        {t(categoryLabel(skill.category))}
-      </p>
-      <h2 className="mt-3 text-2xl leading-tight wrap-anywhere">{d(skill.title)}</h2>
-      <p className="mt-1 text-sm font-semibold wrap-anywhere">{name}</p>
-      <p className="mt-3 whitespace-pre-wrap wrap-anywhere">{d(skill.description)}</p>
-      <p className="mt-3 mb-5 flex items-center gap-2 text-sm wrap-anywhere text-muted-foreground">
-        <CalendarClock aria-hidden className="size-4 shrink-0" />
-        {d(skill.availability)}
-      </p>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-        {skill.isMine ? (
-          <p className="text-sm font-medium text-muted-foreground">{t('skills.yours')}</p>
-        ) : user ? (
-          <FormDialog trigger={<Button>{t('skills.ask', { name })}</Button>} title={t('skills.ask', { name })} text={t('skills.askText')}>
-            {() => <AskForm skill={skill} />}
-          </FormDialog>
-        ) : (
-          <Button asChild>
-            <Link to={loginPath('/volunteers')}>{t('skills.ask', { name })}</Link>
-          </Button>
-        )}
-        {!skill.isMine && <ReportButton kind="skill" id={skill.id} about={d(skill.title)} />}
-      </div>
-    </article>
-  )
-}
-
-function SkillForm({ onSaved }: { onSaved: () => Promise<void> }) {
-  const { t } = useI18n()
-  const [form, setForm] = useState({ title: '', category: 'tutoring' as Category, description: '', availability: '' })
-  const submit = useMutation(api.skills.create, () => {
-    toast.success(<Trans k="posts.sent" />)
-    return onSaved()
-  })
-  return (
-    <form
-      noValidate
-      className="space-y-5"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void submit.run(form)
-      }}
-    >
-      <TextField
-        name="title"
-        label={t('skills.title')}
-        hint={t('skills.titleHint')}
-        value={form.title}
-        onChange={(title) => setForm({ ...form, title })}
-        errors={submit.fields}
-      />
-      <FilterSelect
-        id="category"
-        label={t('help.category')}
-        value={form.category}
-        onChange={(category) => setForm({ ...form, category: category as Category })}
-        options={CATEGORIES.map((value) => ({ value, text: t(categoryLabel(value)) }))}
-      />
-      <TextField
-        name="description"
-        type="area"
-        label={t('help.description')}
-        hint={t('skills.descriptionHint')}
-        value={form.description}
-        onChange={(description) => setForm({ ...form, description })}
-        errors={submit.fields}
-      />
-      <TextField
-        name="availability"
-        label={t('skills.availability')}
-        hint={t('skills.availabilityHint')}
-        value={form.availability}
-        onChange={(availability) => setForm({ ...form, availability })}
-        errors={submit.fields}
-      />
-      <SubmitButton pending={submit.pending}>{t('posts.submit')}</SubmitButton>
-    </form>
-  )
-}
-
-// Becomes a normal help request, with this volunteer already chosen.
-function AskForm({ skill }: { skill: SkillOffer }) {
-  const { t } = useI18n()
-  const navigate = useNavigate()
-  const [form, setForm] = useState({ title: '', description: '', isAnonymous: false })
-  const submit = useMutation(api.skills.ask, (request) => {
-    toast.success(<Trans k="help.sent" />)
-    void navigate(`/help/${request.id}`)
-  })
-  return (
-    <form
-      noValidate
-      className="space-y-5"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void submit.run(skill.id, form)
-      }}
-    >
-      <TextField
-        name="title"
-        label={t('help.title')}
-        value={form.title}
-        onChange={(title) => setForm({ ...form, title })}
-        errors={submit.fields}
-      />
-      <TextField
-        name="description"
-        type="area"
-        label={t('help.description')}
-        hint={t('help.descriptionHint')}
-        value={form.description}
-        onChange={(description) => setForm({ ...form, description })}
-        errors={submit.fields}
-      />
-      <AnonymousField checked={form.isAnonymous} onChange={(isAnonymous) => setForm({ ...form, isAnonymous })} />
-      <SubmitButton pending={submit.pending}>{t('help.submit')}</SubmitButton>
-    </form>
   )
 }

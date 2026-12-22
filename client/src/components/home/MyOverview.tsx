@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 import { useDemoText } from '@/lib/demoText'
 import { cn } from '@/lib/utils'
+import { loadWaiting } from '@/lib/waiting'
 import type { CurrentUser } from '@/types'
 
 const MAX_ITEMS = 6 // the rest is on "My activity"
@@ -22,27 +23,18 @@ interface Item {
 }
 
 async function load(user: CurrentUser) {
-  const isAdmin = user.role === 'admin'
-  const [mine, volunteering, initiatives, waitingRequests, waitingInitiatives, matches, skills, ideas, reports] = await Promise.all([
+  const [mine, volunteering, initiatives, waiting] = await Promise.all([
     api.help.list({ scope: 'mine' }),
     api.help.list({ scope: 'volunteering' }),
     api.initiatives.list({ scope: 'mine' }),
-    isAdmin ? api.help.list({ scope: 'all', status: 'pending' }) : { items: [] },
-    isAdmin ? api.initiatives.list({ scope: 'all', status: 'pending' }) : { items: [] },
-    isAdmin ? api.admin.matches() : { items: [] },
-    isAdmin ? api.skills.list('pending') : { items: [] },
-    isAdmin ? api.ideas.list('pending') : { items: [] },
-    isAdmin ? api.admin.reports() : { items: [] },
+    user.role === 'admin' ? loadWaiting() : null,
   ])
   return {
     mine: mine.items,
     helping: volunteering.items.filter((request) => request.myOffer?.status === 'accepted'),
     initiatives: initiatives.items,
-    toApprove: [waitingRequests, waitingInitiatives, matches, skills, ideas].reduce(
-      (sum, { items }) => sum + items.length,
-      0,
-    ),
-    openReports: reports.items.filter((report) => report.status === 'open').length,
+    toApprove: waiting?.count ?? 0,
+    openReports: waiting?.openReports ?? 0,
   }
 }
 

@@ -94,7 +94,7 @@ server/                 what runs on the server
   src/db/               database schema and demo data
   tests/                automatic tests
 e2e/                    the demo story as a browser test
-docs/                   plan, progress and report
+docs/                   CODE_GUIDE.md (start here), plan, progress and report
 ```
 
 A request goes this way: page → `api.ts` → route → validation → service (rules and SQL) → SQLite → JSON → page.

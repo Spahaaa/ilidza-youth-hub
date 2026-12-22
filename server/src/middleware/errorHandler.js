@@ -6,7 +6,7 @@ export function notFoundHandler(req, res, next) {
   next(notFound());
 }
 
-// Every error in the app leaves the server through this function, in the A9.1 format.
+// Every error in the app leaves the server through this function, always in the same format.
 // Express recognises error handlers by their four parameters, so next must stay.
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);

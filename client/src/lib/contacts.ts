@@ -85,3 +85,6 @@ export const SERVICES: Contact[] = [
     source: 'https://szks.ba/wp-content/uploads/2026/03/BILTEN-9.pdf',
   },
 ]
+
+// The link that starts a call on a phone: "080 05 03 05" -> "tel:080050305"
+export const phoneLink = (phone: string) => `tel:${phone.replaceAll(' ', '')}`

@@ -400,6 +400,17 @@ This replaces "owner accepts → matched" in A8.1 of the plan.
 - The schema changed. Old databases need `npm run db:reset`.
 - Not done: a volunteer who was asked directly can't refuse. They can say so in the chat, and the student cancels the request.
 
+## After Phase 16: simpler code
+
+New in the team? Start with [CODE_GUIDE.md](CODE_GUIDE.md). Some file names in the notes above are older than these changes.
+
+- Recharts is gone. `StatusChart` draws its bars with CSS, so `ImpactPage` no longer needs `lazy()`.
+- Unused shadcn components are deleted (`avatar`, `dropdown-menu`, `separator`, `tooltip`, `chart`).
+- The river is in its own folder, `components/home/river/`. `Hero`, `Stop` and `Promises` have their own files.
+- `lib/waiting.ts` loads everything that waits for an admin, for the admin panel and the home page.
+- `lib/storage.ts` is the only place that uses localStorage.
+- Every topic on the server has its own route file.
+
 ## All phases are finished
 
 Open points that need a person:

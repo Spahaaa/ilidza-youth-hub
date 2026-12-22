@@ -15,6 +15,7 @@ import { useFetch } from '@/hooks/useFetch'
 import { useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
+import { loadWaiting } from '@/lib/waiting'
 
 const MAX_ITEMS = 100 // the server never sends more
 
@@ -28,28 +29,10 @@ const TABS = [
   { value: 'users', label: 'admin.users' },
 ] as const
 
-// What is waiting, and the numbers on the tabs. The waiting items are loaded separately,
-// so they are never missing just because there are more than 100 newer ones.
+// What is waiting, and the numbers on the tabs
 async function loadOverview() {
-  const [
-    pendingRequests,
-    pendingInitiatives,
-    matches,
-    skills,
-    ideas,
-    reports,
-    opportunities,
-    requests,
-    initiatives,
-    measures,
-    users,
-  ] = await Promise.all([
-    api.help.list({ scope: 'all', status: 'pending' }),
-    api.initiatives.list({ scope: 'all', status: 'pending' }),
-    api.admin.matches(),
-    api.skills.list('pending'),
-    api.ideas.list('pending'),
-    api.admin.reports(),
+  const [waiting, opportunities, requests, initiatives, measures, users] = await Promise.all([
+    loadWaiting(),
     api.admin.opportunities(),
     api.help.list({ scope: 'all' }),
     api.initiatives.list({ scope: 'all' }),
@@ -57,21 +40,14 @@ async function loadOverview() {
     api.admin.users(),
   ])
   return {
-    requests: pendingRequests.items,
-    initiatives: pendingInitiatives.items,
-    matches: matches.items,
-    skills: skills.items,
-    ideas: ideas.items,
+    waiting,
     counts: {
-      pending: [pendingRequests, pendingInitiatives, matches, skills, ideas].reduce(
-        (sum, { items }) => sum + items.length,
-        0,
-      ),
-      reports: reports.items.filter((report) => report.status === 'open').length,
-      opportunities: opportunities.items.length,
+      pending: waiting.count,
+      reports: waiting.openReports,
       requests: requests.items.length,
       actions: initiatives.items.length,
       strategy: measures.items.length,
+      opportunities: opportunities.items.length,
       users: users.items.length,
     },
   }
@@ -103,14 +79,7 @@ export function AdminPage() {
           ) : !data ? (
             <LoadingState variant="detail" />
           ) : (
-            <ModerationQueue
-              requests={data.requests}
-              initiatives={data.initiatives}
-              matches={data.matches}
-              skills={data.skills}
-              ideas={data.ideas}
-              onChanged={reload}
-            />
+            <ModerationQueue waiting={data.waiting} onChanged={reload} />
           )}
         </TabsContent>
         <TabsContent value="reports">

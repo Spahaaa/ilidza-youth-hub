@@ -1,4 +1,4 @@
-// The JSON shapes the API sends (BUILD_PLAN A9.2). Dates are ISO strings in UTC.
+// The JSON shapes the API sends. Dates are ISO strings in UTC.
 
 export type Role = 'user' | 'admin'
 export type HelpStatus = 'pending' | 'open' | 'matched' | 'completed' | 'rejected' | 'cancelled'
@@ -325,7 +325,7 @@ export interface StrategyQuery {
   q?: string
 }
 
-// --- Errors (A9.1) ---
+// --- Errors ---
 
 export interface FieldError {
   rule: string

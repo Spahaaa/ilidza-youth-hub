@@ -111,14 +111,8 @@ export function currentLine(samples: Sample[], offset: number): string {
 // Where the river is at a given height on the page, and how much it leans there (in degrees).
 // across: half of its width, measured horizontally. In a slanted part that is more than "half".
 export function riverAt(samples: Sample[], y: number) {
-  let low = 0
-  let high = samples.length - 1
-  while (low < high) {
-    const middle = (low + high) >> 1
-    if (samples[middle].y < y) low = middle + 1
-    else high = middle
-  }
-  const sample = samples[low]
+  // The first sample that is not above y. Below the end of the river: the last one.
+  const sample = samples.find((candidate) => candidate.y >= y) ?? samples[samples.length - 1]
   return {
     x: sample.x,
     half: sample.half,

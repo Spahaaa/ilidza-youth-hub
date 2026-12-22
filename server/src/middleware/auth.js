@@ -61,3 +61,11 @@ export function requireAdmin(req, res, next) {
   if (!req.user) return next(unauthenticated());
   next(req.user.role === 'admin' ? undefined : forbidden());
 }
+
+// For lists with ?scope=. Everybody may see "public", "mine" needs a login and "pending" an admin.
+export function checkScope(req, res, next) {
+  const { scope } = req.valid;
+  if (scope !== 'public' && !req.user) throw unauthenticated();
+  if (scope === 'pending' && req.user.role !== 'admin') throw forbidden();
+  next();
+}

@@ -1,6 +1,6 @@
 import { nowIso } from '../lib/time.js';
 
-// The numbers for the Impact page (A9.4), calculated from the database on every request.
+// The numbers for the Impact page, calculated from the database on every request.
 // Only numbers: no names, emails or ids.
 export function getStats(db) {
   return {

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import type { Lang } from '@/i18n'
 import { translate } from '@/i18n/translate'
+import { readStorage, writeStorage } from '@/lib/storage'
 
 const ASKED_KEY = 'hub.langAsked'
 
@@ -12,30 +13,18 @@ const languages: { lang: Lang; name: string }[] = [
   { lang: 'bs', name: 'Bosnian' },
 ]
 
-function wasAsked(): boolean {
-  try {
-    return localStorage.getItem(ASKED_KEY) === 'yes'
-  } catch {
-    return false // storage can be blocked, e.g. in private mode
-  }
-}
-
 // The button next to the menu. On the first visit it opens by itself and asks for the language.
 // The popup hangs below the header: its position belongs to the row in Navbar.tsx.
 export function LanguagePopup({ className }: { className?: string }) {
   const { lang: current, setLang, t } = useI18n()
-  const [open, setOpen] = useState(() => !wasAsked())
+  const [open, setOpen] = useState(() => readStorage(ASKED_KEY) !== 'yes')
   const button = useRef<HTMLButtonElement>(null)
   const other: Lang = current === 'en' ? 'bs' : 'en'
 
   function close() {
     setOpen(false)
     button.current?.focus({ preventScroll: true })
-    try {
-      localStorage.setItem(ASKED_KEY, 'yes')
-    } catch {
-      // Not saved: it only asks again next time.
-    }
+    writeStorage(ASKED_KEY, 'yes')
   }
 
   return (

@@ -32,11 +32,6 @@
   --deep: #0a4f47; /* deep spring water: dark panels such as the footer */
   --water: #149880; /* the river */
   --sandstone: #f0e3c8; /* the bridge: community actions */
-  --chart-1: #0b6f61;
-  --chart-2: #f6ab4f;
-  --chart-3: #2f6fb3;
-  --chart-4: #4d8f3a;
-  --chart-5: #7a8594;
   --radius: 0.75rem;
 }
 .dark {
@@ -85,11 +80,6 @@
   --color-deep: var(--deep);
   --color-water: var(--water);
   --color-sandstone: var(--sandstone);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

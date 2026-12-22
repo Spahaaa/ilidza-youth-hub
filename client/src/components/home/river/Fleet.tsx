@@ -1,9 +1,9 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { dawn, resetDawn } from '@/components/layout/Backdrop'
-import { PaperBoat } from './PaperBoat'
+import { PaperBoat } from '../PaperBoat'
 import { around, riverAt } from './riverGeometry'
 import type { RiverShape } from './riverGeometry'
 
@@ -32,23 +32,22 @@ const PLACES = [
 
 // Amina's boat starts alone and Lejla joins where the two are matched. After the story come all
 // the others: one boat for every further request and volunteer in the database, up to six.
-function planFleet(shape: RiverShape, crew: Crew): BoatPlan[] {
+function planFleet(shape: RiverShape, { requests, volunteers }: Crew): BoatPlan[] {
   const isNarrow = shape.width < 640
   const scale = isNarrow ? 0.62 : 1
-  const others = [
-    ...Array.from({ length: Math.max(0, crew.requests - 1) }, () => false),
-    ...Array.from({ length: Math.max(0, crew.volunteers - 1) }, () => true),
-  ]
-  // The volunteers first, so that they aren't cut off when there are many requests.
-  const joining = others.sort((a, b) => Number(b) - Number(a)).slice(0, isNarrow ? 4 : PLACES.length)
+  // The first two boats are already Amina and Lejla. The volunteers join first, so that they
+  // aren't left out when there are many requests.
+  const places = PLACES.slice(0, isNarrow ? 4 : PLACES.length)
+  const amberCount = Math.max(0, volunteers - 1)
+  const whiteCount = Math.max(0, requests - 1)
   return [
     { amber: false, size: 'w-14 md:w-32', lag: 0, side: 0, joinsAt: -Infinity },
     { amber: true, size: 'w-11 md:w-24', lag: 92 * (isNarrow ? 0.75 : 1), side: isNarrow ? 0 : 0.28, joinsAt: shape.meetingY },
-    ...joining.map((amber, index) => ({
-      amber,
+    ...places.slice(0, amberCount + whiteCount).map((place, index) => ({
+      amber: index < amberCount,
       size: 'w-8 md:w-14',
-      lag: PLACES[index].lag * scale,
-      side: PLACES[index].side,
+      lag: place.lag * scale,
+      side: place.side,
       joinsAt: shape.crowdY + index * 45,
     })),
   ]
@@ -68,12 +67,11 @@ export function Fleet({ container, shape, crew }: { container: RefObject<HTMLDiv
   const smoothTilt = useSpring(tilt, { stiffness: 120, damping: 20 })
   const [progress, setProgress] = useState({ joined: 1, hasArrived: false })
 
-  const boats = planFleet(shape, crew)
-  const joinTimes = boats.map((boat) => boat.joinsAt).join()
+  const { requests, volunteers } = crew
+  const boats = useMemo(() => planFleet(shape, { requests, volunteers }), [shape, requests, volunteers])
   const places = around(shape.goal, boats.length, shape.width)
 
   useEffect(() => {
-    const times = joinTimes.split(',').map(Number)
     function update() {
       if (!container.current || !leader.current) return
       const top = container.current.getBoundingClientRect().top
@@ -83,7 +81,7 @@ export function Fleet({ container, shape, crew }: { container: RefObject<HTMLDiv
       y.set(now)
       tilt.set(hasArrived ? 0 : riverAt(shape.samples, now).tilt)
       dawn.set((now - first) / (last - first)) // mist at the spring, sunrise at the lake
-      const joined = times.filter((time) => now >= time).length
+      const joined = boats.filter((boat) => now >= boat.joinsAt).length
       setProgress((old) => (old.joined === joined && old.hasArrived === hasArrived ? old : { joined, hasArrived }))
     }
     update()
@@ -94,7 +92,7 @@ export function Fleet({ container, shape, crew }: { container: RefObject<HTMLDiv
       window.removeEventListener('resize', update)
       resetDawn()
     }
-  }, [container, shape, first, last, joinTimes, y, tilt])
+  }, [container, shape, first, last, boats, y, tilt])
 
   return boats.map((boat, index) => (
     <Boat

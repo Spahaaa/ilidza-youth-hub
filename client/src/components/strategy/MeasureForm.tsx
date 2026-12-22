@@ -19,7 +19,7 @@ interface MeasureFormProps {
   onOutdated: () => unknown
 }
 
-// For new measures and for editing. The server checks the rules, also the honesty rule (A8.4).
+// For new measures and for editing. The server checks the rules, also the honesty rule.
 export function MeasureForm({ initial, save, onSaved, onOutdated }: MeasureFormProps) {
   const { t } = useI18n()
   const [form, setForm] = useState({

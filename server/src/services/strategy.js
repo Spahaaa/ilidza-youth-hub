@@ -91,7 +91,7 @@ export function deleteMeasure(db, id) {
 
 const NEEDS_VERIFICATION = ['in_progress', 'implemented'];
 
-// The honesty rule (A8.4): we may claim that something is happening or done only if somebody
+// The honesty rule: we may claim that something is happening or done only if somebody
 // checked it. A source is always required, so here only the date can be missing.
 function checkHonesty({ status, verifiedAt }) {
   if (NEEDS_VERIFICATION.includes(status) && !verifiedAt) {

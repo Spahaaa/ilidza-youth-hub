@@ -12,7 +12,7 @@ import type { HelpStatus } from '@/types'
 import { AdminTable, TitleCell } from './AdminTable'
 import { CloseButton } from './ModerationButtons'
 
-const CAN_CLOSE: HelpStatus[] = ['pending', 'open', 'matched'] // the others are final (A8.1)
+const CAN_CLOSE: HelpStatus[] = ['pending', 'open', 'matched'] // the others are final
 
 export function RequestsTable({ onChanged }: { onChanged: () => Promise<void> }) {
   const { t } = useI18n()

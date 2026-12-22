@@ -17,7 +17,7 @@ export function Creases() {
   )
 }
 
-// A sheet of paper: the content of a help request (BUILD_PLAN A11.1).
+// A sheet of paper: the content of a help request.
 export function Paper({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div className={cn('floating relative bg-card p-5', className)}>

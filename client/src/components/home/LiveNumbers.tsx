@@ -4,7 +4,7 @@ import { CountUp } from '@/components/common/CountUp'
 import { useI18n } from '@/i18n'
 import { DEMO_MODE } from '@/lib/constants'
 import type { Stats } from '@/types'
-import { RiverSide } from './RiverSide'
+import { RiverSide } from './river/RiverSide'
 import { bigTitle } from './bigTitle'
 
 // Where the story of one request ends: what all of them add up to. The river passes on the right.

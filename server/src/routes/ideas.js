@@ -1,11 +1,10 @@
 import { Router } from 'express';
 import { toIdea } from '../lib/serializers.js';
-import { requireAuth } from '../middleware/auth.js';
+import { checkScope, requireAuth } from '../middleware/auth.js';
 import { parseId, validate } from '../middleware/validate.js';
 import { createIdea, listIdeas, setSupport } from '../services/ideas.js';
 import { closeOwnPost } from '../services/posts.js';
 import { ideaQuerySchema, ideaSchema } from '../validation/schemas.js';
-import { checkScope } from './skills.js';
 
 export function ideaRoutes(db) {
   const router = Router();

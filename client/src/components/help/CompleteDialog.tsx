@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { FormField } from '@/components/common/FormField'
 import { SubmitButton } from '@/components/common/SubmitButton'
-import { TextField } from '@/components/common/TextFields'
+import { TextField } from '@/components/common/TextField'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

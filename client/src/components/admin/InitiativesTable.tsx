@@ -12,7 +12,7 @@ import type { InitiativeStatus } from '@/types'
 import { AdminTable, TitleCell } from './AdminTable'
 import { CloseButton } from './ModerationButtons'
 
-const CAN_CLOSE: InitiativeStatus[] = ['pending', 'approved'] // the others are final (A8.3)
+const CAN_CLOSE: InitiativeStatus[] = ['pending', 'approved'] // the others are final
 
 export function InitiativesTable({ onChanged }: { onChanged: () => Promise<void> }) {
   const { t } = useI18n()

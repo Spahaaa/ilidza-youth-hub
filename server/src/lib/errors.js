@@ -1,4 +1,4 @@
-// English fallback texts (A9.1). The client shows its own translation for each code.
+// English fallback texts. The client shows its own translation for each code.
 const DEFAULT_MESSAGES = {
   VALIDATION_ERROR: 'Please check the entered data.',
   UNAUTHENTICATED: 'You need to log in.',

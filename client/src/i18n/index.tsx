@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { readStorage, writeStorage } from '@/lib/storage'
 import { translate } from './translate'
 import type { Lang, TranslationKey, TranslationParams } from './types'
 
@@ -15,24 +16,14 @@ interface I18n {
 
 const I18nContext = createContext<I18n | null>(null)
 
-function readSavedLang(): Lang {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === 'bs' ? 'bs' : 'en'
-  } catch {
-    return 'en' // storage can be blocked, e.g. in private mode
-  }
-}
+const readSavedLang = (): Lang => (readStorage(STORAGE_KEY) === 'bs' ? 'bs' : 'en')
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(readSavedLang)
 
   useEffect(() => {
     document.documentElement.lang = lang
-    try {
-      localStorage.setItem(STORAGE_KEY, lang)
-    } catch {
-      // Not saved: the site still works, it just starts in English next time.
-    }
+    writeStorage(STORAGE_KEY, lang)
   }, [lang])
 
   const t = useCallback<I18n['t']>((key, params) => translate(lang, key, params), [lang])

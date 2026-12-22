@@ -7,11 +7,13 @@ import { authRoutes } from './routes/auth.js';
 import { helpRequestRoutes } from './routes/helpRequests.js';
 import { ideaRoutes } from './routes/ideas.js';
 import { initiativeRoutes } from './routes/initiatives.js';
-import { moreRoutes } from './routes/more.js';
 import { offerRoutes } from './routes/offers.js';
+import { opportunityRoutes } from './routes/opportunities.js';
+import { reportRoutes } from './routes/reports.js';
 import { skillRoutes } from './routes/skills.js';
 import { statsRoutes } from './routes/stats.js';
 import { strategyRoutes } from './routes/strategy.js';
+import { volunteeringRoutes } from './routes/volunteering.js';
 
 // Builds the Express app without starting it, so tests can use it directly.
 export function createApp({ db, sessionSecret }) {
@@ -33,8 +35,10 @@ export function createApp({ db, sessionSecret }) {
   app.use('/api/stats', statsRoutes(db));
   app.use('/api/skills', skillRoutes(db));
   app.use('/api/ideas', ideaRoutes(db));
+  app.use('/api/opportunities', opportunityRoutes(db));
+  app.use('/api/volunteering', volunteeringRoutes(db));
+  app.use('/api/reports', reportRoutes(db));
   app.use('/api/admin', adminRoutes(db));
-  app.use('/api', moreRoutes(db));
 
   // These two must stay last.
   app.use('/api', notFoundHandler);

@@ -6,25 +6,23 @@ import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
 import { useDemoText } from '@/lib/demoText'
 import { categoryLabel } from '@/lib/labels'
-import type { ChosenOffer, HelpRequestListItem, Idea, InitiativeListItem, SkillOffer } from '@/types'
+import type { Waiting } from '@/lib/waiting'
+import type { ChosenOffer } from '@/types'
 import { MatchButtons } from './MatchButtons'
 import { ApproveButton, RejectButton } from './ModerationButtons'
 
 interface ModerationQueueProps {
-  requests: HelpRequestListItem[]
-  initiatives: InitiativeListItem[]
-  matches: ChosenOffer[]
-  skills: SkillOffer[]
-  ideas: Idea[]
+  waiting: Waiting
   onChanged: () => Promise<void>
 }
 
 // Everything that waits for a decision, with the full text, so nobody has to open each page.
-export function ModerationQueue({ requests, initiatives, matches, skills, ideas, onChanged }: ModerationQueueProps) {
+export function ModerationQueue({ waiting, onChanged }: ModerationQueueProps) {
   const { t } = useI18n()
   const d = useDemoText()
   const { formatDateTime } = useFormat()
-  if (requests.length + initiatives.length + matches.length + skills.length + ideas.length === 0) {
+  const { requests, initiatives, matches, skills, ideas } = waiting
+  if (waiting.count === 0) {
     return <EmptyState icon={CircleCheck} title={t('admin.queueEmptyTitle')} text={t('admin.queueEmptyText')} />
   }
   return (

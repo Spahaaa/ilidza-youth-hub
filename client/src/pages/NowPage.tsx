@@ -1,15 +1,14 @@
-import { ArrowUpRight, ChevronDown, Download, Mail, MapPin, Phone } from 'lucide-react'
+import { ChevronDown, Download } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/common/PageHeader'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { useFormat } from '@/hooks/useFormat'
 import { useI18n } from '@/i18n'
-import { CONTACTS_CHECKED, EMERGENCY, SERVICES, TALK } from '@/lib/contacts'
-import type { Contact } from '@/lib/contacts'
+import { CONTACTS_CHECKED, EMERGENCY, SERVICES, TALK, phoneLink } from '@/lib/contacts'
 import { GUIDES } from '@/lib/guides'
+import { Contacts } from '@/components/now/Contacts'
 
-const call = (phone: string) => `tel:${phone.replaceAll(' ', '')}`
 
 // Help that doesn't have to wait for a volunteer. Public, and it works even if the server is down.
 export function NowPage() {
@@ -25,7 +24,7 @@ export function NowPage() {
           {EMERGENCY.map(({ name, phone }) => (
             <li key={phone}>
               <a
-                href={call(phone)}
+                href={phoneLink(phone)}
                 className="flex items-center justify-between gap-3 rounded-xl bg-white/10 px-5 py-4 outline-none hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-accent"
               >
                 <span className="font-semibold">{name[lang]}</span>
@@ -92,58 +91,5 @@ export function NowPage() {
         </div>
       </section>
     </PageShell>
-  )
-}
-
-function Contacts({ contacts }: { contacts: Contact[] }) {
-  const { lang, t } = useI18n()
-  const link = 'inline-flex min-h-10 items-center gap-2 underline-offset-4 hover:underline'
-  return (
-    <ul className="mt-6 grid gap-5 md:grid-cols-3">
-      {contacts.map(({ name, about, phones, address, email, website, source }) => (
-        <li key={name.en} className="flex flex-col rounded-2xl border bg-card p-5 shadow-sm">
-          <h3 className="text-xl leading-tight">{name[lang]}</h3>
-          <p className="mt-2 mb-4 text-pretty text-muted-foreground">{about[lang]}</p>
-          <div className="mt-auto flex flex-col items-start border-t pt-3">
-            {phones.map((phone) => (
-              <a key={phone} href={call(phone)} className={`${link} text-lg font-bold text-primary tabular-nums`}>
-                <Phone aria-hidden className="size-4" />
-                {phone}
-              </a>
-            ))}
-            {address && (
-              <p className="flex min-h-10 items-center gap-2 text-sm">
-                <MapPin aria-hidden className="size-4 shrink-0" />
-                {address}
-              </p>
-            )}
-            {email && (
-              <a href={`mailto:${email}`} className={`${link} text-sm`}>
-                <Mail aria-hidden className="size-4 shrink-0" />
-                {email}
-              </a>
-            )}
-            {website && (
-              <a href={website} target="_blank" rel="noopener noreferrer" className={`${link} text-sm font-semibold`}>
-                {t('now.website')}
-                <ArrowUpRight aria-hidden className="size-4" />
-              </a>
-            )}
-            <a
-              href={source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${link} text-sm text-muted-foreground`}
-            >
-              {t('strategy.source')}
-              <span className="sr-only">
-                {name[lang]}, {t('strategy.newTab')}
-              </span>
-              <ArrowUpRight aria-hidden className="size-4" />
-            </a>
-          </div>
-        </li>
-      ))}
-    </ul>
   )
 }

@@ -182,11 +182,12 @@ export const api = {
       request<InitiativeDetail>('POST', `/admin/initiatives/${id}/reject`, { note }),
     closeInitiative: (id: number, note: string) =>
       request<InitiativeDetail>('POST', `/admin/initiatives/${id}/close`, { note }),
-    approvePost: (path: 'skills' | 'ideas', id: number) => request<unknown>('POST', `/admin/${path}/${id}/approve`),
-    rejectPost: (path: 'skills' | 'ideas', id: number, note: string) =>
-      request<unknown>('POST', `/admin/${path}/${id}/reject`, { note }),
-    closePost: (path: 'skills' | 'ideas', id: number, note: string) =>
-      request<unknown>('POST', `/admin/${path}/${id}/close`, { note }),
+    approveSkill: (id: number) => request<unknown>('POST', `/admin/skills/${id}/approve`),
+    rejectSkill: (id: number, note: string) => request<unknown>('POST', `/admin/skills/${id}/reject`, { note }),
+    closeSkill: (id: number, note: string) => request<unknown>('POST', `/admin/skills/${id}/close`, { note }),
+    approveIdea: (id: number) => request<unknown>('POST', `/admin/ideas/${id}/approve`),
+    rejectIdea: (id: number, note: string) => request<unknown>('POST', `/admin/ideas/${id}/reject`, { note }),
+    closeIdea: (id: number, note: string) => request<unknown>('POST', `/admin/ideas/${id}/close`, { note }),
     reports: () => request<Items<Report>>('GET', '/admin/reports'),
     resolveReport: (id: number) => request<unknown>('POST', `/admin/reports/${id}/resolve`),
     opportunities: () => request<Items<Opportunity>>('GET', '/admin/opportunities'),

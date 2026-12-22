@@ -5,7 +5,17 @@ import { Trans, useI18n } from '@/i18n'
 import { api } from '@/lib/api'
 import { NoteDialog } from './NoteDialog'
 
-// Approve, reject and close work the same for both. Only the address and the texts differ.
+// Skill offers and ideas share their texts.
+const postTexts = {
+  approved: 'posts.approved',
+  rejectTitle: 'posts.rejectTitle',
+  rejected: 'posts.rejected',
+  closeTitle: 'posts.takeDownTitle',
+  closed: 'posts.takenDown',
+  noteHint: 'posts.noteHint',
+} as const
+
+// Approve, reject and close work the same for all four. Only the address and the texts differ.
 const kinds = {
   request: {
     approve: api.admin.approveHelp,
@@ -34,30 +44,16 @@ const kinds = {
     },
   },
   skill: {
-    approve: (id: number) => api.admin.approvePost('skills', id),
-    reject: (id: number, note: string) => api.admin.rejectPost('skills', id, note),
-    close: (id: number, note: string) => api.admin.closePost('skills', id, note),
-    texts: {
-      approved: 'posts.approved',
-      rejectTitle: 'posts.rejectTitle',
-      rejected: 'posts.rejected',
-      closeTitle: 'posts.takeDownTitle',
-      closed: 'posts.takenDown',
-      noteHint: 'posts.noteHint',
-    },
+    approve: api.admin.approveSkill,
+    reject: api.admin.rejectSkill,
+    close: api.admin.closeSkill,
+    texts: postTexts,
   },
   idea: {
-    approve: (id: number) => api.admin.approvePost('ideas', id),
-    reject: (id: number, note: string) => api.admin.rejectPost('ideas', id, note),
-    close: (id: number, note: string) => api.admin.closePost('ideas', id, note),
-    texts: {
-      approved: 'posts.approved',
-      rejectTitle: 'posts.rejectTitle',
-      rejected: 'posts.rejected',
-      closeTitle: 'posts.takeDownTitle',
-      closed: 'posts.takenDown',
-      noteHint: 'posts.noteHint',
-    },
+    approve: api.admin.approveIdea,
+    reject: api.admin.rejectIdea,
+    close: api.admin.closeIdea,
+    texts: postTexts,
   },
 } as const
 

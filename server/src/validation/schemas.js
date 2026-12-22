@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { nowIso, todayInSarajevo } from '../lib/time.js';
 
-// Adds a length check that reports both limits, as A9.1 requires.
+// Adds a length check that reports both limits.
 function withLength(schema, min, max) {
   return schema.refine((text) => text.length >= min && text.length <= max, {
     params: { rule: 'length', params: { min, max } },
