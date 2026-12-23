@@ -77,6 +77,7 @@ A typical page: load with `useFetch`, then show `ErrorState`, `LoadingState` or 
 | Reports | `components/common/ReportButton` | `reports.js` | `reports` |
 | Confirmation | `ConfirmationPage` | `volunteering.js` | none of its own |
 | Help right now | `NowPage` | none: texts in `lib/contacts.ts` and `lib/guides.ts` | none |
+| Youth map | `MapPage` | none: places in `lib/places.ts`. Leaflet draws the map, Esri sends the satellite pictures and OpenStreetMap the streets | none |
 | Admin panel | `AdminPage` | `routes/admin.js` | all |
 
 **The life of a help request:** `pending` → an admin approves → `open` → a volunteer offers, the student chooses, an admin confirms → `matched` (the chat opens) → the student enters the hours → `completed`.

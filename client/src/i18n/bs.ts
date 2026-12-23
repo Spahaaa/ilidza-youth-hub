@@ -12,6 +12,7 @@ export const bs: Translations = {
     strategy: 'Strategija',
     impact: 'Uticaj',
     now: 'Pomoć odmah',
+    map: 'Mapa za mlade',
     volunteers: 'Volonteri',
     ideas: 'Ideje',
     opportunities: 'Prilike',
@@ -439,6 +440,15 @@ export const bs: Translations = {
     personTitle: 'Radije biste pitali nekoga?',
     personText: 'Odaberite volontera i pitajte ga direktno ili objavite zahtjev i vidite ko će se javiti. Besplatno je, a možete ostati anonimni.',
     seeVolunteers: 'Pogledaj volontere',
+  },
+  map: {
+    subtitle: 'Mjesta na Ilidži za sport, učenje i slobodno vrijeme. Odaberite tačku da vidite više.',
+    places: 'Sva mjesta',
+    directions: 'Kako doći',
+    satellite: 'Satelit',
+    streets: 'Ulice',
+    checked: 'Sva mjesta smo pronašli {date} Radno vrijeme se može promijeniti, pa nazovite prije dolaska.',
+    toServices: 'Zdravstvo i službe: Pomoć odmah',
   },
   skills: {
     subtitle: 'Već su rekli u čemu mogu pomoći. Odaberite nekoga i pitajte.',

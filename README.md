@@ -7,6 +7,7 @@
 | **Help** | Ask for free help, or offer it. You agree on the rest in a private chat |
 | **Actions** | Propose something for the neighbourhood, or sign up |
 | **Help right now** | Guides, a CV template and important numbers. No account needed |
+| **Youth map** | Places in Ilidža for sport, learning and free time. The map needs the internet |
 | **Volunteers** | See who can help with what, and ask them directly |
 | **Ideas** | Say what is missing in Ilidža, support an idea, turn it into an action |
 | **Opportunities** | Scholarships, internships and training, until the deadline |

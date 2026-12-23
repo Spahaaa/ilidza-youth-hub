@@ -1,6 +1,6 @@
 import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { useI18n } from '@/i18n'
-import { phoneLink } from '@/lib/contacts'
+import { directionsLink, phoneLink } from '@/lib/contacts'
 import type { Contact } from '@/lib/contacts'
 
 export function Contacts({ contacts }: { contacts: Contact[] }) {
@@ -20,10 +20,10 @@ export function Contacts({ contacts }: { contacts: Contact[] }) {
               </a>
             ))}
             {address && (
-              <p className="flex min-h-10 items-center gap-2 text-sm">
+              <a href={directionsLink(address)} target="_blank" rel="noopener noreferrer" className={`${link} text-sm`}>
                 <MapPin aria-hidden className="size-4 shrink-0" />
                 {address}
-              </p>
+              </a>
             )}
             {email && (
               <a href={`mailto:${email}`} className={`${link} text-sm`}>

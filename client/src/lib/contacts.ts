@@ -7,6 +7,7 @@ export interface Contact {
   about: Text
   phones: string[]
   address?: string
+  position?: [latitude: number, longitude: number] // for the pin on the youth map
   email?: string
   website?: string
   source: string // where we found the number. Check it again from time to time.
@@ -61,6 +62,7 @@ export const SERVICES: Contact[] = [
     about: { en: 'Family doctors, dentists and tests.', bs: 'Porodična medicina, stomatologija i pretrage.' },
     phones: ['033 773 600'],
     address: 'Dr. Mustafe Pintola 1, Ilidža',
+    position: [43.82994, 18.31049],
     source: 'https://judzks.ba/dom-zdravlja-ilidza/',
   },
   {
@@ -85,6 +87,10 @@ export const SERVICES: Contact[] = [
     source: 'https://szks.ba/wp-content/uploads/2026/03/BILTEN-9.pdf',
   },
 ]
+
+// Opens the way to an address in Google Maps
+export const directionsLink = (address: string) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
 
 // The link that starts a call on a phone: "080 05 03 05" -> "tel:080050305"
 export const phoneLink = (phone: string) => `tel:${phone.replaceAll(' ', '')}`

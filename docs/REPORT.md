@@ -654,6 +654,7 @@ The database schema changed. A database from before needs `npm run db:reset`; th
 
 Before, the only way to get help was to post a request and wait. Now there is also:
 - **Help right now** (`/now`): guides, a CV template, and numbers from official sources, without an account.
+- **Youth map** (`/map`): places in Ilidža for sport, learning and free time, on a map and in a list.
 - **Volunteers** (`/volunteers`): volunteers say what they can help with, and students ask them directly. One approval by an admin opens the chat.
 - **Anonymous requests:** other users don't see the name. The matched volunteer and the admins do.
 - **Thank-you note and volunteer confirmation:** a page to print, with the confirmed hours.

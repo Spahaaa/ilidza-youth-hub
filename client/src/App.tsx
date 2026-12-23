@@ -14,6 +14,7 @@ import { InitiativeDetailPage } from '@/pages/InitiativeDetailPage'
 import { InitiativeNewPage } from '@/pages/InitiativeNewPage'
 import { InitiativesPage } from '@/pages/InitiativesPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MapPage } from '@/pages/MapPage'
 import { MyActivityPage } from '@/pages/MyActivityPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { NowPage } from '@/pages/NowPage'
@@ -32,6 +33,7 @@ function App() {
         <Route path="/actions" element={<InitiativesPage />} />
         <Route path="/actions/:id" element={<InitiativeDetailPage />} />
         <Route path="/now" element={<NowPage />} />
+        <Route path="/map" element={<MapPage />} />
         <Route path="/volunteers" element={<VolunteersPage />} />
         <Route path="/ideas" element={<IdeasPage />} />
         <Route path="/opportunities" element={<OpportunitiesPage />} />

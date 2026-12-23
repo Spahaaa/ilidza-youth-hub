@@ -11,6 +11,7 @@ export const en = {
     strategy: 'Strategy',
     impact: 'Impact',
     now: 'Help right now',
+    map: 'Youth map',
     volunteers: 'Volunteers',
     ideas: 'Ideas',
     opportunities: 'Opportunities',
@@ -438,6 +439,15 @@ export const en = {
     personTitle: 'Rather ask a person?',
     personText: 'Choose a volunteer and ask them directly, or post a request and see who answers. It is free, and you can stay anonymous.',
     seeVolunteers: 'See the volunteers',
+  },
+  map: {
+    subtitle: 'Places in Ilidža for sport, learning and free time. Choose a pin to see more.',
+    places: 'All places',
+    directions: 'Directions',
+    satellite: 'Satellite',
+    streets: 'Streets',
+    checked: 'We looked up all places on {date}. Opening hours can change, so call before you go.',
+    toServices: 'Health and offices: Help right now',
   },
   skills: {
     subtitle: 'They have already said what they can help with. Choose somebody and ask.',

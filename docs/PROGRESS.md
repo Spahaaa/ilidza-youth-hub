@@ -411,6 +411,11 @@ New in the team? Start with [CODE_GUIDE.md](CODE_GUIDE.md). Some file names in t
 - `lib/storage.ts` is the only place that uses localStorage.
 - Every topic on the server has its own route file.
 
+## Youth map
+
+- New page `/map` with Leaflet (`react-leaflet`): satellite pictures with street names from Esri, or streets from OpenStreetMap. The places are a plain list in `lib/places.ts`, without a table or a service.
+- The library and Sports Center Hrasnica have no `position` yet, so they are only in the list.
+
 ## All phases are finished
 
 Open points that need a person:

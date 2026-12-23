@@ -28,6 +28,7 @@ export const mainLinks: MenuLink[] = [
 // Smaller, below the main links
 export const moreLinks: MenuLink[] = [
   { to: '/now', label: 'nav.now' },
+  { to: '/map', label: 'nav.map' },
   { to: '/volunteers', label: 'nav.volunteers' },
   { to: '/ideas', label: 'nav.ideas' },
   { to: '/opportunities', label: 'nav.opportunities' },
