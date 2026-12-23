@@ -136,3 +136,21 @@ describe('errors', () => {
     }
   });
 });
+
+test('denied writes leave another user’s request and an official measure unchanged', async () => {
+  const other = db.prepare(
+    "SELECT * FROM help_requests WHERE status = 'pending' AND requester_id <> (SELECT id FROM users WHERE email = ?)",
+  ).get('amina@demo.test');
+  const measure = db.prepare('SELECT * FROM strategy_measures WHERE is_sample = 0 ORDER BY id LIMIT 1').get();
+  const edit = (actor, id) => actor.patch(`/api/help-requests/${id}`).send({ title: 'Changed request title' });
+  const remove = (actor) => actor.delete(`/api/admin/strategy/${measure.id}`);
+
+  expect((await edit(request(app), other.id)).status).toBe(401);
+  expect((await edit(amina, other.id)).status).toBe(404);
+  expect((await edit(amina, 999999)).status).toBe(404);
+  expect((await remove(request(app))).status).toBe(401);
+  expect((await remove(amina)).status).toBe(403);
+
+  expect(db.prepare('SELECT * FROM help_requests WHERE id = ?').get(other.id)).toEqual(other);
+  expect(db.prepare('SELECT * FROM strategy_measures WHERE id = ?').get(measure.id)).toEqual(measure);
+});

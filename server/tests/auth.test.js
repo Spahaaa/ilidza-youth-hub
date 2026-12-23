@@ -43,6 +43,25 @@ describe('register', () => {
     expect(hash).not.toContain(amina.password);
   });
 
+  test.each(['x'.repeat(72), 'č'.repeat(36)])('registers and signs in at the password byte limit', async (password) => {
+    const res = await request(app).post('/api/auth/register').send({ ...amina, password });
+    expect(res.status).toBe(201);
+    const signedIn = await request(app).post('/api/auth/login').send({ email: amina.email, password });
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.body).toEqual(res.body);
+  });
+
+  test.each(['x'.repeat(73), 'č'.repeat(36) + 'x'])('rejects a password over the byte limit before creating an account', async (password) => {
+    const res = await request(app).post('/api/auth/register').send({ ...amina, password });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      fields: { password: { rule: 'passwordLength', params: { min: 8, maxBytes: 72 } } },
+    });
+    expect(db.prepare('SELECT COUNT(*) AS count FROM users').get().count).toBe(0);
+    expect(sessionCookie(res)).toBeUndefined();
+  });
+
   test('ignores role in the body', async () => {
     const res = await request(app)
       .post('/api/auth/register')
@@ -72,7 +91,7 @@ describe('register', () => {
       fields: {
         name: { rule: 'length', params: { min: 2, max: 80 } },
         email: { rule: 'email', params: {} },
-        password: { rule: 'length', params: { min: 8, max: 100 } },
+        password: { rule: 'passwordLength', params: { min: 8, maxBytes: 72 } },
       },
     });
   });

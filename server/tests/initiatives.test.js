@@ -319,6 +319,10 @@ describe('join and leave', () => {
     });
     const again = await act('amina', id, 'join');
     expect([again.status, code(again)]).toEqual([409, 'ALREADY_JOINED']);
+    expect(await detail('emir', id)).toMatchObject({
+      participantCount: 1,
+      participants: [{ user: { id: users.amina.id }, attended: null }],
+    });
 
     expect((await act('amina', id, 'leave')).body).toMatchObject({ participantCount: 0, viewer: { isJoined: false } });
     const notJoined = await act('amina', id, 'leave');
@@ -408,6 +412,49 @@ describe('complete', () => {
       expect((await act('emir', id, 'complete', body)).status).toBe(400);
     }
     expect((await act('emir', id, 'complete', { attendance: [] })).body.attendedCount).toBe(0);
+  });
+
+  test.each([true, false])('rejects a repeated attendee without saving when the second value is %s', async (attended) => {
+    const id = add();
+    signUp(id, 'amina');
+    const before = await detail('emir', id);
+    const statsBefore = (await request(app).get('/api/stats')).body.initiatives;
+
+    const res = await act('emir', id, 'complete', {
+      attendance: [
+        { userId: users.amina.id, attended: true },
+        { userId: users.amina.id, attended },
+      ],
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      fields: { attendance: { rule: 'invalid', params: {} } },
+    });
+    expect(await detail('emir', id)).toEqual(before);
+    expect((await request(app).get('/api/stats')).body.initiatives).toEqual(statsBefore);
+  });
+
+  test('completing an initiative twice records attendance and impact only once', async () => {
+    const id = add();
+    signUp(id, 'amina');
+    const before = (await request(app).get('/api/stats')).body.initiatives;
+    const complete = (attended) =>
+      act('emir', id, 'complete', { attendance: [{ userId: users.amina.id, attended }] });
+
+    const done = await complete(true);
+    expect(done.status).toBe(200);
+    const replay = await complete(false);
+    expect(replay.status).toBe(409);
+    expect(code(replay)).toBe('INVALID_TRANSITION');
+    expect(await detail('emir', id)).toEqual(done.body);
+    expect((await request(app).get('/api/stats')).body.initiatives).toEqual({
+      ...before,
+      upcoming: before.upcoming - 1,
+      completed: before.completed + 1,
+      attended: before.attended + 1,
+    });
   });
 
   test('only for the creator and the admin, and only once it is approved', async () => {

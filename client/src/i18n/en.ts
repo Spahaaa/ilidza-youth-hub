@@ -577,7 +577,7 @@ export const en = {
     email: 'Email',
     emailHint: 'Only for logging in. Other users never see it.',
     password: 'Password',
-    passwordHint: 'At least 8 characters.',
+    passwordHint: 'At least 8 characters and no more than 72 UTF-8 bytes.',
     loginTitle: 'Welcome back',
     loginSubtitle: 'Log in to ask for help, offer it, or join an action.',
     loginButton: 'Log in',
@@ -614,6 +614,7 @@ export const en = {
   validation: {
     required: 'This field is required.',
     length: 'Must be {min}–{max} characters.',
+    passwordLength: 'Use at least {min} characters and no more than {maxBytes} UTF-8 bytes.',
     email: 'Enter a valid email address.',
     enum: 'Choose one of the options.',
     url: 'Enter a valid link that starts with http:// or https://.',

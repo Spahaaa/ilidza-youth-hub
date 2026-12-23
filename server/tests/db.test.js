@@ -5,7 +5,8 @@ import Database from 'better-sqlite3';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { normalizeText, openDb } from '../src/db/connection.js';
 import { nowIso } from '../src/lib/time.js';
-import { createUser, makeTestApp } from './helpers.js';
+import { getStats } from '../src/services/stats.js';
+import { createOfferRow, createRequestRow, createUser, makeTestApp } from './helpers.js';
 
 const count = (db, sql, ...params) => db.prepare(`SELECT COUNT(*) AS n FROM ${sql}`).get(...params).n;
 
@@ -86,6 +87,18 @@ describe('schema', () => {
 
 describe('seed', () => {
   const { db } = makeTestApp({ seed: true });
+
+  test('has no orphaned references and each active or completed match has an accepted offer', () => {
+    expect(db.pragma('foreign_key_check')).toEqual([]);
+    const incompleteMatches = db.prepare(`
+      SELECT r.id FROM help_requests r
+      WHERE r.status IN ('matched', 'completed')
+        AND NOT EXISTS (
+          SELECT 1 FROM volunteer_offers o WHERE o.request_id = r.id AND o.status = 'accepted'
+        )
+    `).all();
+    expect(incompleteMatches).toEqual([]);
+  });
 
   test('inserts the planned number of rows', () => {
     expect(count(db, 'users')).toBe(6);
