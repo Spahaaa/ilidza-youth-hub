@@ -122,6 +122,12 @@ With fewer people, join C with D, or B with E. A good exercise: open your page, 
 
 **What if two people click at the same moment?** The server handles one after the other. The second one gets "not possible anymore", and the page loads the new state.
 
-**How do you know that it works?** `npm test` runs 236 tests of the server, and `npm run e2e` plays the main story in a real browser.
+**How do you know that it works?** `npm test` runs the backend tests with in-memory or temporary SQLite databases. `npm run e2e` builds the client and plays browser scenarios with the real API. Read `e2e/fixtures.ts` to see how each scenario starts with the same seed and gets independent login sessions.
+
+**What keeps impact totals accurate?** Completion can happen only once. Attendance accepts each participant ID once, then records attendance and completion in a transaction. `services/stats.js` reads the resulting rows when the page asks for totals. The Impact page marks localhost activity as test data and filters invented Strategy measures out of its official chart.
+
+**What happens when a student signs up or signs out?** Registration validates the password against bcrypt's UTF-8 byte limit before creating the account. The server destroys the session at logout. The client ignores late expiry responses caused by that deliberate logout and returns to Home.
+
+**Why is the admin page a separate JavaScript file?** `App.tsx` requests it only when an authorized user enters the admin route. React displays the ordinary loading placeholder while the file downloads.
 
 More questions are in part 6 of [REPORT.md](REPORT.md).

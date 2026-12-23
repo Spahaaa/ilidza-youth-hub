@@ -663,6 +663,13 @@ Before, the only way to get help was to post a request and wait. Now there is al
 
 ---
 
+### Final technical and QA sprint
+
+- **Attendance and impact.** Route validation rejects duplicate attendance IDs with the existing field error format. Completion remains transactional, and tests assert that a replay leaves attendance and volunteer hours unchanged. Real outcomes are represented by recorded participation and assistance. The seeded outcomes are labeled as test data.
+- **Accounts.** Registration rejects passwords beyond bcrypt's UTF-8 byte limit. Tests cover valid and invalid ASCII and multibyte inputs, and check that rejected registration creates no account or session. Explicit logout ignores late session-expiry responses from in-flight requests.
+- **Persistence and browser tests.** A temporary-file test reopens SQLite and verifies recorded hours are still linked to the right volunteer. Playwright uses a new in-memory database and loopback server for each built-client scenario. It checks independent roles, moderation, conversations, participation, official-only summaries and small-screen navigation.
+- **Bundle.** The admin route loads its own 23.97 kB minified chunk. The main entry dropped from 835.89 kB immediately before the split to 813.03 kB after it. Vite still warns about the main entry size. Direct admin navigation and the loading state are covered in Edge.
+
 ## 4. Decisions log
 
 | Decision | Reason | Alternatives |
@@ -701,29 +708,31 @@ Before, the only way to get help was to post a request and wait. Now there is al
 
 ## 5. Testing summary
 
-**Automatic:** `npm test` → **236 of 236 passed** (Vitest + Supertest, 22 December 2026). Each test sends real HTTP requests to the Express app. The database is in memory, so tests never touch the demo data.
+**Automatic.** `npm test` runs Vitest and Supertest. Backend tests use in-memory SQLite, except file-based reset, schema and persistence tests that use temporary files. `npm run e2e` builds the client and runs browser tests against an isolated copy of the seed. No coverage percentage is configured.
+
+**Final run.** 246 backend tests passed across 13 files, and nine Edge scenarios passed across five spec files. There were no failures or skipped tests. TypeScript and the Vite build passed.
 
 | File | Tests | What it checks |
 |---|---|---|
 | `health.test.js` | 1 | The server answers |
-| `db.test.js` | 12 | Schema, demo data, one accepted offer per request, search letters |
+| `db.test.js` | 13 | Schema, demo data and relationships, one accepted offer per request, search letters |
 | `errors.test.js` | 5 | Error format, broken JSON, too large body, no details in 500 errors |
-| `resetDb.test.js` | 2 | `db:reset` works, and refuses while the database is in use |
-| `auth.test.js` | 18 | Register, login, logout, session, rate limit, admin only |
+| `resetDb.test.js` | 3 | Safe reset behavior and volunteer records surviving a database reopen |
+| `auth.test.js` | 22 | Register, password limits, login, logout, session, rate limit, admin only |
 | `helpRequests.test.js` | 41 | Who sees what, search, edit, cancel, moderation |
 | `offers.test.js` | 32 | Offer, withdraw, choose, confirm, decline, complete, and the full story |
 | `messages.test.js` | 22 | Who reads and writes, closed chats, polling |
-| `initiatives.test.js` | 40 | Visitors, order of the list, moderation, sign-ups, attendance |
+| `initiatives.test.js` | 43 | Visitors, moderation, unique sign-ups, attendance validation and completion replay |
 | `strategy.test.js` | 20 | Public reading, filters, admin changes, the honesty rule, safe links |
 | `stats.test.js` | 8 | The numbers of the demo data, what counts and what doesn't, no personal data |
 | `community.test.js` | 21 | Anonymous requests, thank-you notes, confirmation, volunteers, ideas, reports, opportunities |
-| `security.test.js` | 14 | SQL injection, cookie, security headers, no secrets in any answer, no details in errors |
+| `security.test.js` | 15 | SQL parameterization, cookies, security headers, private fields, generic errors and denied writes |
 
 **Type check and build:** `npm run build` passes. It also proves that both languages have the same texts.
 
 **Accessibility:** axe and Lighthouse in Phase 14, and axe again after the redesign. Lighthouse in Phase 14: 100 on five pages.
 
-**In the browser:** for Phases 7, 9, 11, 12 and 13 and after the review, with temporary scripts in Edge (see the phase logs). Since Phase 16, `npm run e2e` plays the main demo story automatically.
+**In the browser.** Nine Playwright scenarios cover YouthHelp, Community Action, ideas, direct volunteering, Strategy, built-demo labels, accounts, localization, network recovery and responsive smoke checks. Unexpected page errors and server failures fail the tests.
 
 ---
 
@@ -796,7 +805,7 @@ We don't claim that. Of the 6 official measures we track, 5 are "Planned" and 1 
 It doesn't matter. The form says "Sarajevo time", and `fromDateTimeInput()` converts the typed time to UTC from there. We tested it with a browser set to New York.
 
 **What if I want to run the project on my computer?**
-`npm install` and `npm run dev`. We tested this with a fresh copy, and found a real problem that way: see Phase 15.
+`npm ci` and `npm run dev`. Ordinary startup keeps existing database records. See Phase 15 for the original fresh-install investigation.
 
 **What do the boats on the home page mean?**
 White boats are requests, amber boats are volunteers. Their number comes from the database, up to eight in total, so that the river stays calm.
@@ -818,7 +827,7 @@ The chat could skip a message when both people wrote at almost the same moment. 
 - The search in the strategy doesn't look at the code or the institution.
 - Admins can read private chats. That is intended for moderation, but users aren't told about it in the chat.
 - The API doesn't say whether a cancelled request was ever open (see Phase 7, point 4).
-- The automatic browser test covers only the help story. Actions, strategy and the admin tables were tested with temporary scripts that aren't in the repository.
+- Browser accessibility checks cover selected keyboard interactions and layouts. Full screen-reader and contrast review remains manual.
 - Some buttons depend on the status instead of a flag from the server. The server still checks every action.
 - An admin can approve an initiative whose date has already passed. The plan doesn't forbid it.
 - The Bosnian texts should be read by a native speaker before the presentation.
