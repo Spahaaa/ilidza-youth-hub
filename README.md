@@ -24,13 +24,15 @@ Nothing is public before an administrator approves it, and nobody sees your surn
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```
-npm install
+npm ci
 npm run dev
 ```
 
 Then open http://localhost:5173. The API runs on http://localhost:3001.
 
 The first start creates the database `server/data/hub.db` with demo data. You don't have to configure anything. If you want to change settings, copy `server/.env.example` to `server/.env` and edit it.
+
+Vite forwards browser requests under `/api` to Express. Express stores records in SQLite and returns JSON to the client. Restarting the server keeps those records and ends existing login sessions.
 
 ## Demo accounts
 
@@ -55,12 +57,14 @@ Run these in the root folder:
 | `npm run demo` | Fresh demo data, then the same as `npm run dev`. Stop a running server first |
 | `npm test` | Runs the server tests |
 | `npm run build` | Type-checks and builds the client |
-| `npm run e2e` | Plays the demo story in a real browser (Edge on Windows, Chrome on macOS). It uses its own database and can run while the site is open |
-| `npm run db:reset` | Only resets the demo data. Stop the server first |
+| `npm run e2e` | Builds the client and runs Playwright in installed Edge on Windows or Chrome on macOS. Each scenario starts its own in-memory SQLite database and loopback server |
+| `npm run db:reset` | Replaces the configured database with the seed. Stop the server first and use this only when you intend to discard its current records |
+
+Backend tests use in-memory databases or temporary files. The browser suite checks anonymous YouthHelp and chat, Community Action attendance and impact, accounts, volunteers and ideas, Strategy source and validation rules, language, retry behavior and representative screen widths. Both suites can run without touching `server/data/hub.db`. There is no configured coverage percentage.
 
 ## Demo script
 
-Run `npm run demo`. Open three browser profiles next to each other: **Amina** (student), **Emir** (volunteer) and **Admin**. Normal and private windows of the same browser work for two of them.
+Run `npm run dev` to preserve your current records. Use `npm run demo` only when you want to start over with the seed. Open three browser profiles for **Amina** (student), **Emir** (volunteer) and **Admin**.
 
 1. **Visitor:** the site asks for the language, choose *English*. Scroll through the home page. The button next to the menu switches EN → BS and back.
 2. **Amina:** *Ask for help* → "Help preparing for a job interview". The status is *Pending*: nobody else can see it yet.
@@ -73,6 +77,8 @@ Run `npm run demo`. Open three browser profiles next to each other: **Amina** (s
 9. *Impact*: the numbers went up.
 10. *Actions*: sign up for the CV workshop as Amina. Then show the river clean-up with its attendance.
 11. *Strategy*: filter by "Not verified" and open a source. 6 measures are quoted from the official document, 2 are marked as invented samples.
+
+Treat the Impact page numbers and printed volunteer confirmations from the localhost demonstration as test data. Official Strategy summaries exclude invented measures. A `Planned` status describes the strategy schedule, with delivery still unverified.
 
 **If there is more time:** *Help right now* → open a guide. *Volunteers* → ask Emir directly and anonymously; one approval by the admin opens the chat. *My activity* as Emir → *Volunteer confirmation*. *Ideas* → support one, then *Turn it into an action*.
 
@@ -93,7 +99,7 @@ server/                 what runs on the server
   src/middleware/       login, validation, errors
   src/db/               database schema and demo data
   tests/                automatic tests
-e2e/                    the demo story as a browser test
+e2e/                    browser scenarios and their isolated test fixture
 docs/                   CODE_GUIDE.md (start here), plan, progress and report
 ```
 

@@ -1,0 +1,82 @@
+import { expect } from '@playwright/test'
+import { impact, test } from './fixtures'
+
+test('a moderated initiative fills its last place and counts one confirmed attendee', async ({ newPage }) => {
+  const organizer = await newPage('amina')
+  const admin = await newPage('admin')
+  const participant = await newPage('emir')
+  const latecomer = await newPage('dino')
+  const title = 'Repair workshop at the youth centre'
+  const delivered = await impact(participant, 'Actions delivered')
+  const attended = await impact(participant, 'Attendance at actions')
+
+  await organizer.goto('/actions/new')
+  await organizer.getByLabel('Title').fill(title)
+  await organizer.getByLabel('Description').fill('Bring a small broken item and practise repairing it with other students.')
+  await organizer.getByLabel('Location').fill('Youth centre')
+  const future = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+  await organizer.getByLabel('Date and time').fill(future.toISOString().slice(0, 16))
+  await organizer.getByLabel('Number of spots (optional)').fill('1')
+  await organizer.getByRole('button', { name: 'Send proposal' }).click()
+  await expect(organizer.getByRole('heading', { name: title })).toBeVisible()
+  const actionURL = new URL(organizer.url()).pathname
+  await participant.goto(actionURL)
+  await expect(participant.getByRole('heading', { name: "This action isn't here" })).toBeVisible()
+
+  await admin.goto('/admin')
+  await admin.getByRole('button', { name: `Approve: ${title}` }).click()
+  await participant.goto('/actions')
+  await participant.getByRole('link', { name: title }).click()
+  await participant.getByRole('button', { name: 'Sign up' }).click()
+  await expect(participant.getByText("You're signed up", { exact: true })).toBeVisible()
+  await latecomer.goto(actionURL)
+  await expect(latecomer.getByText('All spots are taken', { exact: true })).toBeVisible()
+  await expect(latecomer.getByRole('button', { name: 'Sign up' })).toHaveCount(0)
+
+  await organizer.reload()
+  await organizer.getByRole('button', { name: 'Mark as completed' }).click()
+  const dialog = organizer.getByRole('dialog')
+  await expect(dialog.getByRole('checkbox', { name: 'Emir K.' })).toBeChecked()
+  await dialog.getByRole('button', { name: 'Mark as completed' }).click()
+  await expect(organizer.getByText('Completed. Thank you for organizing!')).toBeVisible()
+
+  await participant.goto('/my/confirmation')
+  await expect(participant.getByText(title, { exact: true })).toBeVisible()
+  await expect(participant.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible()
+  expect(await impact(participant, 'Actions delivered')).toBe(delivered + 1)
+  expect(await impact(participant, 'Attendance at actions')).toBe(attended + 1)
+})
+
+test('idea support updates once and an approved direct volunteer request opens chat', async ({ newPage }) => {
+  const requester = await newPage('amina')
+  const volunteer = await newPage('emir')
+  const admin = await newPage('admin')
+  const title = 'Practise equations before an exam'
+  await requester.goto('/ideas')
+  const idea = requester.locator('article').filter({ hasText: 'Repair the nets on the basketball court' })
+  await idea.getByRole('button', { name: 'I support this' }).click()
+  await expect(idea.getByText('3', { exact: true })).toBeVisible()
+  await requester.reload()
+  await expect(idea.getByRole('button', { name: 'You support this' })).toBeVisible()
+  await idea.getByRole('button', { name: 'You support this' }).click()
+  await expect(idea.getByText('2', { exact: true })).toBeVisible()
+
+  await requester.goto('/volunteers')
+  await requester.getByRole('button', { name: 'Ask Emir K.' }).click()
+  const dialog = requester.getByRole('dialog')
+  await dialog.getByLabel('Title').fill(title)
+  await dialog.getByLabel('Description').fill('Could we go through one exercise from my practice sheet?')
+  await dialog.getByRole('checkbox', { name: 'Ask anonymously' }).check()
+  await dialog.getByRole('button', { name: 'Send request' }).click()
+  await expect(requester.getByRole('heading', { name: title })).toBeVisible()
+  const path = new URL(requester.url()).pathname
+  await volunteer.goto(path)
+  await expect(volunteer.getByText(/doesn't exist/i)).toBeVisible()
+  await admin.goto('/admin')
+  await admin.getByRole('button', { name: `Approve: ${title}` }).click()
+  await volunteer.reload()
+  await expect(volunteer.getByRole('heading', { name: 'Chat with Amina H.' })).toBeVisible()
+  await volunteer.goto('/help')
+  await expect(volunteer.getByText('2 open requests')).toBeVisible()
+  await expect(volunteer.getByRole('link', { name: title })).toHaveCount(0)
+})

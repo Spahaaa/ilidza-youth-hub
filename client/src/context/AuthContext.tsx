@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
@@ -28,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const [user, setUser] = useState<CurrentUser | null>(null)
   const [loading, setLoading] = useState(true)
+  const signedOutOnPurpose = useRef(false)
 
   const refresh = useCallback(async () => {
     try {
@@ -46,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Any other request answered "not logged in": the session is gone, so ask to log in again.
   useEffect(() => {
     setSessionExpiredHandler(() => {
+      if (signedOutOnPurpose.current) return
       setUser(null)
       void navigate(loginPath(window.location.pathname + window.location.search))
     })
@@ -59,16 +62,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refresh,
       login: async (input) => {
         const loggedIn = await api.auth.login(input)
+        signedOutOnPurpose.current = false
         setUser(loggedIn)
         return loggedIn
       },
       register: async (input) => {
         const registered = await api.auth.register(input)
+        signedOutOnPurpose.current = false
         setUser(registered)
         return registered
       },
       logout: async () => {
-        await api.auth.logout()
+        // Requests still in flight may return 401 just after the session is destroyed.
+        signedOutOnPurpose.current = true
+        try {
+          await api.auth.logout()
+        } catch (error) {
+          signedOutOnPurpose.current = false
+          throw error
+        }
         // Both changes in one step. Otherwise a protected page would notice the missing user
         // first and send us to the login page.
         startTransition(() => {

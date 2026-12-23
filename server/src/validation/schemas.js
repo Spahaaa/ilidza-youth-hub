@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { nowIso, todayInSarajevo } from '../lib/time.js';
 
@@ -22,7 +23,10 @@ export const registerSchema = z.object({
   // Names are public, so nobody should publish their email address by accident.
   name: text(2, 80).refine((name) => !name.includes('@'), { params: { rule: 'invalid' } }),
   email: withLength(lowercaseText.pipe(z.email()), 1, 120),
-  password: withLength(z.string(), 8, 100), // not trimmed: spaces may be part of a password
+  // Spaces are valid, and bcrypt measures its upper limit in UTF-8 bytes.
+  password: z.string().refine((password) => password.length >= 8 && !bcrypt.truncates(password), {
+    params: { rule: 'passwordLength', params: { min: 8, maxBytes: 72 } },
+  }),
 });
 
 // Only checks that both are present. Anything else wrong is simply a failed login.
@@ -120,7 +124,11 @@ export const initiativeQuerySchema = z.object({
 });
 
 export const attendanceSchema = z.object({
-  attendance: z.array(z.object({ userId: z.int().positive(), attended: z.boolean() })),
+  attendance: z
+    .array(z.object({ userId: z.int().positive(), attended: z.boolean() }))
+    .refine((entries) => new Set(entries.map(({ userId }) => userId)).size === entries.length, {
+      params: { rule: 'invalid' },
+    }),
 });
 
 // --- Skill offers, ideas, reports ---

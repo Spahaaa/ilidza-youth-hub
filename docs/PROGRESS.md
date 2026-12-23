@@ -417,3 +417,13 @@ Open points that need a person:
 - A native speaker should read the Bosnian texts in `client/src/i18n/bs.ts`.
 - Open the source link of one measure and compare the quote with the PDF.
 - Rehearse the demo on the computer and the projector of the presentation (script in the README).
+
+## Final technical and QA sprint
+
+- **Backend correctness.** `validation/schemas.js` rejects repeated attendance IDs before any write. Both duplicate and contradictory attendance regressions initially returned 200 and now return 400. Initiative and YouthHelp completion replay checks assert that the records and impact totals do not change twice.
+- **Authentication and privacy.** Registration checks bcrypt's UTF-8 byte limit. The over-limit tests initially received 201 for both ASCII and multibyte inputs. New assertions verify denied edits and deletes leave records intact. The Edge flow also caught a late 401 redirecting a signed-out user to Login. `AuthContext.tsx` keeps intentional logout on the Home path.
+- **Database integrity.** Added seed relationship checks and a temporary-file reopen test that reads completed help from the right volunteer's confirmation. Duplicate joins leave one participant. Test resets explicitly target temporary databases.
+- **Browser verification.** `e2e/fixtures.ts` replaces the original fixed-port, file-based reset setup. Each scenario serves the built client and real API over loopback with a fresh seed in memory. Coverage includes anonymous Help and chat, initiative attendance, accounts, ideas, volunteer skills, Strategy, Impact, accessibility smoke checks, language and network recovery.
+- **Demo labels and performance.** Demo labels are enabled in the normal development and production builds. Strategy seed data and API counts are unchanged. The official chart already excluded samples. The admin page is loaded on demand and a test checks the loading state while its bundle is delayed.
+- **Final verification.** `npm test` passed 246 tests across 13 files. `npm run e2e` passed nine Edge scenarios across five spec files after the TypeScript and Vite build. Both runs had zero failures and skips. Vite still reports the 500 kB chunk warning.
+- **Limitations.** Preserve the localhost scope and the existing data. The suite does not establish municipal implementation, partner adoption or full accessibility compliance. Public deployment and changes to volunteering consent remain outside this sprint.

@@ -56,9 +56,19 @@ describe('with the demo data', () => {
 
     await admin.post(`/api/admin/help-requests/${id}/approve`);
     const offer = (await emir.post(`/api/help-requests/${id}/offers`).send({})).body;
+    const duplicate = await emir.post(`/api/help-requests/${id}/offers`).send({});
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.body.error.code).toBe('ALREADY_OFFERED');
     await amina.post(`/api/offers/${offer.id}/accept`);
     await admin.post(`/api/admin/offers/${offer.id}/approve`);
-    await amina.post(`/api/help-requests/${id}/complete`).send({ hours: 2 });
+    const path = `/api/help-requests/${id}/complete`;
+    const completed = await amina.post(path).send({ hours: 2 });
+    expect(completed.status).toBe(200);
+    const replay = await amina.post(path).send({ hours: 9 });
+    expect(replay.status).toBe(409);
+    expect(replay.body.error.code).toBe('INVALID_TRANSITION');
+    const saved = await amina.get(`/api/help-requests/${id}`);
+    expect(saved.body).toMatchObject({ status: 'completed', hours: 2, completedAt: completed.body.completedAt });
 
     expect((await getStats(app)).help).toEqual({
       ...before,

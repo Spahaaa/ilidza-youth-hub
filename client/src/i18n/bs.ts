@@ -577,7 +577,7 @@ export const bs: Translations = {
     email: 'Email',
     emailHint: 'Služi samo za prijavu. Drugi korisnici ga nikad ne vide.',
     password: 'Lozinka',
-    passwordHint: 'Najmanje 8 znakova.',
+    passwordHint: 'Najmanje 8 znakova i najviše 72 bajta u UTF-8 zapisu.',
     loginTitle: 'Dobro došli nazad',
     loginSubtitle: 'Prijavite se da zatražite ili ponudite pomoć, ili da se pridružite akciji.',
     loginButton: 'Prijavi se',
@@ -614,6 +614,7 @@ export const bs: Translations = {
   validation: {
     required: 'Ovo polje je obavezno.',
     length: 'Mora imati {min}–{max} znakova.',
+    passwordLength: 'Koristite najmanje {min} znakova i najviše {maxBytes} bajta u UTF-8 zapisu.',
     email: 'Unesite ispravnu email adresu.',
     enum: 'Izaberite jednu od ponuđenih opcija.',
     url: 'Unesite ispravan link koji počinje sa http:// ili https://.',
