@@ -1,8 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
+import { LoadingState } from '@/components/common/LoadingState'
 import { AdminRoute } from '@/components/layout/AdminRoute'
 import { Layout } from '@/components/layout/Layout'
+import { PageShell } from '@/components/layout/PageShell'
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute'
-import { AdminPage } from '@/pages/AdminPage'
 import { ConfirmationPage } from '@/pages/ConfirmationPage'
 import { HelpBoardPage } from '@/pages/HelpBoardPage'
 import { HelpDetailPage } from '@/pages/HelpDetailPage'
@@ -21,6 +23,8 @@ import { OpportunitiesPage } from '@/pages/OpportunitiesPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { StrategyPage } from '@/pages/StrategyPage'
 import { VolunteersPage } from '@/pages/VolunteersPage'
+
+const AdminPage = lazy(() => import('@/pages/AdminPage').then((module) => ({ default: module.AdminPage })))
 
 function App() {
   return (
@@ -46,7 +50,20 @@ function App() {
           <Route path="/my/confirmation" element={<ConfirmationPage />} />
           <Route path="/actions/new" element={<InitiativeNewPage />} />
           <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<AdminPage />} />
+            <Route
+              path="/admin"
+              element={
+                <Suspense
+                  fallback={
+                    <PageShell>
+                      <LoadingState variant="detail" />
+                    </PageShell>
+                  }
+                >
+                  <AdminPage />
+                </Suspense>
+              }
+            />
           </Route>
         </Route>
 

@@ -1,29 +1,12 @@
-import { expect, test } from '@playwright/test'
-import type { Browser, Page } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { impact, test } from './fixtures'
 
-// Every person has their own browser context, like three people on three computers.
-async function login(browser: Browser, name: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage()
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(`${name}@demo.test`)
-  await page.getByLabel('Password').fill('Demo1234!')
-  await page.locator('form').getByRole('button', { name: 'Log in' }).click()
-  await expect(page).toHaveURL('/')
-  return page
-}
-
-// A number from the Impact page, e.g. 2 for "Help completed"
-async function impact(page: Page, label: string): Promise<number> {
-  await page.goto('/impact')
-  const card = page.locator('[data-slot=card]').filter({ hasText: label })
-  return Number(await card.locator('.sr-only').innerText())
-}
-
-test('from asking for help to the number on the Impact page', async ({ browser }) => {
+test('from asking for help to the number on the Impact page', async ({ newPage }) => {
   const title = 'Help preparing for a job interview'
-  const amina = await login(browser, 'amina')
-  const admin = await login(browser, 'admin')
-  const emir = await login(browser, 'emir')
+  const amina = await newPage('amina')
+  const admin = await newPage('admin')
+  const emir = await newPage('emir')
+  const observer = await newPage('dino')
   const completedBefore = await impact(amina, 'Help completed')
   const hoursBefore = await impact(amina, 'Volunteer hours')
 
@@ -32,9 +15,12 @@ test('from asking for help to the number on the Impact page', async ({ browser }
     await amina.getByText('Interview prep').click()
     await amina.getByLabel('Title').fill(title)
     await amina.getByLabel('Description').fill('I have an interview on Friday and I would like to practise.')
+    await amina.getByRole('checkbox', { name: 'Ask anonymously' }).check()
     await amina.getByRole('button', { name: 'Send request' }).click()
     await expect(amina.getByRole('heading', { level: 1, name: title })).toBeVisible()
     await expect(amina.getByText('It is not public yet.')).toBeVisible()
+    expect((await observer.request.get(new URL(amina.url()).pathname.replace('/help/', '/api/help-requests/'))).status()).toBe(404)
+    expect(await impact(observer, 'Help completed')).toBe(completedBefore)
   })
 
   await test.step('Emir cannot see it yet', async () => {
@@ -52,6 +38,11 @@ test('from asking for help to the number on the Impact page', async ({ browser }
   await test.step('Emir offers help', async () => {
     await emir.goto('/help')
     await emir.getByRole('link', { name: title }).click()
+    const requestHeader = emir.locator('main header').filter({
+      has: emir.getByRole('heading', { level: 1, name: title }),
+    })
+    await expect(requestHeader.getByText('Someone anonymous', { exact: true })).toBeVisible()
+    await expect(requestHeader.getByText('Amina H.', { exact: true })).toHaveCount(0)
     await emir.getByLabel('Message (optional)').fill('I can practise with you.')
     await emir.getByRole('button', { name: 'I want to help' }).click()
     await expect(emir.getByRole('button', { name: 'Withdraw offer' })).toBeVisible()
@@ -76,9 +67,14 @@ test('from asking for help to the number on the Impact page', async ({ browser }
 
   await test.step('they write to each other, without reloading', async () => {
     await emir.reload()
-    await amina.getByLabel('Message', { exact: true }).fill('Hi Emir! Does Wednesday work?')
+    await expect(emir.getByText('Amina H.', { exact: true }).first()).toBeVisible()
+    const requestPath = new URL(emir.url()).pathname.replace('/help/', '/api/help-requests/')
+    expect((await observer.request.get(`${requestPath}/messages`)).status()).toBe(404)
+    const message = '<em>Hi Emir!</em> Does Wednesday work?'
+    await amina.getByLabel('Message', { exact: true }).fill(message)
     await amina.keyboard.press('Enter')
-    await expect(emir.getByText('Hi Emir! Does Wednesday work?')).toBeVisible()
+    await expect(emir.getByRole('log').getByText(message, { exact: true })).toBeVisible()
+    await expect(emir.getByRole('log').locator('em')).toHaveCount(0)
     await emir.getByLabel('Message', { exact: true }).fill('Yes, at 18:00.')
     await emir.keyboard.press('Enter')
     await expect(amina.getByText('Yes, at 18:00.')).toBeVisible()
@@ -90,6 +86,10 @@ test('from asking for help to the number on the Impact page', async ({ browser }
     await dialog.getByLabel('How many hours did the help take?').fill('1')
     await dialog.getByRole('button', { name: 'Mark as completed' }).click()
     await expect(amina.getByText('This conversation is closed')).toBeVisible()
+    const completionPath = new URL(amina.url()).pathname.replace('/help/', '/api/help-requests/') + '/complete'
+    const replay = await amina.request.post(completionPath, { data: { hours: 9 } })
+    expect(replay.status()).toBe(409)
+    expect((await replay.json()).error.code).toBe('INVALID_TRANSITION')
   })
 
   await test.step('the numbers went up', async () => {
