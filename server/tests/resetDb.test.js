@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { openDb } from '../src/db/connection.js';
-import { createUser } from './helpers.js';
+import { getVolunteering } from '../src/services/volunteering.js';
+import { createOfferRow, createRequestRow, createUser } from './helpers.js';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/reset-db.js', import.meta.url));
 let dir;
@@ -57,4 +58,27 @@ test('db:reset refuses and changes nothing while the database is in use', () => 
     'The database is in use. Stop the server (Ctrl+C in the npm run dev terminal) and run npm run db:reset again.',
   );
   expect(userEmails()).toEqual(['old@demo.test']);
+});
+
+test('completed help is still linked to the volunteer when the database is reopened', () => {
+  const first = openDb(dbPath);
+  const owner = createUser(first, { email: 'owner@example.test' });
+  const volunteer = createUser(first, { email: 'volunteer@example.test' });
+  const id = createRequestRow(first, owner.id, { status: 'completed' });
+  createOfferRow(first, id, volunteer.id, 'accepted');
+  const completedAt = '2026-12-01T11:00:00.000Z';
+  first.prepare('UPDATE help_requests SET hours = ?, completed_at = ? WHERE id = ?').run(1.5, completedAt, id);
+  first.close();
+
+  const reopened = openDb(dbPath);
+  try {
+    expect(reopened.pragma('foreign_keys', { simple: true })).toBe(1);
+    expect(getVolunteering(reopened, volunteer)).toMatchObject({
+      totalHours: 1.5,
+      help: [{ category: 'tutoring', hours: 1.5, completedAt }],
+    });
+    expect(getVolunteering(reopened, owner).totalHours).toBe(0);
+  } finally {
+    reopened.close();
+  }
 });
